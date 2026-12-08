@@ -1,11 +1,11 @@
 # Gera SCVerseGuide.exe, PonteSC-acao.exe e o instalador SCVerseGuide-Setup.exe no Windows.
 # - Em todo push: artefato "SCVerseGuide-Setup" na aba Actions (para testar).
-# - Ao criar uma tag v* (ex.: v2.1.0): publica o instalador em Releases, para download.
+# - Em todo push na main: publica o instalador em Releases, na versão do instalador/SCVerseGuide.iss
+#   (AppVersao). Mudou a versão? Sai um Release novo; mesma versão: o arquivo do Release é trocado.
 name: build-exe
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,19 +24,24 @@ jobs:
           python -m PyInstaller %COMUM% --windowed --name PonteSC-acao --hidden-import psutil --hidden-import ponte_sc.teclado --hidden-import zstandard build_exe\entrada_acao.py
           copy LEIA-ME-EXE.txt dist\
       - name: Instalador (Inno Setup)
+        id: inst
         shell: pwsh
         run: |
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
-          $versao = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "" }
-          if ($versao) { & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DAppVersao=$versao" instalador\SCVerseGuide.iss }
-          else { & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q instalador\SCVerseGuide.iss }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q instalador\SCVerseGuide.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $v = (Select-String -Path instalador\SCVerseGuide.iss -Pattern '#define AppVersao "([^"]+)"').Matches[0].Groups[1].Value
+          "versao=$v" >> $env:GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
         with: { name: SCVerseGuide-Setup, path: distribuir/SCVerseGuide-Setup.exe }
       - name: Publicar em Releases
-        if: github.ref_type == 'tag'
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          name: SC Verse Guide ${{ github.ref_name }}
+          tag_name: v${{ steps.inst.outputs.versao }}
+          target_commitish: ${{ github.sha }}
+          name: SC Verse Guide ${{ steps.inst.outputs.versao }}
+          make_latest: true
           files: distribuir/SCVerseGuide-Setup.exe
           body: |
             Baixe o **SCVerseGuide-Setup.exe** abaixo (em Assets), dê dois cliques e clique em Instalar.

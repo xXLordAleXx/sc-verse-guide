@@ -23,7 +23,7 @@ stream deck. **Sem conta, sem organização, sem servidor externo**: tudo fica n
 Dê dois cliques em **`gerar_exe.bat`** (uma vez). Ele cria um ambiente limpo, gera
 `SCVerseGuide.exe` e `PonteSC-acao.exe` e abre a pasta `distribuir\` com os arquivos prontos para
 enviar a outras pessoas, que não precisam ter Python. Instruções para elas: `LEIA-ME-EXE.txt`.
-No GitHub, `.github/workflows/build.yml` gera os .exe a cada push e, ao criar uma tag `v*` (ex.: `v2.1.0`), publica o instalador em Releases.
+No GitHub, `.github/workflows/build.yml` gera os .exe a cada push e publica o instalador em Releases com a versão de `instalador/SCVerseGuide.iss` (mude `AppVersao` para lançar uma versão nova).
 
 ## Como funciona
 

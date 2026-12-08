@@ -1,0 +1,262 @@
+{
+ "patch": "4.10.3 LIVE",
+ "fonte": "Arquivos do jogo 4.10.3 (datamine da Star Citizen Wiki, via Jokers Gambit), conferido com SCMINER",
+ "nota": "Assinatura = valor de um item × quantidade. Sugestão da comunidade, pode mudar a cada patch.",
+ "nave": {
+  "rotulo": "Rocha (nave)",
+  "min": 1,
+  "max": 10,
+  "grupos": [
+   {
+    "base": 3170,
+    "minerios": [
+     "Quantainium"
+    ]
+   },
+   {
+    "base": 3185,
+    "minerios": [
+     "Stileron"
+    ]
+   },
+   {
+    "base": 3200,
+    "minerios": [
+     "Savrilium"
+    ]
+   },
+   {
+    "base": 3370,
+    "minerios": [
+     "Ouratite"
+    ]
+   },
+   {
+    "base": 3385,
+    "minerios": [
+     "Riccite"
+    ]
+   },
+   {
+    "base": 3400,
+    "minerios": [
+     "Lindinium"
+    ]
+   },
+   {
+    "base": 3540,
+    "minerios": [
+     "Beryl"
+    ]
+   },
+   {
+    "base": 3555,
+    "minerios": [
+     "Taranite"
+    ]
+   },
+   {
+    "base": 3570,
+    "minerios": [
+     "Borase"
+    ]
+   },
+   {
+    "base": 3585,
+    "minerios": [
+     "Gold"
+    ]
+   },
+   {
+    "base": 3600,
+    "minerios": [
+     "Bexalite"
+    ]
+   },
+   {
+    "base": 3825,
+    "minerios": [
+     "Laranite"
+    ]
+   },
+   {
+    "base": 3840,
+    "minerios": [
+     "Aslarite"
+    ]
+   },
+   {
+    "base": 3855,
+    "minerios": [
+     "Titanium"
+    ],
+    "comum": true
+   },
+   {
+    "base": 3870,
+    "minerios": [
+     "Tungsten"
+    ],
+    "comum": true
+   },
+   {
+    "base": 3885,
+    "minerios": [
+     "Agricium"
+    ]
+   },
+   {
+    "base": 3900,
+    "minerios": [
+     "Torite"
+    ]
+   },
+   {
+    "base": 4180,
+    "minerios": [
+     "Hephaestanite"
+    ],
+    "comum": true
+   },
+   {
+    "base": 4195,
+    "minerios": [
+     "Tin"
+    ],
+    "comum": true
+   },
+   {
+    "base": 4210,
+    "minerios": [
+     "Quartz"
+    ],
+    "comum": true
+   },
+   {
+    "base": 4225,
+    "minerios": [
+     "Corundum"
+    ],
+    "comum": true
+   },
+   {
+    "base": 4240,
+    "minerios": [
+     "Copper"
+    ],
+    "comum": true
+   },
+   {
+    "base": 4255,
+    "minerios": [
+     "Silicon"
+    ],
+    "comum": true
+   },
+   {
+    "base": 4270,
+    "minerios": [
+     "Iron"
+    ],
+    "comum": true
+   },
+   {
+    "base": 4285,
+    "minerios": [
+     "Aluminium"
+    ],
+    "comum": true
+   },
+   {
+    "base": 4300,
+    "minerios": [
+     "Ice"
+    ],
+    "comum": true
+   }
+  ]
+ },
+ "roc": {
+  "rotulo": "Gema de ROC",
+  "min": 1,
+  "max": 25,
+  "grupos": [
+   {
+    "base": 4000,
+    "minerios": [
+     "Beradom",
+     "Feynmaline",
+     "Glacosite",
+     "Carinite"
+    ]
+   }
+  ]
+ },
+ "mao": {
+  "rotulo": "Gema de mão (FPS)",
+  "min": 1,
+  "max": 25,
+  "grupos": [
+   {
+    "base": 3000,
+    "minerios": [
+     "Aphorite",
+     "Dolivine",
+     "Hadanite",
+     "Janalite",
+     "Jaclium",
+     "Sadaryx",
+     "Saldynium"
+    ]
+   }
+  ]
+ },
+ "salvage": {
+  "rotulo": "Salvage",
+  "min": 1,
+  "max": 15,
+  "grupos": [
+   {
+    "base": 2000,
+    "minerios": [
+     "Painel de casco, sucata ou planta/restos de coleta"
+    ]
+   }
+  ]
+ },
+ "destrocos": [
+  {
+   "v": 1700,
+   "nome": "Destroço de Aegis Avenger Titan"
+  },
+  {
+   "v": 1850,
+   "nome": "Destroço de Crusader Ares Star Fighter Inferno"
+  },
+  {
+   "v": 2000,
+   "nome": "Destroço de Aegis Redeemer"
+  },
+  {
+   "v": 2400,
+   "nome": "Destroço de Crusader C2 Hercules"
+  },
+  {
+   "v": 3000,
+   "nome": "Destroço de Origin 890 Jump"
+  }
+ ],
+ "pt": {
+  "Gold": "Ouro",
+  "Aluminium": "Alumínio",
+  "Ice": "Gelo",
+  "Copper": "Cobre",
+  "Iron": "Ferro",
+  "Quartz": "Quartzo",
+  "Silicon": "Silício",
+  "Tin": "Estanho",
+  "Titanium": "Titânio",
+  "Tungsten": "Tungstênio",
+  "Corundum": "Corindo"
+ }
+}

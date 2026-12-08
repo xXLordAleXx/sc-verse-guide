@@ -1,0 +1,431 @@
+"""SC Verse Guide — servidor local: guias + telemetria ao vivo e ações. Sem conta, sem nuvem.
+
+Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não):
+  GET  /                 app SC Verse Guide (web/index.html)
+  GET  /ao-vivo.html     painel ao vivo da Ponte SC (também usado dentro do app)
+  GET  /dados/*.json     dados dos guias (mineração, salvage, notícias...)
+  GET  /catalogo/missoes.json  catálogo de missões do patch LIVE (SCMDB, com cache local)
+  GET  /api/jogadores     jogadores citados no Game.log (e POST para marcar suspeito/confiável)
+  GET  /api/rsi?handle=  perfil público na RSI (cidadão + organização, cache de 24 h)
+  GET  /catalogo/noticias.json notícias da página inicial (baixa a versão mais nova, 1 vez por hora)
+  GET  /catalogo/lojas.json    onde comprar/alugar naves e equipamentos (UEX Corp, cache de 12 h)
+  GET  /api/estado       último quadro + situação da conexão (JSON)
+  GET  /api/fluxo        Server-Sent Events, ~5 quadros/s
+  GET  /api/gamelog      sessão lida do Game.log (build, shard, local, quantum, missões)
+  GET  /api/acoes        ações aceitas pela versão do jogo + nomes em PT-BR
+  GET  /api/ocr        leitor de assinatura (estado); POST /api/ocr {"ativo", "regiao", "monitor"}
+  GET  /api/ocr/tela.jpg | /api/ocr/previa.png   print da tela / do recorte lido
+  POST /api/acao         {"acao": "...", "segurar_ms": 0, "confirmar": false}
+"""
+
+from __future__ import annotations
+
+import hmac
+import json
+import socket
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from .catalogo import catalogo
+from .lojas import lojas
+from .noticias import noticias
+from . import jogadores
+from .ocr import leitor, leitor_nomes
+
+WEB = Path(__file__).parent / "web"
+CATALOGO = json.loads((WEB / "acoes_ptbr.json").read_text(encoding="utf-8"))
+PERIGOSAS = set(CATALOGO["perigosas"])
+QUADROS_POR_SEGUNDO = 5
+TIPOS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+         ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
+         ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp",
+         ".ico": "image/x-icon", ".webmanifest": "application/manifest+json"}
+
+
+def arquivo_web(caminho_url: str) -> Path | None:
+    """Arquivo estático dentro de web/ (sem escapar da pasta), ou None."""
+    rel = caminho_url.lstrip("/") or "index.html"
+    try:
+        alvo = (WEB / rel).resolve()
+        alvo.relative_to(WEB.resolve())
+    except (ValueError, OSError):
+        return None
+    if alvo.suffix.lower() not in TIPOS or not alvo.is_file():
+        return None
+    return alvo
+
+
+class Painel:
+    def __init__(self, tele, token: str, info: dict, gamelog=None, teclado=None):
+        self.tele = tele
+        self.teclado = teclado                 # Teclado (ponte_sc.teclado) ou None
+        self.gamelog = gamelog                 # GameLog (ponte_sc.gamelog) ou None
+        if gamelog is not None:
+            leitor_nomes().onde = getattr(gamelog, "_ultimo_lugar", None)
+        self.token = token
+        self.info = info                       # canal, exe, porta do jogo...
+        self._acoes_cache: tuple[float, list[dict]] = (0.0, [])
+        self._trava = threading.Lock()
+        self._st = {"inicio": None, "uec_inicio": None, "uec": None, "vel_max": 0.0, "g_max": 0.0,
+                    "distancia_m": 0.0, "mortes": 0, "derrubado": 0, "renasceu": 0}
+        self._st_t = 0.0
+        self.repetindo: dict[str, float] = {}   # ação -> intervalo (s), repetida até desligar
+        self._st_ev = 0.0
+
+    def acoes(self) -> list[dict]:
+        with self._trava:
+            quando, lista = self._acoes_cache
+            if lista and time.time() - quando < 60:
+                return lista
+        try:
+            lista = self.tele.listar_acoes() if self.tele.conectado else []
+        except Exception:
+            lista = []
+        if lista:
+            with self._trava:
+                self._acoes_cache = (time.time(), lista)
+        return lista or self._acoes_cache[1]
+
+    def _estatisticas(self, q: dict, conectado: bool) -> dict:
+        """Resumo da sessão (desde que o app viu o jogo): saldo, distância, máximos, mortes."""
+        agora = time.time()
+        with self._trava:
+            st = self._st
+            if conectado and q:
+                if st["inicio"] is None:
+                    st["inicio"] = agora
+                uec = ((q.get("actor") or {}).get("state") or {}).get("uec_balance")
+                try:
+                    uec = int(uec) if uec not in (None, "") else None
+                except (TypeError, ValueError):
+                    uec = None
+                if uec:  # 0 = ainda não carregou
+                    if st["uec_inicio"] is None:
+                        st["uec_inicio"] = uec
+                    st["uec"] = uec
+                ins = ((((q.get("vehicle") or {}).get("state") or {}).get("flight") or {}).get("instruments") or {})
+                vel = ins.get("speed") or 0.0
+                g = (ins.get("g_meter") or {}).get("current") or 0.0
+                if isinstance(vel, (int, float)) and 0 <= vel < 1e6:
+                    st["vel_max"] = max(st["vel_max"], float(vel))
+                    dt = min(agora - self._st_t, 1.0) if self._st_t else 0.0
+                    if vel < 20000:  # fora do quantum (lá a velocidade não é útil para somar)
+                        st["distancia_m"] += float(vel) * dt
+                if isinstance(g, (int, float)) and abs(g) < 100:
+                    st["g_max"] = max(st["g_max"], abs(float(g)))
+                self._st_t = agora
+                if agora - getattr(self, "_amostra_t", 0) > 15 and (q.get("vehicle") or {}).get("state", {}).get("class_name"):
+                    self._amostra_t = agora  # amostra para diagnóstico (ex.: combustível quantum)
+                    try:
+                        from .caminhos import pasta_dados
+                        (pasta_dados() / "quadro-exemplo.json").write_text(json.dumps(q, ensure_ascii=False, indent=1), encoding="utf-8")
+                    except OSError:
+                        pass
+            else:
+                self._st_t = 0.0
+            for t, e in self.tele.eventos:
+                if t <= self._st_ev:
+                    continue
+                if e.endswith("ACTOR_DEAD"):
+                    st["mortes"] += 1
+                elif e.endswith("ACTOR_DOWNED"):
+                    st["derrubado"] += 1
+                elif e.endswith("ACTOR_RESPAWN"):
+                    st["renasceu"] += 1
+            if self.tele.eventos:
+                self._st_ev = max(self._st_ev, self.tele.eventos[-1][0])
+            r = dict(st)
+        r["duracao_s"] = round(agora - r["inicio"]) if r["inicio"] else 0
+        r["saldo_sessao"] = (r["uec"] - r["uec_inicio"]) if r["uec"] is not None and r["uec_inicio"] is not None else None
+        return r
+
+    def estado(self) -> dict:
+        q, em, v = self.tele.ultimo()
+        return {
+            "sessao": self._estatisticas(q or {}, self.tele.conectado),
+            "repetindo": dict(self.repetindo),
+            "eventos_t": [[round(t), e] for t, e in self.tele.eventos[-10:]],
+            "conectado": self.tele.conectado,
+            "fps": round(self.tele.fps, 1),
+            "erro": self.tele.erro,
+            "idade_s": round(time.time() - em, 1) if em else None,
+            "versao": v,
+            "eventos": [e for _, e in self.tele.eventos[-10:]],
+            "info": self.info,
+            "quadro": q,
+            "log": self.gamelog.estado() if self.gamelog else None,
+        }
+
+    def repetir(self, nome: str, ativo: bool) -> dict:
+        """Liga/desliga a repetição automática de uma ação (ex.: ping do radar a cada 2 s)."""
+        intervalo = float((CATALOGO.get("repetir") or {}).get(nome) or 0)
+        if not intervalo:
+            return {"status": "NAO_REPETE"}
+        if not ativo:
+            self.repetindo.pop(nome, None)
+            _registrar(nome, {"status": "REPETICAO_DESLIGADA"})
+            return {"status": "OK", "repetindo": False}
+        if nome in self.repetindo:
+            return {"status": "OK", "repetindo": True}
+        base = nome.split("@")[0]
+        for outro in [k for k in self.repetindo if k.split("@")[0] == base]:  # um modo por vez
+            self.repetindo.pop(outro, None)
+        self.repetindo[nome] = intervalo
+        self._rep_geracao = getattr(self, "_rep_geracao", 0) + 1
+        minha = self._rep_geracao
+        self._rep_dono = getattr(self, "_rep_dono", {})
+        self._rep_dono[nome] = minha
+        _registrar(nome, {"status": "REPETICAO_LIGADA", "intervalo_s": intervalo})
+
+        def laco():
+            fim = time.time() + 3600            # segurança: desliga sozinho depois de 1 hora
+            vivo = lambda: nome in self.repetindo and self._rep_dono.get(nome) == minha
+            while vivo() and time.time() < fim:
+                t0 = time.time()
+                try:
+                    if self.teclado is not None:
+                        self.teclado.acionar(base, None, trazer=False)  # não rouba a janela: só aperta se o jogo estiver na frente
+                except Exception:
+                    pass
+                time.sleep(max(0.2, intervalo - (time.time() - t0)))
+            if vivo():
+                self.repetindo.pop(nome, None)
+        threading.Thread(target=laco, name="repetir-" + nome, daemon=True).start()
+        return {"status": "OK", "repetindo": True}
+
+    def acionar(self, nome: str, segurar_ms: int | None, confirmar: bool) -> tuple[int, dict]:
+        aceitas = {a.get("action_name") for a in self.acoes()}
+        if aceitas and nome not in aceitas:
+            _registrar(nome, {"status": "DESCONHECIDA"})
+            return 400, {"status": "DESCONHECIDA", "detalhe": "Esta versão do jogo não oferece essa ação."}
+        if nome in PERIGOSAS and not confirmar:
+            _registrar(nome, {"status": "PRECISA_CONFIRMAR"})
+            return 409, {"status": "PRECISA_CONFIRMAR"}
+        api = "TriggerGameAction" in getattr(self.tele, "_metodos", {}) and self.tele.conectado
+        try:
+            if api:
+                r = self.tele.acionar(nome, segurar_ms)
+            elif self.teclado is not None:
+                r = self.teclado.acionar(nome, segurar_ms)  # aperta as teclas do perfil do jogador
+            else:
+                r = {"status": "SEM_SUPORTE"}
+        except Exception as e:  # nunca deixar o botão sem resposta
+            r = {"status": "ERRO_INTERNO", "detalhe": f"{type(e).__name__}: {e}"[:300]}
+        _registrar(nome, r)
+        return 200, r
+
+
+def _registrar(nome: str, r) -> None:
+    """Guarda as últimas ações e respostas do jogo em acoes.log (para diagnóstico)."""
+    try:
+        from .caminhos import pasta_dados
+        arq = pasta_dados() / "acoes.log"
+        linhas = arq.read_text(encoding="utf-8").splitlines()[-199:] if arq.is_file() else []
+        linhas.append(f"{time.strftime('%Y-%m-%d %H:%M:%S')}  {nome}  {json.dumps(r, ensure_ascii=False)[:400]}")
+        arq.write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+def _handler(painel: Painel):
+    class H(BaseHTTPRequestHandler):
+        server_version = "SCVerseGuide"
+
+        def log_message(self, *a):  # silencioso
+            pass
+
+        def _token_ok(self, qs) -> bool:
+            dado = self.headers.get("X-Token") or (qs.get("t") or [""])[0]
+            return hmac.compare_digest(dado.encode(), painel.token.encode())
+
+        def _json(self, code: int, obj) -> None:
+            corpo = json.dumps(obj, ensure_ascii=False).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(corpo)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(corpo)
+
+        def do_GET(self):
+            u = urlparse(self.path)
+            qs = parse_qs(u.query)
+            if u.path == "/catalogo/missoes.json":
+                dados = catalogo()
+                if dados is None:
+                    return self._json(503, {"erro": "sem internet e sem catálogo salvo"})
+                return self._json(200, dados)
+            if u.path == "/catalogo/noticias.json":
+                dados = noticias()
+                if dados is None:
+                    return self._json(503, {"erro": "sem notícias"})
+                return self._json(200, dados)
+            if u.path == "/catalogo/lojas.json":
+                dados = lojas()
+                if dados is None:  # a página usa a cópia que vem com o app
+                    return self._json(503, {"erro": "sem internet e sem lojas salvas"})
+                return self._json(200, dados)
+            if not u.path.startswith("/api/"):
+                alvo = arquivo_web(u.path)
+                if alvo is None:
+                    if u.path == "/favicon.ico":
+                        self.send_response(204)
+                        self.end_headers()
+                        return
+                    return self._json(404, {"erro": "não encontrado"})
+                corpo = alvo.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", TIPOS[alvo.suffix.lower()])
+                self.send_header("Content-Length", str(len(corpo)))
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                self.wfile.write(corpo)
+                return
+            if not self._token_ok(qs):
+                return self._json(401, {"erro": "token inválido"})
+            if u.path == "/api/estado":
+                return self._json(200, painel.estado())
+            if u.path == "/api/gamelog":
+                return self._json(200, painel.gamelog.estado() if painel.gamelog else {})
+            if u.path == "/api/acoes":
+                teclas, erro = {}, ""
+                if painel.teclado is not None:
+                    try:
+                        teclas = painel.teclado.mapa_rotulos([a for g in CATALOGO["grupos"] for a in g["acoes"]])
+                        erro = painel.teclado.erro
+                    except Exception as e:
+                        erro = f"{type(e).__name__}: {e}"[:300]
+                return self._json(200, {"jogo": painel.acoes(), "catalogo": CATALOGO, "teclas": teclas, "erro_teclas": erro})
+            if u.path == "/api/celular":
+                link = painel.info.get("celular")
+                svg = None
+                if link:
+                    try:
+                        import segno
+                        svg = segno.make(link, error="m").svg_inline(scale=6, dark="#0b0f16", light="#ffffff", border=2)
+                    except Exception:
+                        svg = None
+                return self._json(200, {"link": link, "qr_svg": svg})
+            if u.path == "/api/jogadores":
+                return self._json(200, {"vistos": jogadores.lista()})
+            if u.path == "/api/rsi":
+                h = (qs.get("handle") or [""])[0].strip()
+                if not jogadores.handle_valido(h):
+                    return self._json(400, {"ok": False, "erro": "nome inválido"})
+                r = jogadores.perfil(h, (qs.get("forcar") or [""])[0] == "1")
+                if r.get("ok") and (qs.get("guardar") or [""])[0] == "1":
+                    jogadores.visto(r["dados"].get("handle") or h, time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()), "consultado por você")
+                return self._json(200, r)
+            if u.path == "/api/ocr":
+                return self._json(200, leitor().estado())
+            if u.path == "/api/ocr-nomes":
+                return self._json(200, leitor_nomes().estado())
+            if u.path in ("/api/ocr/tela.jpg", "/api/ocr/previa.png", "/api/ocr-nomes/tela.jpg", "/api/ocr-nomes/previa.png"):
+                l = leitor_nomes() if u.path.startswith("/api/ocr-nomes") else leitor()
+                if not l.disponivel:
+                    return self._json(503, {"erro": "faltam bibliotecas: " + l.falta})
+                try:
+                    corpo = l.imagem(u.path.endswith("tela.jpg"))
+                except Exception as e:
+                    return self._json(500, {"erro": f"{type(e).__name__}: {e}"[:300]})
+                self.send_response(200)
+                self.send_header("Content-Type", "image/jpeg" if u.path.endswith("jpg") else "image/png")
+                self.send_header("Content-Length", str(len(corpo)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(corpo)
+                return
+            if u.path == "/api/fluxo":
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                ultimo_v, ultimo_log = -1, None
+                try:
+                    while True:
+                        e = painel.estado()
+                        marca_log = (e["log"] or {}).get("atualizado_em")
+                        if e["versao"] != ultimo_v or not e["conectado"] or marca_log != ultimo_log:
+                            ultimo_v, ultimo_log = e["versao"], marca_log
+                            self.wfile.write(b"data: " + json.dumps(e, ensure_ascii=False).encode() + b"\n\n")
+                            self.wfile.flush()
+                        time.sleep(1 / QUADROS_POR_SEGUNDO)
+                except (BrokenPipeError, ConnectionResetError, OSError):
+                    return
+            self._json(404, {"erro": "não encontrado"})
+
+        def do_POST(self):
+            u = urlparse(self.path)
+            if u.path == "/api/acao":
+                _registrar("(pedido recebido)", {"rota": u.path})
+            if not self._token_ok(parse_qs(u.query)):
+                _registrar(u.path, {"status": "TOKEN_INVALIDO"})
+                return self._json(401, {"erro": "token inválido"})
+            if u.path in ("/api/ocr", "/api/ocr-nomes"):
+                l = leitor_nomes() if u.path == "/api/ocr-nomes" else leitor()
+                try:
+                    n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                    c = json.loads(self.rfile.read(n) or b"{}")
+                    l.configurar(c.get("ativo"), c.get("regiao"), c.get("monitor"))
+                except (ValueError, TypeError, AttributeError) as e:
+                    return self._json(400, {"erro": f"pedido inválido: {e}"})
+                return self._json(200, l.estado())
+            if u.path == "/api/jogadores":
+                try:
+                    n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                    c = json.loads(self.rfile.read(n) or b"{}")
+                    h = str(c.get("handle", "")).strip()
+                except (ValueError, TypeError):
+                    return self._json(400, {"erro": "JSON inválido"})
+                if not jogadores.handle_valido(h):
+                    return self._json(400, {"erro": "nome inválido"})
+                if c.get("remover"):
+                    jogadores.remover(h)
+                else:
+                    jogadores.marcar(h, c.get("marca"), c.get("nota"))
+                return self._json(200, {"vistos": jogadores.lista()})
+            if u.path == "/api/repetir":
+                try:
+                    n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                    c = json.loads(self.rfile.read(n) or b"{}")
+                except (ValueError, TypeError):
+                    return self._json(400, {"erro": "JSON inválido"})
+                return self._json(200, painel.repetir(str(c.get("acao", ""))[:80], bool(c.get("ativo"))))
+            if u.path != "/api/acao":
+                return self._json(404, {"erro": "não encontrado"})
+            try:
+                n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                corpo = json.loads(self.rfile.read(n) or b"{}")
+                nome = str(corpo.get("acao", ""))[:80]
+                seg = corpo.get("segurar_ms")
+                seg = int(seg) if seg not in (None, "") else None
+                if seg is not None:
+                    seg = max(0, min(seg, 10000))
+            except (ValueError, TypeError):
+                return self._json(400, {"erro": "JSON inválido"})
+            code, r = painel.acionar(nome, seg, bool(corpo.get("confirmar")))
+            self._json(code, r)
+
+    return H
+
+
+class _Exclusivo(ThreadingHTTPServer):
+    """Não divide a porta com outra cópia aberta do app (no Windows o padrão deixaria duas
+    cópias na mesma porta, e os cliques iriam parar na cópia velha)."""
+    allow_reuse_address = sys.platform != "win32"
+
+    def server_bind(self):
+        if sys.platform == "win32" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def servir(painel: Painel, host: str, porta: int) -> ThreadingHTTPServer:
+    srv = _Exclusivo((host, porta), _handler(painel))
+    srv.daemon_threads = True
+    threading.Thread(target=srv.serve_forever, name="painel-web", daemon=True).start()
+    return srv

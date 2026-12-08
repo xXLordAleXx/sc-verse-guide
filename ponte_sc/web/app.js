@@ -1,0 +1,536 @@
+/* SC Verse Guide — guias por assunto + painel ao vivo da Ponte SC.
+   Os dados dos guias ficam em dados/*.json: atualizar um patch é só editar esses arquivos. */
+(() => {
+const TABS=[
+ {id:"inicio",n:"Início",c:"#5ad1d6"},
+ {id:"aovivo",n:"Ao vivo",c:"#5fcf8f"},
+ {id:"mineracao",n:"Mineração",c:"#c77ddb"},
+ {id:"salvage",n:"Salvage",c:"#e0805a"},
+ {id:"combate",n:"Combate",c:"#ef6b6b"},
+ {id:"transporte",n:"Transporte",c:"#5fcf8f"},
+ {id:"fps",n:"FPS",c:"#e8b04a"},
+ {id:"missoes",n:"Missões",c:"#6fa8f0"}];
+const REF="STAR-WG2Y-KGMD";
+
+// ---------- token da Ponte (link ?t=...) guardado para os próximos acessos
+const Q=new URLSearchParams(location.search);
+let T=Q.get("t")||"";
+try{ if(T) localStorage.setItem("vg-token",T); else T=localStorage.getItem("vg-token")||"" }catch(e){}
+
+const D={}; // dados carregados
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const fmt=n=>n==null?"—":n.toLocaleString("pt-BR");
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+let ship=ls("vg-ship")||"prospector", svShip=ls("vg-sv")||"vulture", cbShip=ls("vg-cb")||"gladius", cbModo="Todos", cbSub="naves", trShip=ls("vg-tr")||"c2-hercules", trSub="mapa", trSort=[2,-1], fpSub="loadouts", msSub="todas", cbCat="";
+let CAT=null, catErro="", msF={q:"",tipo:"",sis:"",leg:"",cx:false};
+let newsCat="Tudo", sortK=2, sortD=-1, mSub="naves", svSub="naves", pingVal="6340";
+
+// ---------- estado ao vivo (Ponte SC)
+const LIVE={servidor:null,token_ok:false,conectado:false,nave:"",classe:"",detectada:null};
+
+function scene(id,c){
+  let s=id.length*977+13;const r=()=>(s=s*16807%2147483647)/2147483647;
+  let g=`<svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="rk" cx="35%" cy="30%"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="#0c1117" stop-opacity=".9"/></radialGradient></defs>`;
+  for(let i=0;i<90;i++)g+=`<circle cx="${r()*1200}" cy="${r()*520}" r="${r()*1.4+.3}" fill="#cfe" opacity="${r()*.7+.2}"/>`;
+  if(id==="mineracao"){for(let i=0;i<14;i++){const x=r()*1200,y=r()*420+40,R=r()*46+10;let d="";for(let k=0;k<9;k++){const a=k/9*6.283,q=R*(.75+r()*.35);d+=(k?"L":"M")+(x+Math.cos(a)*q).toFixed(1)+" "+(y+Math.sin(a)*q).toFixed(1)}g+=`<path d="${d}Z" fill="url(#rk)" stroke="${c}" stroke-opacity=".35"/>`}
+   g+=`<path d="M1200 90 L760 300" stroke="${c}" stroke-width="3" opacity=".5"/><circle cx="760" cy="300" r="10" fill="${c}" opacity=".6"/>`}
+  else{for(let i=0;i<5;i++){const x=r()*1200,y=r()*420+50;g+=`<path d="M${x-60} ${y} L${x+40} ${y-14} L${x+70} ${y} L${x+40} ${y+14}Z" fill="${c}" opacity=".25"/>`}}
+  return g+"</svg>"}
+
+// ---------- mineração
+const M=()=>D.mineracao;
+const groupOf=n=>M().grupos.find(g=>g.o.includes(n));
+const fitsDe=sh=>sh.f==="S1"?M().fits_s1:sh.f;
+const A=()=>D.assin;
+const nomePT=n=>(A().pt&&A().pt[n])||n;
+const SIG_TIPOS=["nave","roc","mao","salvage"];
+function pingHits(v){const out=[];if(!v||v<1000||!A())return out;
+  SIG_TIPOS.forEach(t=>{const c=A()[t];if(!c)return;c.grupos.forEach(g=>{if(v%g.base===0){const k=v/g.base;if(k>=c.min&&k<=c.max)out.push({t,g,k})}})});
+  (A().destrocos||[]).forEach(d=>{if(d.v===v)out.push({t:"wreck",d,k:1})});return out}
+function hitCurto(x){return x.t==="wreck"?x.d.nome:x.t==="salvage"?`Salvage ×${x.k}`:x.t==="roc"?`Gema de ROC ×${x.k}`:x.t==="mao"?`Gema de mão ×${x.k}`:`${nomePT(x.g.minerios[0])} ×${x.k}`}
+function hitHTML(x){const pl=x.k>1?"s":"";
+  if(x.t==="wreck")return `<div class="hit junk"><div><b>${esc(x.d.nome)}</b><br><small>Nave abandonada inteira para salvage (um destroço só)</small></div><a class="go" href="#salvage">Ver salvage</a></div>`;
+  const n=x.g.minerios;
+  if(x.t==="salvage")return `<div class="hit junk"><div><b>Salvage: ${x.k} peça${pl}</b><br><small>${esc(n.join(" ou "))} · 2.000 cada</small></div><a class="go" href="#salvage">Ver salvage</a></div>`;
+  if(x.t==="mao"||x.t==="roc")return `<div class="hit gem"><div><b>${x.t==="roc"?"Gema de ROC":"Gema de mão (FPS)"}</b><br><small>${x.k} pedra${pl} · ${esc(n.map(nomePT).join(", "))}</small></div></div>`;
+  const o=M().minerios.find(m=>m[0]===n[0]);
+  return `<div class="hit"><div><b>${esc(nomePT(n[0]))}</b>${x.g.comum?' <small>(comum)</small>':''}<br><small>${x.k} rocha${pl} · base ${fmt(x.g.base)}${o?` · ${fmt(o[2])} aUEC/SCU`:""}</small></div><button class="go" data-ore="${esc(n[0])}">Ver fit</button></div>`}
+function renderPing(){
+  const inp=document.getElementById("ping"),box=document.getElementById("res");if(!inp)return;
+  pingVal=inp.value;const v=parseInt(inp.value.replace(/\D/g,""),10);
+  if(!v){box.innerHTML=`<div class="note">Digite o número que aparece no ping (TAB).</div>`;return}
+  const h=pingHits(v);let html="";
+  if(h.length)html=h.map(hitHTML).join("");
+  else html=`<div class="hit junk"><div><b>Nada conhecido com esse número</b><br><small>Confira o número ou aproxime e escaneie de novo (pode ser nave, estação ou jogador)</small></div></div>`;
+  box.innerHTML=html;ocrLinha()}
+
+// ---------- leitor de assinatura (OCR da tela, roda no PC)
+let mSubAntes="naves";
+let OCR=null, ocrTela="", ocrPrev="", ocrUltimo=null, arr=null;
+const ocrOK=()=>LIVE.servidor===true&&T&&location.protocol!=="file:";
+async function ocrGet(){if(!ocrOK())return;try{const r=await fetch("api/ocr?t="+encodeURIComponent(T),{cache:"no-store"});if(r.ok){OCR=await r.json();ocrAplicar()}}catch(e){}}
+async function ocrPost(b){try{const r=await fetch("api/ocr?t="+encodeURIComponent(T),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});if(r.ok){OCR=await r.json();if(atual==="mineracao"&&mSub==="leitor")render();else ocrAplicar();if(b.regiao)ocrPrevia()}}catch(e){}}
+async function ocrImg(nome){const r=await fetch(`api/ocr/${nome}?t=${encodeURIComponent(T)}`,{cache:"no-store"});
+  if(!r.ok){let m="erro "+r.status;try{m=(await r.json()).erro||m}catch(e){}throw new Error(m)}return URL.createObjectURL(await r.blob())}
+async function ocrPrintTela(){const st=document.getElementById("ocrmsg");if(st)st.textContent="Tirando print da tela…";
+  try{if(ocrTela)URL.revokeObjectURL(ocrTela);ocrTela=await ocrImg("tela.jpg");if(atual==="mineracao"&&mSub==="leitor")render()}catch(e){if(st)st.textContent="Não consegui tirar o print: "+e.message}}
+async function ocrPrevia(){try{const u=await ocrImg("previa.png");if(ocrPrev)URL.revokeObjectURL(ocrPrev);ocrPrev=u;const im=document.getElementById("ocrprev");if(im)im.src=u}catch(e){}}
+function ocrResumo(v){const h=pingHits(v);return h.length?h.map(hitCurto).join(" ou "):"sem item conhecido"}
+function ocrAplicar(){
+  if(OCR&&OCR.valor&&OCR.valor!==ocrUltimo){ocrUltimo=OCR.valor;pingVal=String(OCR.valor);const inp=document.getElementById("ping");if(inp&&document.activeElement!==inp){inp.value=pingVal;renderPing()}}
+  ocrLinha();
+  const v=document.getElementById("ocrvivo");if(v)v.innerHTML=ocrVivo();
+  const t=document.getElementById("ocrtexto");if(t&&OCR)t.innerHTML=ocrTextoHTML()}
+function ocrLinha(){const el=document.getElementById("ocrlinha");if(!el)return;
+  if(!ocrOK()){el.innerHTML=`<small>Com o SC Verse Guide aberto no PC, o número pode ser lido da tela sozinho.</small>`;return}
+  if(!OCR){el.innerHTML="";return}
+  el.innerHTML=OCR.ativo?`<span class="ocron">● Lendo a tela</span>${OCR.valor?` · último: <b>${fmt(OCR.valor)}</b>`:""} <button data-ocr="off">Desligar</button> ${mSub==="leitor"?'<button data-fecharleitor="1">Fechar ajustes</button>':'<button data-sub="leitor">Ajustar</button>'}`
+   :`<span>Leitor da tela desligado</span> <button data-ocr="on" ${OCR.disponivel?"":"disabled"}>Ligar</button> ${mSub==="leitor"?'<button data-fecharleitor="1">Fechar ajustes</button>':'<button data-sub="leitor">Ajustar</button>'}`}
+function ocrVivo(){if(!OCR)return "";
+  if(!OCR.ativo)return `Leitor de assinatura desligado · <a href="#mineracao" data-irleitor="1">ligar em Mineração › Leitor</a>`;
+  return OCR.valor?`<b>Assinatura ${fmt(OCR.valor)}</b> → ${esc(ocrResumo(OCR.valor))} <small>(há ${Math.round(OCR.idade)} s)</small>`:`● Lendo a tela… aperte TAB e mire na rocha`}
+function ocrTextoHTML(){return `<b>Texto lido:</b> ${OCR.texto?esc(OCR.texto):"<em>nada</em>"}<br><b>Números:</b> ${OCR.lidos.length?OCR.lidos.map(fmt).join(", "):"nenhum"} · leituras: ${OCR.leituras}${OCR.erro?`<br><span class="err">Erro: ${esc(OCR.erro)}</span>`:""}`}
+function leitorView(){
+  const cred=`<p class="note">Ideia do OCRX (PetitCastor, MIT). Valores de assinatura: SCUplift e SCMINER, patch ${esc(A().patch)}. O leitor só tira print de um pedaço da tela e usa o OCR que já vem no Windows; não lê nem mexe no jogo.</p>`;
+  if(!ocrOK())return `<div class="panel"><h3>Abra o SC Verse Guide no PC</h3>O leitor tira print da tela do PC, então precisa do app rodando lá (SCVerseGuide.exe ou iniciar.bat). Depois de ligado, o resultado aparece também no celular.</div>${cred}`;
+  if(!OCR)return `<div class="note">Carregando…</div>`;
+  if(!OCR.disponivel)return `<div class="panel alert"><h3>Faltam peças do leitor</h3>Faltam: ${esc(OCR.falta)}. Feche o app e abra pelo <code>iniciar.bat</code> (ele instala sozinho) ou use o SCVerseGuide.exe novo.</div>${cred}`;
+  const r=OCR.regiao;
+  return `<div class="fecharbar"><button class="go" data-fecharleitor="1">✕ Fechar ajustes</button></div><div class="grid2"><div>
+   <div class="panel"><h3>1. Ligar</h3><p>${OCR.ativo?`<span class="ocron">● Lendo a tela a cada 0,7 s</span>`:"Desligado"}</p>
+    <button class="go" data-ocr="${OCR.ativo?"off":"on"}">${OCR.ativo?"Desligar":"Ligar leitor"}</button>
+    <p class="note">No jogo, aperte TAB (ping) e mire na rocha. O número da assinatura que aparecer dentro do retângulo é lido e o minério aparece aqui, no Ao vivo e no celular.</p></div>
+   <div class="panel" style="margin-top:14px"><h3>2. Área lida</h3>
+    <div class="seg"><button data-ocrpre="centro">Centro para cima (padrão)</button><button data-ocrpre="largo">Centro largo</button><button data-ocrpre="mira">Perto da mira</button><button data-ocrpre="toda">Tela toda</button></div>
+    <p class="note">Com o jogo aberto, clique em "Tirar print" e arraste sobre a imagem para marcar onde o número costuma aparecer. Área menor = leitura mais certeira.</p>
+    <button data-ocr="tela">Tirar print da tela</button> <span id="ocrmsg" class="note"></span>
+    <div class="ocrpick" id="ocrpick">${ocrTela?`<img src="${ocrTela}" alt="Print da tela" draggable="false">`:`<div class="ocrvazio">Sem print ainda</div>`}<div class="ocrbox" id="ocrbox" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%"></div></div>
+    <small>Região: ${r.x.toFixed(0)}% , ${r.y.toFixed(0)}% · ${r.w.toFixed(0)}% × ${r.h.toFixed(0)}% · monitor ${OCR.monitor}</small> <button data-ocrmon="1">Trocar monitor</button></div>
+  </div><div>
+   <div class="panel"><h3>3. Conferir</h3><p class="note">Prévia do que o leitor enxerga:</p><img id="ocrprev" class="ocrprev" alt="Prévia da área lida" ${ocrPrev?`src="${ocrPrev}"`:""}><br><button data-ocr="previa">Atualizar prévia</button>
+    <div id="ocrtexto" class="ocrtexto">${ocrTextoHTML()}</div></div>
+  </div></div>${cred}`}
+// ---------- onde comprar / alugar (dados da comunidade: UEX Corp)
+let LJ=null,LJre=null,LJk={};
+const NAO_VENDE={deluge:"Não é vendido em loja: sai como recompensa da cadeia de missões do Recco Battaglia, em Levski (Nyx).",overrun:"Não é vendido em loja: sai como recompensa da cadeia de missões do Recco Battaglia, em Levski (Nyx).",clearcut:"Não é vendido em loja: sai como recompensa da cadeia de missões do Recco Battaglia, em Levski (Nyx).",pitman:"Vem instalado de fábrica na Golem e não é vendido separado. Para comprar, compre a Golem.",hart:"Não é vendido em loja: só por crafting (feito para a Salvation).",comer:"Não é vendido em loja: só por crafting (feito para a Salvation)."};
+const ljCurto=n=>n.replace(/ (Mining Laser|Scraper Module|Tractor Module|Tractor Beam|Module|Repeater|Cannon|Gatling|Scattergun|Missile|Torpedo|Bomb)$/,"");
+const ljNorm=s=>s.toLowerCase().replace(/[-\s]+/g," ").trim();
+function ljIndexar(){LJk={};const grupos={};
+  const add=(k,v)=>{k=ljNorm(k);if(k&&!LJk[k])LJk[k]=v};
+  Object.keys(LJ.itens).forEach(n=>{add(n,{t:"item",n});add(ljCurto(n),{t:"item",n});
+    // "Deadbolt" ou "Thunderbolt" sem o número: junta as variantes num grupo
+    const base=ljCurto(n).replace(/\s+(I{1,3}|IV|V|VI{0,3}|IX|X{1,2}I{0,3})$/,"");if(base!==ljCurto(n))(grupos[ljNorm(base)]=grupos[ljNorm(base)]||{n:base,l:[]}).l.push(n)});
+  Object.entries(grupos).forEach(([k,g])=>{if(!LJk[k])LJk[k]=g.l.length>1?{t:"grupo",n:g.n,l:g.l.sort()}:{t:"item",n:g.l[0]}});
+  Object.keys(LJ.naves).forEach(n=>add(n,{t:"nave",n}));
+  Object.keys(NAO_VENDE).forEach(k=>add(k,{t:"nv",n:k}));
+  const alts=Object.keys(LJk).sort((a,b)=>b.length-a.length).map(k=>k.split(" ").map(p=>p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("[-\\s]+"));
+  LJre=new RegExp(`(^|[^\\wÀ-ÿ-])(${alts.join("|")})(?![\\wÀ-ÿ-])`,"gi")}
+// texto com os itens e naves conhecidos viram botões "onde comprar"
+function lk(s){s=String(s??"");if(!LJre)return esc(s);let out="",i=0;LJre.lastIndex=0;let m;
+  while((m=LJre.exec(s))){const ini=m.index+m[1].length,txt=m[2],e=LJk[ljNorm(txt)];
+    if(!e||!/^[A-Z0-9\'"]/.test(txt))continue; // só nomes com maiúscula (evita palavras comuns, como "comer")
+    out+=esc(s.slice(i,ini))+`<button class="lj" data-lj="${esc(ljNorm(txt))}" title="Onde comprar ou alugar">${esc(txt)}</button>`;i=ini+txt.length}
+  return out+esc(s.slice(i))}
+function ljBotao(n){if(!LJ)return "";const alvo=String(n).toLowerCase();let melhor="";
+  Object.keys(LJ.naves).forEach(k=>{const kk=k.toLowerCase();if(k.length>melhor.length&&(alvo===kk||new RegExp(`(^|[^\\w])${kk.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}(?![\\w])`).test(alvo)))melhor=k});
+  return melhor?`<button class="ljnave" data-ljn="${esc(melhor)}">🛒 Onde comprar ou alugar: ${esc(melhor)}</button>`:""}
+function ljPrimeiro(s){if(!LJre)return null;LJre.lastIndex=0;const m=LJre.exec(String(s));return m?ljNorm(m[2]):null}
+// onde o jogador está, pelo nome que o Game.log dá ao local (ex.: Stanton1_Lorville, RR_CRU_LEO, Nyx_Levski)
+const LJplan={HUR:"Hurston",CRU:"Crusader",ARC:"ArcCorp",MIC:"MicroTech",P1:"Pyro I",P2:"Monox",P3:"Bloom",P4:"Pyro IV",P5:"Pyro V",P6:"Terminus"};
+function ondeEstou(cod){if(!cod)return null;const c=String(cod);let sis="",plan="",lugar="";let m;
+  if((m=c.match(/^RR_JP_(Stanton|Pyro|Nyx)/i))){sis=m[1];lugar="Gateway"}
+  else if((m=c.match(/^RR_([A-Z]+\d?)_/))){plan=LJplan[m[1]]||"";sis=/^P\d/.test(m[1])?"Pyro":"Stanton";lugar=c.split("_").slice(2).join(" ")}
+  else if((m=c.match(/^(Stanton|Pyro|Nyx)(\d)?[a-z]?_(.+)$/i))){sis=m[1];plan=m[2]&&sis.toLowerCase()==="stanton"?["","Hurston","Crusader","ArcCorp","MicroTech"][+m[2]]:"";lugar=m[3].split("_")[0]}
+  else lugar=c;
+  return {sis,plan,lugar:lugar.replace(/([a-z])([A-Z])/g,"$1 $2"),cod:c}}
+function ljPerto(t,o){if(!o)return 0;const sem=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  if(o.lugar&&o.lugar.length>2&&sem(t[1]).includes(sem(o.lugar)))return 3;
+  if(o.plan&&sem(t[3])===sem(o.plan))return 2;
+  if(o.sis&&sem(t[2])===sem(o.sis))return 1;return 0}
+let ljSis="",ljTudo=false;
+function ljLista(rows,rotulo,o){if(!rows||!rows.length)return "";
+  const T2=LJ.terminais,lim=ljTudo?999:8;
+  let L=rows.map(([p,tid])=>({p,t:T2[tid],s:ljPerto(T2[tid]||[],o)})).filter(x=>x.t&&(!ljSis||ljSis==="*"||x.t[2]===ljSis));
+  // mesma loja e local aparecem uma vez só (menor preço)
+  const vistos=new Set();L=L.filter(x=>{const k=x.t[0]+"|"+x.t[1];if(vistos.has(k))return false;vistos.add(k);return true});
+  L.sort((a,b)=>b.s-a.s||a.p-b.p);const tot=L.length;if(!tot)return `<h4>${rotulo}</h4><p class="note">Nenhuma loja registrada neste sistema.</p>`;
+  const menor=Math.min(...L.map(x=>x.p));
+  return `<h4>${rotulo}</h4><ul class="ljlista">${L.slice(0,lim).map(x=>`<li><b class="ljp${x.p===menor?" menor":""}">${fmt(x.p)} <small>aUEC</small></b><div>${esc(x.t[0])} · ${esc(x.t[1])}<small>${esc([x.t[4],x.t[3],x.t[2]].filter(Boolean).join(" · "))}</small></div>${x.s>=2?`<span class="ljperto">${x.s===3?"aqui":"perto"}</span>`:x.s===1?`<span class="ljperto sis">mesmo sistema</span>`:""}</li>`).join("")}</ul>${tot>lim?`<button class="ljmais" data-ljmais="1">Ver todas as ${tot} lojas</button>`:""}`}
+let ljAberto="";
+function ljAbrir(k){ljAberto=k;const e=typeof k==="object"?k:LJk[k],md=document.getElementById("ljmodal"),cx=document.getElementById("ljcorpo");if(!e||!md)return;
+  const o=ondeEstou(LIVE.local);
+  if(ljSis===""&&o&&o.sis)ljSis=o.sis[0].toUpperCase()+o.sis.slice(1).toLowerCase();
+  let h="";
+  if(e.t==="nv"){h=`<h3>${esc(e.n[0].toUpperCase()+e.n.slice(1))}</h3><p>${esc(NAO_VENDE[e.n])}</p>`}
+  else if(e.t==="grupo"){h=`<h3>${esc(e.n)}</h3><p class="note">Existe em ${e.l.length} versões (tamanhos). Escolha uma:</p><div class="ljvars">${e.l.map(n=>`<button class="ljnave" data-lj="${esc(ljNorm(n))}">${esc(ljCurto(n))}</button>`).join("")}</div>`}
+  else{const d=e.t==="item"?LJ.itens[e.n]:LJ.naves[e.n],temLoja=e.t==="item"?d.p&&d.p.length:(d.c||d.a);
+    const sis=["Stanton","Pyro","Nyx"].filter(s=>Object.values(e.t==="item"?[d.p]:[d.c,d.a]).flat().filter(Boolean).some(([,t])=>(LJ.terminais[t]||[])[2]===s));
+    h=`<h3>${esc(e.t==="item"?ljCurto(e.n):e.n)}</h3><p class="note">${esc(e.t==="item"?(d.cat||"Item")+" · "+e.n:(d.f?d.f+" · ":"")+"nave ou veículo")}</p>`;
+    if(o)h+=`<p class="ljaqui">📍 Você está em <b>${esc(o.lugar||o.cod)}</b>${o.plan||o.sis?` (${esc([o.plan,o.sis].filter(Boolean).join(", "))})`:""}. Lojas mais perto aparecem primeiro.</p>`;
+    if(temLoja&&sis.length>1)h+=`<div class="seg ljseg">${[["","Todos"],...sis.map(s=>[s,s])].map(([v,n])=>`<button data-ljsis="${v||"todos"}" aria-pressed="${(ljSis==="*"?"":ljSis)===v}">${n}</button>`).join("")}</div>`;
+    if(e.t==="item")h+=temLoja?ljLista(d.p,"Onde comprar",o):`<p>Nenhuma loja registrada no UEX Corp para este item agora.</p>`;
+    else{h+=d.c?ljLista(d.c,"Comprar com aUEC no jogo",o):`<p><b>Não é vendida por aUEC</b> nas lojas do jogo, segundo o UEX Corp.</p>`;
+      h+=d.a?ljLista(d.a,"Alugar (preço de 1 dia)",o):`<p class="note">Sem aluguel registrado.</p>`;
+      if(d.loja)h+=`<p class="note">Também existe na <a href="${esc(d.loja)}" target="_blank" rel="noopener">loja oficial da RSI</a> (dinheiro real, opcional${d.c?"; dá para comprar no jogo com aUEC":""}). Novo jogador? Use o código de indicação <b>${REF}</b> ao criar a conta e ganhe bônus.</p>`}
+    h+=`<p class="note ljfonte">Dados da comunidade · <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX Corp</a> · atualizado em ${esc((d.d||LJ.gerado||"").split(" ")[0].split("-").reverse().join("/"))}. Os preços mudam: confira no terminal.</p>`}
+  cx.innerHTML=h;md.hidden=false}
+async function ljCarregar(){for(const u of["catalogo/lojas.json","dados/lojas.json"]){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){const j=await r.json();if(j&&j.itens){LJ=j;ljIndexar();if(["mineracao","salvage","combate","transporte"].includes(atual))render();return}}}catch(e){}}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lj],[data-ljn],[data-ljsis],[data-ljmais],#ljfechar,#ljmodal");if(!b)return;
+  if(b.dataset.ljmais){ljTudo=true;ljAbrir(ljAberto);return}
+  if(b.dataset.ljn){e.stopPropagation();ljSis="";ljTudo=false;ljAbrir({t:"nave",n:b.dataset.ljn});return}
+  if(b.dataset.lj){e.stopPropagation();ljSis="";ljTudo=false;ljAbrir(b.dataset.lj);return}
+  if(b.dataset.ljsis){const v=b.dataset.ljsis;ljSis=v==="todos"?"*":v;ljAbrir(ljAberto);return}
+  if(b.id==="ljfechar"||e.target.id==="ljmodal")document.getElementById("ljmodal").hidden=true},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=document.getElementById("ljmodal");if(m)m.hidden=true}});
+function fitRows(r,link){const f=link?lk:esc;return `<ul class="kit">${r.map(x=>`<li><span>${esc(x[0])}</span><div>${f(x[1])}${x[2]?`<em>${f(x[2])}</em>`:""}</div></li>`).join("")}</ul>`}
+function detectNote(lista,id){const d=LIVE.detectada;return d&&lista.some(x=>x.id===id&&x.classe&&x.classe.some(c=>LIVE.classe.includes(c)))?`<span class="detect">● Nave detectada no jogo: ${esc(LIVE.nave)}</span>`:""}
+function shipView(){
+  const SH=M().naves,G=M().grupos,sh=SH.find(x=>x.id===ship)||SH[0],F=fitsDe(sh);
+  return `${detectNote(SH,sh.id)}<div class="tier picker" role="group" aria-label="Sua nave">${SH.map(x=>`<button data-ship="${x.id}" aria-pressed="${x.id===sh.id}">${esc(x.n)}</button>`).join("")}</div>
+  <p class="meta">${esc(sh.m)}</p>${ljBotao(sh.n)}${sh.tip?`<div class="tip" style="margin:0 0 12px">${esc(sh.tip)}</div>`:""}
+  ${sh.kit?`<article class="panel ship gen" style="margin-bottom:14px"><h3>Montagem versátil</h3><div class="meta">Saindo sem alvo definido? Use esta. Indo atrás de um tipo? Cada grupo abaixo traz as 3 estações voltadas para ele (★ = estação principal), e as outras duas cobrem o que aparecer no caminho.</div>${fitRows(sh.kit,1)}${sh.kitNote?`<p class="note">${esc(sh.kitNote)}</p>`:""}</article>`:""}
+  <div class="ships">${G.map((g,i)=>{const f=F[g.id];
+   return `<article class="panel ship${i===0?" gen":""}${f&&f.na?" na":""}" id="g-${g.id}"><h3>${esc(g.n)}</h3><div class="meta">${esc(g.d)}</div>
+   <div class="chips">${g.o.map(o=>`<span>${esc(o)}</span>`).join("")}</div>
+   ${f&&f.na?`<p class="nope">${esc(f.na)}</p>`:fitRows(f,1)}</article>`}).join("")}</div>
+  <p class="note">Generalista primeiro; especialistas para os minérios difíceis. Combinações montadas a partir do guia ${esc(M().patch.replace("LIVE ",""))} e dos dados de SCMINER e Star Citizen Wiki: teste e ajuste ao seu estilo.</p>`}
+function goFit(ore){const g=groupOf(ore);mSub="naves";render();setTimeout(()=>{const el=document.getElementById("g-"+(g?g.id:"comuns"));if(el){el.scrollIntoView({behavior:"smooth",block:"start"});el.classList.add("flash")}},30)}
+function oreTable(){
+  const LV=M().niveis,rows=[...M().minerios].sort((a,b)=>((a[sortK]??-1)>(b[sortK]??-1)?1:-1)*sortD);
+  const h=[["Minério",0],["Preço aUEC/SCU",2],["Instabilidade",3],["Resistência",4],["Grupo",9],["Assinatura",1]];
+  return `<div class="scroll"><table class="stack"><thead><tr>${h.map(x=>`<th data-k="${x[1]}">${x[0]}${sortK===x[1]?(sortD>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>
+  ${rows.map(o=>`<tr><td data-l="Minério"><b>${esc(o[0])}</b></td><td class="n" data-l="Preço">${fmt(o[2])}</td><td data-l="Instabilidade"><span class="lv l${o[3]}">${LV[o[3]]}</span></td><td data-l="Resistência"><span class="lv l${o[4]}">${LV[o[4]]}</span></td><td data-l="Grupo"><button class="go" data-ore="${esc(o[0])}">${esc((groupOf(o[0])||{n:""}).n.split(" · ")[0])}</button></td><td class="n" data-l="Assinatura">${fmt(o[1])}</td></tr>`).join("")}</tbody></table></div>
+  <p class="note">Preço-base de servidor (SCMINER); o valor real oscila, confira no UEX Corp ou no terminal. Toque no cabeçalho para ordenar e no grupo para ver o fit da sua nave.</p>`}
+function simpleTable(head,rows,numCols=[],lkCols=[]){
+  return `<div class="scroll"><table class="stack"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,j)=>`<td data-l="${esc(head[j])}"${numCols.includes(j)?' class="n"':""}>${lkCols.includes(j)?lk(c):esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+function mining(){
+  const subs=[["naves","Fits por nave"],["minerios","Minérios"],["equip","Módulos e gadgets"],["locais","Locais"],["refino","Refino"],["leitor","Leitor de assinatura"]];
+  return `<div class="hero"><div><h1>Mineração</h1><p>Fits recomendados pela comunidade para cada nave, minérios, locais e refino. Use o scanner para identificar o minério pelo número do ping.</p>
+  <div class="note">Sugestões da comunidade · patch ${esc(M().patch)} · revisado em ${esc(M().revisado)}</div></div>
+  <div class="panel scan"><h3>Scanner de ping</h3><label for="ping">Número do sinal desconhecido</label><input id="ping" inputmode="numeric" value="${esc(pingVal)}" autocomplete="off"><div class="res" id="res"></div><div class="ocrlinha" id="ocrlinha"></div></div></div>
+  <div class="seg" role="group" aria-label="Assunto">${subs.map(s=>`<button data-sub="${s[0]}" aria-pressed="${mSub===s[0]}">${s[1]}</button>`).join("")}</div>
+  <section ${mSub!=="leitor"?"hidden":""}><h2>Leitor de assinatura</h2>${mSub==="leitor"?leitorView():""}</section>
+  <section ${mSub!=="naves"?"hidden":""}><h2>Fits por nave</h2>${shipView()}</section>
+  <section ${mSub!=="minerios"?"hidden":""}><h2>Minérios</h2>
+   <div class="panel alert" style="margin-bottom:14px"><h3>Quantainium é volátil</h3>Detona cerca de 15 min depois de minerado. Defina a refinaria antes de fraturar e ejete a carga se o timer apertar. Ouratite e Savrilium são difíceis de quebrar, mas não decaem.</div>
+   ${oreTable()}</section>
+  <section ${mSub!=="equip"?"hidden":""}><div class="grid2"><div><h2>Gadgets</h2>${simpleTable(["Gadget","Efeito","Quando usar"],M().gadgets,[],[0])}<p class="note">Um gadget por rocha. Sabir contra resistência, BoreMax contra instabilidade.</p></div>
+   <div><h2>Módulos</h2>${simpleTable(["Módulo","Tipo","Efeito"],M().modulos,[],[0])}<p class="note">Deluge, Overrun e Clearcut saem da cadeia do Recco Battaglia, em Levski.</p></div></div></section>
+  <section ${mSub!=="locais"?"hidden":""}><h2>Locais</h2>${simpleTable(["Sistema","Local","Destaque"],M().locais)}<p class="note">Spawns mudam a cada patch: escaneie e deixe a rocha decidir.</p></section>
+  <section ${mSub!=="refino"?"hidden":""}><h2>Refino</h2>${simpleTable(["Método","Rendimento","Tempo/un.","Custo-base","Uso"],M().refino,[1,2,3])}
+   <p class="note">Cada refinaria tem bônus ou penalidade por minério, somado ao do método. Confira a cotação no terminal antes de confirmar. Material refinado fica na estação: volte com espaço de carga.</p></section>`}
+
+// ---------- salvage
+function salvage(){
+  const S=D.salvage,sh=S.naves.find(x=>x.id===svShip)||S.naves[1];
+  const subs=[["naves","Naves e fits"],["materiais","Materiais e refino"],["modulos","Módulos"],["rotina","Rotina e regras"],["venda","Onde vender"]];
+  return `<div class="hero"><div><h1>Salvage</h1><p>Naves, fits recomendados, o material que cada uma fornece e o que precisa ou não de refinaria.</p>
+  <div class="note">Patch ${esc(S.patch)} · revisado em ${esc(S.revisado)} · Star Citizen Wiki e guia oficial da RSI</div></div>
+  <div class="panel"><h3 style="font-size:18px;color:var(--acc)">Resumo em 3 linhas</h3><ul class="kit" style="margin-top:8px"><li><span>RMC</span><div>Raspagem do casco<em>Vende direto, sem refino</em></div></li><li><span>Estrutural</span><div>Rubble, Pieces ou Salvage, conforme a nave<em>Precisa de refinaria e vira Construction Materials</em></div></li><li><span>Componentes</span><div>Tire com tractor antes de fraturar<em>Venda onde o item é vendido</em></div></li></ul></div></div>
+  <div class="seg" role="group" aria-label="Assunto">${subs.map(s=>`<button data-ssub="${s[0]}" aria-pressed="${svSub===s[0]}">${s[1]}</button>`).join("")}</div>
+  <section ${svSub!=="naves"?"hidden":""}><h2>Naves e fits</h2>${detectNote(S.naves,sh.id)}
+   <div class="tier picker" role="group" aria-label="Sua nave">${S.naves.map(x=>`<button data-sship="${x.id}" aria-pressed="${x.id===sh.id}">${esc(x.n)}</button>`).join("")}</div>
+   <p class="meta">${esc(sh.m)}</p>${ljBotao(sh.n)}${sh.tip?`<div class="tip" style="margin:0 0 12px">${esc(sh.tip)}</div>`:""}
+   <div class="ships"><article class="panel ship"><h3>Ficha</h3>${fitRows(sh.info)}</article><article class="panel ship gen"><h3>Fit recomendado</h3><div class="meta">Módulos S1 de raspagem; todos compráveis em Platinum Bay, exceto Hart e Comer.</div>${fitRows(sh.fit,1)}</article></div>
+   <p class="note">Rendimento depende mais do aproveitamento (eficiência) do que da área: Cinch e Hart não perdem nada. Fits montados a partir dos dados da Star Citizen Wiki (${esc(S.patch)}): teste e ajuste ao seu estilo.</p></section>
+  <section ${svSub!=="materiais"?"hidden":""}><h2>Materiais e refino</h2>${simpleTable(["Material","De onde vem","Refinar?","Observação","Valor"],S.materiais)}
+   <p class="note">Quanto maior a nave, menos denso o material estrutural e maior o rendimento após o refino (Rubble &lt; Pieces &lt; Salvage), em troca de mais tempo na refinaria. Preços de servidor; confira no terminal ou no UEX Corp.</p></section>
+  <section ${svSub!=="modulos"?"hidden":""}><h2>Módulos de raspagem</h2>${simpleTable(["Módulo","Raio","Aproveitamento","Perfil","Onde"],S.modulos,[],[0])}
+   <p class="note">Todos são S1 e encaixam nas cabeças S2. O ReadyGrip ocupa um slot e funciona como tractor. Na Hyūn o Abrade é travado.</p></section>
+  <section ${svSub!=="rotina"?"hidden":""}><h2>Rotina e regras</h2><div class="panel">${fitRows(S.rotina)}</div>
+   <div class="panel alert" style="margin-top:14px"><h3>Fraturar é destruir</h3>Fraturar uma nave segue as mesmas regras de destruí-la com armas: mata quem estiver dentro e pode render CrimeStat. Só é seguro em nave sem dono, de missão, já destruída, de alvo com CrimeStat 3+ ou fora do alcance do comm array.</div></section>
+  <section ${svSub!=="venda"?"hidden":""}><h2>Onde vender e refinar</h2>${simpleTable(["O quê","Onde","Valor / dica"],S.venda)}
+   <p class="note">Ferros-velhos e Grim HEX pagam menos, mas não têm segurança: úteis para quem carrega carga ilegal ou tem CrimeStat.</p></section>`}
+
+// ---------- combate
+function combate(){
+  const C=D.combate,sh=C.naves.find(x=>x.id===cbShip)||C.naves[0];const cat=cbCat&&C.naves.some(n=>n.cat===cbCat)?cbCat:sh.cat;
+  const subs=[["naves","Fits por nave"],["armas","Armas do meta"],["dicas","Dicas PvP e PvE"]];
+  const fits=sh.fits.filter(f=>cbModo==="Todos"||f.t.includes(cbModo));
+  const cor=t=>t==="PvP"?"var(--bad)":t==="PvE"?"var(--good)":"var(--hud)";
+  return `<div class="hero"><div><h1>Combate</h1><p>Fits de naves para PvP e PvE montados pela comunidade, do caça inicial à gunship. Escolha a nave e o tipo de luta.</p>
+  <div class="note">Sugestões da comunidade · patch ${esc(C.patch)} · revisado em ${esc(C.revisado)} · ${esc(C.fonte)}</div></div>
+  <div class="panel"><h3 style="font-size:18px;color:var(--acc)">Resumo do meta</h3><ul class="kit" style="margin-top:8px">${C.dicas.slice(0,3).map(x=>`<li><span>${esc(x[0])}</span><div>${esc(x[1])}</div></li>`).join("")}</ul></div></div>
+  <div class="seg" role="group" aria-label="Assunto">${subs.map(s=>`<button data-csub="${s[0]}" aria-pressed="${cbSub===s[0]}">${s[1]}</button>`).join("")}</div>
+  <section ${cbSub!=="naves"?"hidden":""}><h2>Fits por nave</h2>${detectNote(C.naves,sh.id)}
+   <div class="catgrid" role="group" aria-label="Categoria">${C.categorias.map(c=>{const ns=C.naves.filter(n=>n.cat===c.id);return ns.length?`<button class="catbtn" data-ccat="${c.id}" aria-pressed="${c.id===cat}"><b>${esc(c.n)}</b><small>${ns.length} naves</small></button>`:""}).join("")}</div>
+   <div class="meta" style="margin:14px 0 6px">${esc((C.categorias.find(c=>c.id===cat)||{}).n||"")}</div><div class="tier picker" role="group" aria-label="Naves">${C.naves.filter(n=>n.cat===cat).map(x=>`<button data-cship="${x.id}" aria-pressed="${x.id===sh.id}">${esc(x.n)}</button>`).join("")}</div>
+   <p class="meta">${esc(sh.m)}</p>${ljBotao(sh.n)}
+   <div class="tier" role="group" aria-label="Tipo de luta">${["Todos","PvP","PvE"].map(m=>`<button data-cmodo="${m}" aria-pressed="${cbModo===m}">${m}</button>`).join("")}</div>
+   <div class="ships">${fits.length?fits.map(f=>`<article class="panel ship"><span class="lv" style="background:color-mix(in srgb,${cor(f.t)} 22%,transparent);color:${cor(f.t)}">${esc(f.t)}</span>${f.derivado?` <span class="lv" style="background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)">Sugestão SC Verse Guide</span>`:""}<h3 style="margin-top:8px">${esc(f.nome)}</h3><div class="meta">${f.derivado?`montado por analogia com: ${esc(f.base)}`:`build da comunidade · por ${esc(f.autor)} · salvo no ${esc(f.v)}`}</div>
+     ${fitRows([["Armas",f.armas],["Mísseis",f.misseis],["Componentes",f.comp,"escudo · usina · resfriador · radar · quantum"]],1)}<p class="note">${esc(f.nota)}</p></article>`).join(""):`<p class="note">Sem fit ${esc(cbModo)} para esta nave ainda. Veja "Todos".</p>`}</div>
+   <p class="note">Monte e confira no <a href="https://www.erkul.games/browse" target="_blank" rel="noopener">Erkul</a> antes de comprar: energia, preço e onde vender cada peça. Builds salvos em patches 4.10 anteriores podem ter um item ajustado. ${esc(C.nota_derivados||"")}</p></section>
+  <section ${cbSub!=="armas"?"hidden":""}><h2>Armas do meta</h2>${simpleTable(["Arma","Tipo","Tamanho","Por que aparece nos builds"],C.armas,[],[0])}
+   <p class="note">Lista tirada dos builds mais votados do patch no Erkul. Stats e lojas: SPViewer e UEX Corp.</p></section>
+  <section ${cbSub!=="dicas"?"hidden":""}><h2>Dicas PvP e PvE</h2><div class="panel">${fitRows(C.dicas)}</div></section>`}
+
+// ---------- transporte (mapa de carga)
+
+// ---------- empacotamento: quantas caixas de cada tamanho cabem (maiores primeiro)
+const CX=[[32,2,2,8],[24,2,2,6],[16,2,2,4],[8,2,2,2],[4,2,1,2],[2,1,1,2],[1,1,1,1]]; // scu, largura, altura, comprimento
+function empacotar(g){const out=[];
+  const pack=(x,z,y,w,l,h)=>{if(w<=0||l<=0||h<=0)return;
+    for(const[s,bw,bh,bl]of CX){if(s>g[5]||bh>h)continue;
+      const op=[[bw,bl],[bl,bw]].filter(o=>o[0]<=w&&o[1]<=l);if(!op.length)continue;
+      const[ow,ol]=op.sort((a,b)=>Math.floor(w/b[0])*Math.floor(l/b[1])-Math.floor(w/a[0])*Math.floor(l/a[1]))[0];
+      const nx=Math.floor(w/ow),nz=Math.floor(l/ol),ny=Math.floor(h/bh);
+      for(let i=0;i<nx;i++)for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)out.push({x:x+i*ow,z:z+k*ol,y:y+j*bh,w:ow,l:ol,h:bh,s});
+      pack(x+nx*ow,z,y,w-nx*ow,l,h);pack(x,z+nz*ol,y,nx*ow,l-nz*ol,h);pack(x,z,y+ny*bh,nx*ow,nz*ol,h-ny*bh);return}};
+  pack(g[0],g[1],g[6]>0?100:0,g[2],g[3],g[4]);return out}
+function resumoCaixas(bx){const c={};bx.forEach(b=>c[b.s]=(c[b.s]||0)+1);return Object.keys(c).map(Number).sort((a,b)=>b-a).map(s=>`${c[s]} × ${s} SCU`).join(" + ")}
+const CORCX={32:"#e8b04a",24:"#ef8f5a",16:"#c77ddb",8:"#6fa8f0",4:"#5ad1d6",2:"#9bd57a",1:"#8a96a3"};
+function vista3d(sh){const bx=sh.grids.flatMap(g=>empacotar(g).map(b=>({...b,y:b.y>=100?b.y-100+Math.max(...sh.grids.filter(q=>!q[6]).map(q=>q[4]),0):b.y})));
+  if(!bx.length)return"";const u=16,cos=Math.cos(Math.PI/6),sin=.5;
+  const P=(x,y,z)=>[(x-z)*cos*u,(x+z)*sin*u-y*u];
+  let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;bx.forEach(b=>[[b.x,b.y,b.z],[b.x+b.w,b.y+b.h,b.z+b.l],[b.x+b.w,b.y,b.z],[b.x,b.y,b.z+b.l],[b.x,b.y+b.h,b.z]].forEach(q=>{const[a,c]=P(...q);X0=Math.min(X0,a);X1=Math.max(X1,a);Y0=Math.min(Y0,c);Y1=Math.max(Y1,c)}));
+  bx.sort((a,b)=>(a.x+a.z+a.y)-(b.x+b.z+b.y)||a.y-b.y);
+  const poly=(pts,f,o)=>`<polygon points="${pts.map(q=>P(...q).map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="${f}" fill-opacity="${o}" stroke="#0b1016" stroke-width="1"/>`;
+  let svg=`<svg class="cargo3d" viewBox="${X0-8} ${Y0-8} ${X1-X0+16} ${Y1-Y0+16}" role="img" aria-label="Vista 3D das caixas na ${esc(sh.n)}">`;
+  bx.forEach(b=>{const c=CORCX[b.s],x=b.x,y=b.y,z=b.z,X=x+b.w,Y=y+b.h,Z=z+b.l;
+    svg+=`<g><title>Caixa de ${b.s} SCU</title>`+poly([[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z]],c,.95)+poly([[X,y,z],[X,Y,z],[X,Y,Z],[X,y,Z]],c,.7)+poly([[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]],c,.5)+`</g>`});
+  return svg+`</svg>`}
+function mapaCarga(sh,c){
+  const G=sh.grids;let X0=1e9,Z0=1e9,X1=-1e9,Z1=-1e9;
+  G.forEach(g=>{X0=Math.min(X0,g[0]);Z0=Math.min(Z0,g[1]);X1=Math.max(X1,g[0]+g[2]);Z1=Math.max(Z1,g[1]+g[3])});
+  const W=X1-X0,L=Z1-Z0,pad=.6,u=24;
+  let svg=`<svg class="cargo" viewBox="${-pad*u} ${-pad*u} ${(W+2*pad)*u} ${(L+2*pad)*u}" role="img" aria-label="Mapa de carga da ${esc(sh.n)}, visto de cima">`;
+  svg+=`<defs><pattern id="cel" width="${u}" height="${u}" patternUnits="userSpaceOnUse"><path d="M${u} 0H0V${u}" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="1"/></pattern></defs>`;
+  const hmax=Math.max(...G.map(g=>g[4]));
+  G.forEach(g=>{const x=(g[0]-X0)*u,y=(g[1]-Z0)*u,w=g[2]*u,l=g[3]*u,op=.18+.5*(g[4]/hmax);
+    const cima=g[6]>0;
+    svg+=`<g><title>${cima?"Grid no andar de cima: ":""}${g[2]}×${g[3]} de base, ${g[4]} de altura = ${g[2]*g[3]*g[4]} SCU · maior caixa ${g[5]} SCU · cabe ${resumoCaixas(empacotar(g))}</title>`+(cima?`<rect x="${x+3}" y="${y+3}" width="${w-6}" height="${l-6}" rx="3" fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="6 4"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${l}" rx="3" fill="${c}" fill-opacity="${op}" stroke="${c}" stroke-width="2"/><rect x="${x}" y="${y}" width="${w}" height="${l}" fill="url(#cel)"/>`);
+    if(!cima)empacotar(g).filter(b=>b.y===0).forEach(b=>{svg+=`<rect x="${(b.x-X0)*u+2}" y="${(b.z-Z0)*u+2}" width="${b.w*u-4}" height="${b.l*u-4}" rx="2" fill="${CORCX[b.s]}" fill-opacity=".28" stroke="${CORCX[b.s]}" stroke-width="1.5"/>`;if(b.w*b.l>=4)svg+=`<text x="${(b.x-X0+b.w/2)*u}" y="${(b.z-Z0+b.l/2)*u}" text-anchor="middle" dominant-baseline="middle" class="ct cs">${b.s}</text>`});
+    svg+=`</g>`});
+  return svg+`</svg>`}
+function transporte(){
+  const T=D.transporte,c="#5fcf8f",sh=T.naves.find(x=>x.id===trShip)||T.naves[0];
+  const subs=[["mapa","Mapa de carga"],["comparar","Comparar naves"],["dicas","Caixas e dicas"]];
+  const ng=sh.grids.length,cam=[...new Set(sh.grids.map(g=>g[4]))].sort((a,b)=>a-b).join(", ");
+  const rows=T.naves.map(n=>[n.n,n.f,n.scu,n.maior,n.grids.length]).concat((T.pequenas||[]).map(r=>[r[0],r[1],r[2],r[3],"—"])).sort((a,b)=>(a[trSort[0]]>b[trSort[0]]?1:-1)*trSort[1]);
+  const h=[["Nave",0],["Fabricante",1],["SCU",2],["Maior caixa",3],["Grids",4]];
+  return `<div class="hero"><div><h1>Transporte</h1><p>O mapa de carga de cada nave visto de cima: quantos SCU cabem, em quantos grids e qual a maior caixa que entra.</p>
+  <div class="note">Patch ${esc(T.patch)} · revisado em ${esc(T.revisado)} · ${esc(T.fonte)}</div></div>
+  <div class="panel"><h3 style="font-size:18px;color:var(--acc)">${esc(sh.n)}</h3>${ljBotao(sh.n)}<div class="status"><div><small>Capacidade</small><b>${fmt(sh.scu)} SCU</b></div><div><small>Maior caixa</small><b>${sh.maior} SCU</b></div><div><small>Grids</small><b>${ng}</b><small>altura: ${cam} ${cam==="1"?"camada":"camadas"}</small></div></div></div></div>
+  <div class="seg" role="group" aria-label="Assunto">${subs.map(s=>`<button data-tsub="${s[0]}" aria-pressed="${trSub===s[0]}">${s[1]}</button>`).join("")}</div>
+  <section ${trSub!=="mapa"?"hidden":""}><h2>Mapa de carga</h2>${detectNote(T.naves,sh.id)}
+   ${T.categorias.map(k=>{const ns=T.naves.filter(n=>n.cat===k.id);return ns.length?`<div class="meta" style="margin:10px 0 6px">${esc(k.n)}</div><div class="tier picker" role="group" aria-label="${esc(k.n)}">${ns.map(x=>`<button data-tship="${x.id}" aria-pressed="${x.id===sh.id}">${esc(x.n)}</button>`).join("")}</div>`:""}).join("")}
+   <div class="panel caixasres"><small>Carregando só com as maiores caixas possíveis</small><b>${resumoCaixas(sh.grids.flatMap(empacotar))}</b><small>${sh.grids.length>1?"somando os "+sh.grids.length+" grids":"num grid só"} · ${fmt(sh.grids.reduce((a,g)=>a+empacotar(g).reduce((t,b)=>t+b.s,0),0))} de ${fmt(sh.scu)} SCU</small></div>
+   <div class="cargoviews"><div class="panel cargobox"><h3>Vista de cima</h3><div class="meta">Frente da nave para cima. Cada quadradinho é 1 SCU de base; as caixas mostram a camada de baixo${sh.grids.some(g=>g[6]>0)?"; tracejado amarelo é um grid no andar de cima":""}. Toque num grid para ver medidas e o que cabe.</div>${mapaCarga(sh,c)}</div>
+   <div class="panel cargobox"><h3>Vista 3D</h3><div class="meta">Todas as caixas empilhadas, inclusive as camadas de cima.</div>${vista3d(sh)}</div></div>
+   <div class="cxleg">${CX.map(x=>x[0]).filter(s=>s<=sh.maior).map(s=>`<span><i style="background:${CORCX[s]}"></i>${s} SCU</span>`).join("")}</div>
+   <p class="note">Posição dos grids aproximada; medidas, capacidade e caixa máxima são as oficiais. A combinação de caixas é calculada pelo SC Verse Guide (maiores primeiro). Para ver o grid dentro do modelo 3D da nave, use o <a href="https://sc-cargo.space" target="_blank" rel="noopener">Cargo Grid Viewer da comunidade</a>.</p>
+   <h2 style="margin-top:28px">Naves pequenas</h2><p class="meta">Menos de 24 SCU: só a capacidade máxima e a maior caixa que entra.</p>
+   ${simpleTable(["Nave","Fabricante","Capacidade","Maior caixa"],(T.pequenas||[]).map(r=>[r[0],r[1],r[2]+" SCU",r[3]+" SCU"]),[2,3])}</section>
+  <section ${trSub!=="comparar"?"hidden":""}><h2>Comparar naves</h2>
+   <div class="scroll"><table class="stack"><thead><tr>${h.map(x=>`<th data-tk="${x[1]}">${x[0]}${trSort[0]===x[1]?(trSort[1]>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>
+   ${rows.map(r=>`<tr><td data-l="Nave">${(()=>{const n=T.naves.find(n=>n.n===r[0]&&n.f===r[1]);return n?`<button class="go" data-tship="${esc(n.id)}" data-tver="1">${esc(r[0])}</button>`:esc(r[0])})()}</td><td data-l="Fabricante">${esc(r[1])}</td><td class="n" data-l="SCU">${fmt(r[2])}</td><td class="n" data-l="Maior caixa">${r[3]} SCU</td><td class="n" data-l="Grids">${r[4]}</td></tr>`).join("")}</tbody></table></div>
+   <p class="note">Toque no cabeçalho para ordenar e no nome para ver o mapa (naves com menos de 24 SCU não têm mapa).</p></section>
+  <section ${trSub!=="dicas"?"hidden":""}><div class="grid2"><div><h2>Tamanhos de caixa</h2>${simpleTable(["Caixa","Largura × altura × comprimento"],T.caixas)}<p class="note">Medidas em SCU (1 SCU = cubo de 1,25 m).</p></div>
+   <div><h2>Dicas</h2><div class="panel">${fitRows(T.dicas)}</div><p class="note">Rotas e preços do momento: <a href="https://uexcorp.space/trade" target="_blank" rel="noopener">UEX Corp</a>. Mapa 3D de cada nave: <a href="https://sc-cargo.space" target="_blank" rel="noopener">Cargo Grid Viewer</a>.</p></div></div></section>`}
+
+// ---------- FPS
+function fps(){
+  const F=D.fps,subs=[["loadouts","Loadouts"],["armas","Armas"],["armaduras","Armaduras e médico"],["dicas","Dicas"]];
+  const sv=`<span class="lv" style="background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)">Sugestão SC Verse Guide</span>`;
+  return `<div class="hero"><div><h1>FPS</h1><p>Armas, armaduras e o kit certo para cada tipo de missão a pé.</p>
+  <div class="note">Sugestões da comunidade · patch ${esc(F.patch)} · revisado em ${esc(F.revisado)} · ${esc(F.fonte)}</div></div>
+  <div class="panel"><h3 style="font-size:18px;color:var(--acc)">Melhor DPS por classe</h3><ul class="kit" style="margin-top:8px">${F.armas.slice(0,6).map(x=>`<li><span>${esc(x[0])}</span><div>${esc(x[1])}</div></li>`).join("")}</ul></div></div>
+  <div class="seg" role="group" aria-label="Assunto">${subs.map(s=>`<button data-fsub="${s[0]}" aria-pressed="${fpSub===s[0]}">${s[1]}</button>`).join("")}</div>
+  <section ${fpSub!=="loadouts"?"hidden":""}><h2>Loadouts por missão</h2><div class="ships">${F.loadouts.map(l=>`<article class="panel ship">${sv}<h3 style="margin-top:8px">${esc(l.n)}</h3><div class="meta">Armadura: ${esc(l.t)}</div>${fitRows(l.kit)}<p class="note">${esc(l.nota)}</p></article>`).join("")}</div>
+   <p class="note">Montados a partir das armas de maior DPS de cada classe no patch. Troque por o que você já tem: a classe da arma importa mais que o modelo.</p></section>
+  <section ${fpSub!=="armas"?"hidden":""}><h2>Armas por classe</h2>${simpleTable(["Classe","Arma","Destaque","Quando usar"],F.armas)}
+   <p class="note">Números de dano, cadência, pente e alcance: <a href="https://citizen-starter-guide.com" target="_blank" rel="noopener">calculadora do Citizen Starter Guide</a>. Lojas: <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX Corp</a> e <a href="https://www.spviewer.eu" target="_blank" rel="noopener">SPViewer</a>.</p></section>
+  <section ${fpSub!=="armaduras"?"hidden":""}><div class="grid2"><div><h2>Classes de armadura</h2>${simpleTable(["Classe","Vantagem","Atenção"],F.armaduras)}</div>
+   <div><h2>Itens médicos</h2>${simpleTable(["Item","Uso"],F.medicos)}</div></div></section>
+  <section ${fpSub!=="dicas"?"hidden":""}><h2>Dicas</h2><div class="panel">${fitRows(F.dicas)}</div></section>`}
+
+// ---------- catálogo de todas as missões (dados do SCMDB servidos pelo app)
+const NIVEIS=[[/VeryHard|_VH_|_VH$|_VHRT|_SRT/,"muito difícil"],[/_ERT/,"extremo"],[/Hard|_H_|_H$|_HRT/,"difícil"],[/Medium|_M_|_M$|_MRT/,"médio"],[/VeryEasy|_VE_|_VE$|_VLRT/,"muito fácil"],[/Easy|_E_|_E$|_LRT/,"fácil"]];
+function classificar(m){const MT=D.mtipos,dn=m.dn.join(" ");
+  let r=MT.regras.find(x=>(x._re||(x._re=new RegExp(x.re))).test(dn));
+  if(!r&&MT.fallback[m.tipo])r=MT.regras.find(x=>x.id===MT.fallback[m.tipo]);
+  const nv=(NIVEIS.find(n=>n[0].test(dn))||[])[1]||"";
+  return {r,nv,grupo:MT.tipos[m.tipo]||m.tipo}}
+async function carregarCatalogo(forcar){
+  if(CAT||catErro==="carregando"||(catErro&&!forcar))return;catErro="carregando";
+  try{const r=await fetch("catalogo/missoes.json",{cache:"no-cache"});
+    if(!r.ok)throw new Error(r.status===503?"sem internet e ainda sem catálogo salvo":"o app não respondeu ("+r.status+")");
+    const c=await r.json();c.missoes.forEach(m=>m._c=classificar(m));c.missoes.sort((a,b)=>a._c.grupo.localeCompare(b._c.grupo)||a.t.localeCompare(b.t));CAT=c;catErro=""}
+  catch(e){catErro=location.protocol==="file:"?"abra o SC Verse Guide pelo atalho (o catálogo vem do app)":String(e.message||e)}
+  if(atual==="missoes"&&msSub==="todas")render()}
+const ytq=(q,f)=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q)+"&sp="+(f||"EgIIBQ%3D%3D");
+const uec=(a,b)=>!a&&!b?"sem pagamento em aUEC":a===b||!b?fmt(a)+" aUEC":fmt(a)+" a "+fmt(b)+" aUEC";
+function filtrados(){const q=msF.q.trim().toLowerCase();
+  return CAT.missoes.filter(m=>(!msF.tipo||m._c.grupo===msF.tipo)&&(!msF.sis||m.sis.includes(msF.sis))&&(!msF.leg||(msF.leg==="il")===m.il)&&(!msF.cx||(m._c.r&&m._c.r.complexa))
+    &&(!q||(m.t+" "+m.cont.join(" ")+" "+(m._c.r?m._c.r.n:"")+" "+m._c.grupo).toLowerCase().includes(q)))}
+function itemMissao(m){const c=m._c,r=c.r||{n:"Outras",o:"Leia o contrato no mobiGlas para os detalhes.",kit:"—",dif:"varia"};
+  const tag=(t,cor)=>`<span class="lv" style="background:color-mix(in srgb,${cor} 22%,transparent);color:${cor}">${esc(t)}</span>`;
+  return `<details class="panel mi"><summary><b>${esc(m.t)}</b> ${tag(c.grupo,"var(--acc)")}${m.il?tag("ilegal","var(--bad)"):""}${r.complexa?tag("tem guia","var(--warn)"):""}<span class="mimeta">${esc(m.cont.join(" / "))} · ${uec(m.rmin,m.rmax)}</span></summary>
+  <div class="mibody"><p><b>${esc(r.n)}.</b> ${esc(r.o)}</p>
+  ${fitRows([["Nível",c.nv||r.dif],["Leve",r.kit],["Sistemas",m.sis.join(", ")||"—"],["Reputação mínima",m.rep||"nenhuma"],["Grupo",m.comp?"pode compartilhar"+(m.max>1?" (até "+m.max+" jogadores)":""):"só você"],["Prazo",m.tempo?m.tempo+" min":"sem prazo"]].concat(m.buy?[["Entrada",fmt(m.buy)+" aUEC"]]:[]).concat(m.uma?[["Repetir","só uma vez"]]:[]))}
+  <p class="milinks">${r.guia?`<a href="${esc(r.guia.u)}" target="_blank" rel="noopener">📖 ${esc(r.guia.n)}</a>`:""}${r.video?`<a href="${ytq(r.video)}" target="_blank" rel="noopener">▶ Vídeos recentes sobre isso</a>`:""}<a href="${ytq("star citizen \""+m.t.replace(/…/g,"").trim()+"\"")}" target="_blank" rel="noopener">▶ Vídeos desta missão</a></p>
+  ${m.d?`<details class="midesc"><summary>Texto do contrato no jogo (inglês)</summary><p>${esc(m.d)}</p></details>`:""}</div></details>`}
+function listaMissoes(){const L=filtrados();
+  return `<p class="meta">${L.length} de ${CAT.missoes.length} missões</p>${L.slice(0,msMax).map(itemMissao).join("")}${L.length>msMax?`<button class="go" data-mmais="1">Mostrar mais ${Math.min(100,L.length-msMax)}</button>`:""}`}
+let msMax=100;
+function catalogoHTML(){
+  if(!CAT){carregarCatalogo();return catErro&&catErro!=="carregando"?`<div class="panel alert"><h3>Não consegui carregar o catálogo</h3>${esc(catErro)}. As outras partes da aba funcionam normalmente.<p><button class="go" data-catretry="1">Tentar de novo</button></p></div>`:`<p class="meta">Carregando o catálogo de missões do patch…</p>`}
+  const grupos=[...new Set(CAT.missoes.map(m=>m._c.grupo))].sort(),sis=[...new Set(CAT.missoes.flatMap(m=>m.sis))].sort();
+  const sel=(k,rot,ops)=>`<label class="mf"><span>${rot}</span><select data-mf="${k}"><option value="">Todos</option>${ops.map(o=>`<option value="${esc(o[0])}" ${msF[k]===o[0]?"selected":""}>${esc(o[1])}</option>`).join("")}</select></label>`;
+  return `<h2>Todas as missões</h2><p class="meta">Cada contrato do patch ${esc(CAT.versao)} com o que esperar dele. Toque numa missão para abrir. As marcadas "tem guia" são as mais complexas e trazem guia ou vídeo. Fonte: ${esc(CAT.fonte)}, atualizado sozinho a cada patch.</p>
+  <div class="mfiltros"><label class="mf grow"><span>Buscar</span><input type="search" data-mf="q" value="${esc(msF.q)}" placeholder="nome, facção ou tipo"></label>
+  ${sel("tipo","Tipo",grupos.map(g=>[g,g]))}${sel("sis","Sistema",sis.map(x=>[x,x]))}${sel("leg","Legalidade",[["le","legal"],["il","ilegal"]])}
+  <label class="mf chk"><input type="checkbox" data-mf="cx" ${msF.cx?"checked":""}> só as complexas</label></div>
+  <div id="mlist">${listaMissoes()}</div>`}
+
+// ---------- Missões
+function missoes(){
+  const M2=D.missoes,subs=[["todas","Todas as missões"],["agora","O que há de novo"],["carreiras","Carreiras e facções"],["fontes","Guias e fontes"],["videos","Vídeos recentes"]];
+  const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q)+"&sp=EgIIBA%3D%3D";
+  const cor=t=>t==="Oficial"?"var(--hud)":t==="Guia"?"var(--warn)":"var(--good)";
+  return `<div class="hero"><div><h1>Missões</h1><p>O que vale fazer agora: novidades do patch, facções, guias e vídeos só do patch atual.</p>
+  <div class="note">Patch ${esc(M2.patch)} (${esc(M2.build)}) · revisado em ${esc(M2.revisado)} · ${esc(M2.fonte)}</div></div>
+  <div class="panel"><h3 style="font-size:18px;color:var(--acc)">Evento ativo</h3><p style="margin:6px 0 0"><b>${esc(M2.evento.n)}</b></p><p class="meta">${esc(M2.evento.p)}</p></div></div>
+  <div class="seg" role="group" aria-label="Assunto">${subs.map(s=>`<button data-msub="${s[0]}" aria-pressed="${msSub===s[0]}">${s[1]}</button>`).join("")}</div>
+  <section ${msSub!=="todas"?"hidden":""}>${catalogoHTML()}</section>
+  <section ${msSub!=="agora"?"hidden":""}><h2>Missões novas por patch</h2><div class="panel"><div class="status">${M2.novas.n.map(x=>`<div><small>Patch ${esc(x[0])}</small><b>${x[1]}</b><small>missões novas</small></div>`).join("")}</div></div>
+   <h2 style="margin-top:24px">Destaque do ${esc(M2.patch)}</h2><div class="panel"><p class="meta">${esc(M2.novas.destaque)}</p><ul>${M2.novas.l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+   <p class="note">Recompensa e requisitos de cada uma no <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>. Kit para essas missões: aba <a href="#combate">Combate</a> (naves) e <a href="#fps">FPS</a> (a pé).</p></section>
+  <section ${msSub!=="carreiras"?"hidden":""}><h2>Carreiras e facções</h2>${simpleTable(["Carreira","Quem contrata","Dica"],M2.carreiras)}
+   <h2 style="margin-top:24px">Dicas</h2><div class="panel">${fitRows(M2.dicas)}</div></section>
+  <section ${msSub!=="fontes"?"hidden":""}><h2>Guias e fontes</h2><div class="ships">${M2.fontes.map(f=>`<article class="panel ship"><span class="lv" style="background:color-mix(in srgb,${cor(f.tipo)} 22%,transparent);color:${cor(f.tipo)}">${esc(f.tipo)}</span><h3 style="margin-top:8px"><a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.n)}</a></h3><p class="meta">${esc(f.d)}</p></article>`).join("")}</div></section>
+  <section ${msSub!=="videos"?"hidden":""}><h2>Vídeos recentes</h2><p class="meta">Cada link abre o YouTube filtrado para vídeos publicados este mês, para não cair em conteúdo de patch antigo.</p>
+   <div class="ships">${M2.videos.map(v=>`<article class="panel ship"><h3><a href="${yt(v[1])}" target="_blank" rel="noopener">▶ ${esc(v[0])}</a></h3><p class="meta">Busca: ${esc(v[1])}</p></article>`).join("")}</div></section>`}
+
+// ---------- início (notícias)
+function home(){
+  const N=D.noticias,CATC=N.cores;
+  const cats=["Tudo",...Object.keys(CATC).filter(c=>N.noticias.some(n=>n.cat===c))];
+  const list=N.noticias.filter(n=>newsCat==="Tudo"||n.cat===newsCat).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const d=s=>{const[y,m,dd]=String(s).split("-");return dd&&m?`${dd}/${m}`:esc(s)};
+  return `<div class="hero"><div><h1>O que está acontecendo no verso</h1><p>Resumo das notícias, patches e discussões da comunidade, sem enrolação.</p><div class="note">Atualizado em ${esc(N.atualizado)} · fontes oficiais e comunidade</div></div>
+  <div class="panel"><h3 style="font-size:18px;color:var(--hud)">Status do jogo</h3><div class="status">${N.status.map(x=>`<div><small>${esc(x[0])}</small><b>${esc(x[1])}</b><small>${esc(x[2])}</small></div>`).join("")}</div></div></div>
+  <div class="panel ref"><div><h3>Novo no Star Citizen?</h3><p>Crie a conta com o código de indicação e ganhe <b>50.000 UEC</b> de bônus ao comprar um pacote do jogo. Se esquecer, dá para adicionar o código até 24 h depois de criar a conta.</p></div>
+  <div class="refbox"><code id="refc">${REF}</code><button class="go" id="copyref">Copiar</button><a class="cta" href="https://robertsspaceindustries.com/enlist?referral=${REF}" target="_blank" rel="noopener">Criar conta com o código</a></div></div>
+  <div class="seg" role="group" aria-label="Categoria">${cats.map(c=>`<button data-cat="${esc(c)}" aria-pressed="${c===newsCat}">${esc(c)}</button>`).join("")}</div>
+  <div class="news">${list.length?list.map(n=>`<article class="panel item"><time>${d(n.date)}</time><div><span class="cat" style="background:color-mix(in srgb,${CATC[n.cat]||"#888"} 22%,transparent);color:${CATC[n.cat]||"#ccc"}">${esc(n.cat)}</span><h3>${esc(n.title)}</h3><p>${esc(n.summary)}</p><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.source)}</a></div></article>`).join(""):`<p class="note">Sem notícias nesta categoria.</p>`}</div>`}
+
+// ---------- ao vivo (painel da Ponte SC)
+function aovivo(){
+  const head=`<div class="livehead"><h1>Ao vivo</h1><p>Sua nave, seu personagem e os comandos do jogo, pela telemetria oficial do Star Citizen.</p></div>`;
+  if(LIVE.servidor===false)return head+`<div class="soon"><div class="panel"><h3 style="font-size:18px;color:var(--hud)">Abra o SC Verse Guide no PC</h3><ul><li>A parte ao vivo precisa do SC Verse Guide rodando no seu PC (SCVerseGuide.exe ou iniciar.bat).</li><li>No celular, use o link que aparece no terminal (mesma rede Wi-Fi).</li><li>As outras abas funcionam sem o jogo aberto.</li></ul></div></div>`;
+  if(LIVE.servidor&&!T)return head+`<div class="panel alert" style="margin-top:14px"><h3>Falta a senha local</h3>Abra pelo link mostrado no terminal (termina em <code>?t=...</code>). Depois da primeira vez o app lembra sozinho.</div>`;
+  return head+`<iframe class="liveframe" allow="fullscreen" allowfullscreen title="Painel ao vivo" src="ao-vivo.html?embed=1&t=${encodeURIComponent(T)}"></iframe>`}
+
+function soon(id){const s=D.embreve[id];
+  return `<div class="soon"><div><h1 style="font-size:clamp(32px,4.5vw,50px)">${esc(s.h)}</h1><p style="color:var(--mute)">${esc(s.p)}</p><div class="note">Em construção · próxima etapa</div></div>
+  <div class="panel"><h3 style="font-size:18px;color:var(--hud)">O que vai ter aqui</h3><ul>${s.l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`}
+
+let atual="";
+function render(){
+  const id=TABS.some(t=>t.id===location.hash.slice(1))?location.hash.slice(1):"inicio";
+  const t=TABS.find(x=>x.id===id);document.documentElement.style.setProperty("--acc",t.c);
+  document.getElementById("tabs").innerHTML=TABS.map(x=>`<a href="#${x.id}" style="--c:${x.c}" ${x.id===id?'aria-current="page"':""}>${x.n}</a>`).join("");
+  if(id!==atual)document.getElementById("scene").innerHTML=scene(id,t.c);
+  atual=id;
+  const V={inicio:home,aovivo,mineracao:mining,salvage,combate,transporte,fps,missoes};
+  document.getElementById("view").innerHTML=V[id]?V[id]():soon(id);
+  if(id==="mineracao")renderPing()}
+
+// ---------- telemetria: indicador no topo e nave detectada
+let CEL=null;
+async function celular(){
+  const m=document.getElementById("celmodal");m.hidden=false;
+  if(!CEL){try{const r=await fetch("api/celular?t="+encodeURIComponent(T),{cache:"no-store"});CEL=await r.json()}catch(e){CEL={}}}
+  document.getElementById("celqr").innerHTML=CEL.qr_svg||(CEL.link?"":"<p class='note'>O app foi aberto só para este PC (sem rede).</p>");
+  document.getElementById("cellink").value=CEL.link||"";
+  document.getElementById("celcopiar").textContent="Copiar"}
+document.addEventListener("click",e=>{
+  if(e.target.closest("#celbtn")){celular();return}
+  if(e.target.closest("#celfechar")||e.target.id==="celmodal"){document.getElementById("celmodal").hidden=true;return}
+  if(e.target.closest("#celcopiar")){const i=document.getElementById("cellink"),b=e.target.closest("#celcopiar");
+    const ok=()=>{b.textContent="Copiado!"},falha=()=>{i.select();document.execCommand("copy");b.textContent="Copiado!"};
+    try{navigator.clipboard.writeText(i.value).then(ok,falha)}catch(err){falha()}}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("celmodal").hidden=true});
+function pill(){
+  const cb=document.getElementById("celbtn");if(cb)cb.hidden=!(LIVE.servidor===true&&LIVE.token_ok&&T&&["127.0.0.1","localhost"].includes(location.hostname));
+  const a=document.getElementById("live"),tx=document.getElementById("livetxt");
+  a.hidden=LIVE.servidor!==true;
+  a.classList.toggle("on",LIVE.conectado);
+  tx.textContent=!T?"abra pelo link com ?t=":!LIVE.token_ok?"senha local inválida":LIVE.conectado?(LIVE.nave?"ao vivo · "+LIVE.nave:"ao vivo · a pé"):"jogo desconectado"}
+function detectar(classe){
+  const c=String(classe||"").toLowerCase();if(c===LIVE.classe)return;
+  LIVE.classe=c;LIVE.nave=c?c.split("_").slice(1).join(" ").replace(/\b\w/g,m=>m.toUpperCase()):"";
+  if(!c){LIVE.detectada=null;return}
+  // a chave mais longa vence (freelancer_max antes de freelancer)
+  const acha=L=>{let r=null,t=0;L.forEach(x=>(x.classe||[]).forEach(k=>{if(c.includes(k)&&k.length>t){r=x;t=k.length}}));return r};
+  const m=acha(M().naves),s=acha(D.salvage.naves),k=acha(D.combate.naves),tr=acha(D.transporte.naves);
+  LIVE.detectada=m||s||k||tr||null;
+  if(m){ship=m.id}if(s){svShip=s.id}if(k){cbShip=k.id;cbCat=k.cat}if(tr){trShip=tr.id}
+  if((m&&atual==="mineracao")||(s&&atual==="salvage")||(k&&atual==="combate")||(tr&&atual==="transporte"))render()}
+async function sondar(){
+  if(location.protocol==="file:"){LIVE.servidor=false;return}
+  try{
+    const r=await fetch("api/estado?t="+encodeURIComponent(T),{cache:"no-store"});
+    if(r.status===404){LIVE.servidor=false}
+    else{
+      const prev=LIVE.servidor;LIVE.servidor=true;LIVE.token_ok=r.ok;
+      if(r.ok){const e=await r.json();LIVE.conectado=!!e.conectado;LIVE.local=(((e.log||{}).local)||{}).nome||(((e.log||{}).local)||{}).id||"";
+        const cls=(((e.quadro||{}).vehicle||{}).state||{}).class_name||"";
+        detectar(e.conectado?cls:"")}
+      if(prev!==true&&atual==="aovivo")render()}
+  }catch(e){const prev=LIVE.servidor;LIVE.servidor=false;if(prev!==false&&atual==="aovivo")render()}
+  pill()}
+
+// ---------- eventos
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-irleitor]")){mSub="leitor";ocrGet()}
+  const b=e.target.closest("button,th");if(!b)return;
+  if(b.dataset.fecharleitor){mSub=mSubAntes&&mSubAntes!=="leitor"?mSubAntes:"naves";render();return}
+  if(b.dataset.sub){if(b.dataset.sub==="leitor"&&mSub==="leitor"){mSub=mSubAntes||"naves";render();return}
+    if(mSub!=="leitor")mSubAntes=mSub;mSub=b.dataset.sub;if(mSub==="leitor"&&!location.hash.includes("mineracao"))location.hash="mineracao";render();if(mSub==="leitor"){ocrGet().then(()=>{if(mSub==="leitor"){render();ocrPrevia()}})}return}
+  if(b.dataset.ocr){const o=b.dataset.ocr;if(o==="on"||o==="off")ocrPost({ativo:o==="on"});else if(o==="tela")ocrPrintTela();else if(o==="previa")ocrPrevia();return}
+  if(b.dataset.ocrpre){const P={centro:{x:42,y:10,w:16,h:42},largo:{x:30,y:10,w:40,h:45},mira:{x:40,y:35,w:20,h:25},toda:{x:0,y:0,w:100,h:100}};ocrPost({regiao:P[b.dataset.ocrpre]});return}
+  if(b.dataset.ocrmon){ocrPost({monitor:(OCR.monitor%3)+1});return}
+  if(b.dataset.ssub){svSub=b.dataset.ssub;render();return}
+  if(b.dataset.sship){svShip=b.dataset.sship;ls("vg-sv",svShip);render();return}
+  if(b.dataset.tsub){trSub=b.dataset.tsub;render();return}
+  if(b.dataset.tship){trShip=b.dataset.tship;ls("vg-tr",trShip);if(b.dataset.tver)trSub="mapa";render();return}
+  if(b.tagName==="TH"&&b.dataset.tk){const k=+b.dataset.tk;trSort=[k,trSort[0]===k?-trSort[1]:(k<2?1:-1)];render();return}
+  if(b.dataset.fsub){fpSub=b.dataset.fsub;render();return}
+  if(b.dataset.msub){msSub=b.dataset.msub;render();return}
+  if(b.dataset.mmais){msMax+=100;document.getElementById("mlist").innerHTML=listaMissoes();return}
+  if(b.dataset.csub){cbSub=b.dataset.csub;render();return}
+  if(b.dataset.ccat){cbCat=b.dataset.ccat;const n=D.combate.naves.find(x=>x.cat===cbCat);if(n&&D.combate.naves.find(x=>x.id===cbShip).cat!==cbCat){cbShip=n.id}render();return}
+  if(b.dataset.cship){cbShip=b.dataset.cship;ls("vg-cb",cbShip);render();return}
+  if(b.dataset.cmodo){cbModo=b.dataset.cmodo;render();return}
+  if(b.dataset.ship){ship=b.dataset.ship;ls("vg-ship",ship);render();return}
+  if(b.dataset.ore){goFit(b.dataset.ore);return}
+  if(b.dataset.catretry){carregarCatalogo(true);render();return}
+  if(b.id==="copyref"){try{navigator.clipboard.writeText(REF).then(()=>{b.textContent="Copiado"},()=>{b.textContent="Selecione e copie"})}catch(err){b.textContent="Selecione e copie"}return}
+  if(b.dataset.cat){newsCat=b.dataset.cat;render();return}
+  if(b.tagName==="TH"&&b.dataset.k&&b.dataset.k!=="9"){const k=+b.dataset.k;sortD=sortK===k?-sortD:(k===0?1:-1);sortK=k;render()}});
+document.addEventListener("input",e=>{if(e.target.id==="ping")renderPing();
+  const k=e.target.dataset&&e.target.dataset.mf;if(k&&CAT){msF[k]=e.target.type==="checkbox"?e.target.checked:e.target.value;msMax=100;document.getElementById("mlist").innerHTML=listaMissoes()}});
+window.addEventListener("hashchange",()=>{document.body.classList.remove("acoes-cheia");render()});
+// tela cheia da aba Ações (pedido vindo do painel ao vivo): no iPhone amplia o quadro dentro da página
+window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.vg==="telacheia")document.body.classList.toggle("acoes-cheia",!!e.data.on)});
+document.addEventListener("pointerdown",e=>{const p=e.target.closest("#ocrpick");if(!p||!ocrTela)return;e.preventDefault();
+  const r=p.getBoundingClientRect(),pt=ev=>[(ev.clientX-r.left)/r.width*100,(ev.clientY-r.top)/r.height*100].map(v=>Math.max(0,Math.min(100,v)));
+  arr={a:pt(e),pt};try{p.setPointerCapture(e.pointerId)}catch(err){}});
+const caixaDe=(a,b)=>({x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.abs(a[0]-b[0]),h:Math.abs(a[1]-b[1])});
+document.addEventListener("pointermove",e=>{if(!arr)return;const c=caixaDe(arr.a,arr.pt(e)),bx=document.getElementById("ocrbox");
+  if(bx)Object.assign(bx.style,{left:c.x+"%",top:c.y+"%",width:c.w+"%",height:c.h+"%"})});
+document.addEventListener("pointerup",e=>{if(!arr)return;const c=caixaDe(arr.a,arr.pt(e));arr=null;if(c.w>=2&&c.h>=2)ocrPost({regiao:c});else render()});
+setInterval(()=>{if(atual==="mineracao"||atual==="aovivo")ocrGet()},1000);
+
+// ---------- início
+const carregar0=n=>fetch("dados/"+n+".json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(n);return r.json()});
+// notícias: o app no PC baixa a versão mais nova da internet; sem ele (ou sem internet) usa a cópia que veio junto
+const carregar=n=>n!=="noticias"||location.protocol==="file:"?carregar0(n):fetch("catalogo/noticias.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!Array.isArray(j.noticias))throw 0;return j}).catch(()=>carregar0(n));
+Promise.all(["mineracao","salvage","noticias","em-breve","combate","transporte","fps","missoes","missoes-tipos","assinaturas"].map(carregar)).then(([m,s,n,eb,cb,tr,fp,ms,mt,as])=>{
+  D.assin=as;D.mineracao=m;D.salvage=s;D.noticias=n;D.embreve=eb;D.combate=cb;D.transporte=tr;D.fps=fp;D.missoes=ms;D.mtipos=mt;
+  document.getElementById("patch").textContent=m.patch;
+  render();sondar();setInterval(sondar,3000);ljCarregar();
+}).catch(err=>{document.getElementById("view").innerHTML=`<div class="panel alert"><h3>Não consegui carregar os dados do guia</h3>Arquivo: ${esc(err.message)}. Abra o SC Verse Guide pelo atalho (ele serve os arquivos) em vez de abrir o index.html direto.</div>`});
+})();

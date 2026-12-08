@@ -1,0 +1,520 @@
+{
+ "tipos": {
+  "Mercenary": "Mercenário",
+  "Bounty Hunter": "Caça-recompensas",
+  "Delivery": "Entrega",
+  "Courier": "Entrega",
+  "Hauling": "Transporte",
+  "Hauling - Local": "Transporte",
+  "Hauling - Planetary": "Transporte",
+  "Hauling - Stellar": "Transporte",
+  "Hauling - Interstellar": "Transporte",
+  "Investigation": "Investigação",
+  "Maintenance": "Manutenção",
+  "Salvage": "Salvage",
+  "Collection": "Coleta",
+  "Priority": "Prioridade / evento",
+  "Refueling": "Reabastecimento",
+  "Hand Mining": "Mineração",
+  "Ship Mining": "Mineração",
+  "Ground Vehicle Mining": "Mineração",
+  "Battaglia": "Recco Battaglia",
+  "Wikelo - Other Items": "Wikelo",
+  "Wikelo - Vehicles": "Wikelo",
+  "RSI Discovery Event": "Prioridade / evento",
+  "PvP Missions": "Caça-recompensas",
+  "local": "Outras",
+  "Outras": "Outras"
+ },
+ "regras": [
+  {
+   "id": "vanduul",
+   "re": "Van$|_Van_|Vanduul|IDS_ResourceGathering_CryoP",
+   "n": "Vanduul em Nyx (InterSec)",
+   "o": "Combate espacial contra naves Vanduul (Scythe, Blade, Stinger e, nas versões mais altas, o Mauler) e às vezes a Shattered Blade. As ondas são longas e os Vanduul batem forte de perto. \"Living Vanduul Sample\" pede capturar um Vanduul vivo e entregá-lo em cryopod.",
+   "kit": "Caça médio ou pesado com escudo bom; para Mauler, grupo ou gunship.",
+   "dif": "difícil",
+   "complexa": true,
+   "guia": {
+    "n": "Vanduul Incursion no 4.10.3 (The Exiles)",
+    "u": "https://www.theexiles.gg/blog-sc-4103-vanduul-incursion.html"
+   },
+   "video": "star citizen 4.10.3 vanduul intersec mauler"
+  },
+  {
+   "id": "intersec",
+   "re": "InterSec|Intersec",
+   "n": "InterSec Defense Solutions (Nyx)",
+   "o": "Contratos militares em Nyx: abater alvos marcados, defender operativos, patrulhar e atacar estação. Nyx não tem segurança da UEE, então espere outros jogadores além dos NPCs.",
+   "kit": "Caça bem equipado; leve mísseis.",
+   "dif": "médio a difícil",
+   "complexa": false,
+   "guia": null,
+   "video": "star citizen 4.10 intersec nyx missions"
+  },
+  {
+   "id": "onyx",
+   "re": "FacilityDelve|ASDFacilityDelving|ASD_|_ASD",
+   "n": "Instalação ASD / Onyx (Jorrit Dossier)",
+   "o": "Missão a pé dentro de uma instalação Onyx da ASD: corredores longos, portas com cartão, drones e seguranças. Você entra, acha terminais e arquivos (pessoal, engenharia, pesquisa, energia, sísmico) e sai vivo. A cadeia Jorrit Dossier termina no Projeto Hyperion, que paga muito mas é longa.",
+   "kit": "Armadura média ou pesada, rifle + SMG, muito MedPen e munição. Melhor em grupo.",
+   "dif": "difícil",
+   "complexa": true,
+   "guia": {
+    "n": "Guia Onyx e Projeto Hyperion (Beacon Mag)",
+    "u": "https://beacon-mag.com/en/forum/star-citizen-activites/activite-star-citizen-onyx-hyperion/"
+   },
+   "video": "star citizen onyx facility hyperion guide 4.10"
+  },
+  {
+   "id": "rockcracker",
+   "re": "Rockcracker",
+   "n": "Rockcracker",
+   "o": "Operação a pé dentro da Rockcracker, uma grande instalação de mineração: zonas de combate fechadas, alvos específicos e manutenção de energia.",
+   "kit": "Kit FPS de média distância e médico.",
+   "dif": "difícil",
+   "complexa": true,
+   "guia": null,
+   "video": "star citizen rockcracker mission"
+  },
+  {
+   "id": "gilly",
+   "re": "GillysPilotSchool",
+   "n": "Combat Gauntlet (Gilly's Flight School)",
+   "o": "Sequência de 8 cenários de treino de combate espacial, cada um mais difícil. Ondas de naves inimigas num percurso fechado; ótimo para treinar e liberar reputação de combate.",
+   "kit": "Seu melhor caça; o cenário 1 cabe numa nave inicial.",
+   "dif": "fácil a difícil",
+   "complexa": true,
+   "guia": null,
+   "video": "star citizen combat gauntlet gilly flight school"
+  },
+  {
+   "id": "wikelo",
+   "re": "TheCollector|TheColllector",
+   "n": "Wikelo (troca de itens)",
+   "o": "Não é combate: o Wikelo, um Banu colecionador, pede uma lista de itens raros (peles, ovos, minérios, peças de nave) e entrega em troca armas, armaduras ou naves modificadas. O trabalho é juntar os itens em outras missões e atividades.",
+   "kit": "Paciência e espaço de carga; confira a lista no contrato.",
+   "dif": "longo",
+   "complexa": true,
+   "guia": {
+    "n": "Wikelo na wiki (confira a data da página)",
+    "u": "https://starcitizen.tools/Wikelo"
+   },
+   "video": "star citizen wikelo guide 4.10"
+  },
+  {
+   "id": "cleanair",
+   "re": "CleanAir",
+   "n": "Alliance Aid (evento)",
+   "o": "Missões do evento de ajuda à People's Alliance: transporte de carga médica e filtros, coleta de recursos, escolta, defesa de nave e recuperação de carga. Pagam bem enquanto o evento dura.",
+   "kit": "Depende da variante: nave de carga, de mineração ou de combate.",
+   "dif": "varia",
+   "complexa": false,
+   "guia": null,
+   "video": "star citizen alliance aid event"
+  },
+  {
+   "id": "orison",
+   "re": "^ORS_| ORS_",
+   "n": "Orison Relief (evento)",
+   "o": "Missões de ajuda a Orison depois do ataque: encomendas de materiais e combate contra o grupo Nine Tails (bombardeio, ondas e esquadrões).",
+   "kit": "Nave de carga ou mineração para as encomendas; caça para os ataques.",
+   "dif": "varia",
+   "complexa": false,
+   "guia": null,
+   "video": "star citizen orison relief nine tails"
+  },
+  {
+   "id": "rox",
+   "re": "RoX",
+   "n": "XenoThreat (Foxwell, prioridade)",
+   "o": "Combate espacial contra a XenoThreat em Pyro: emboscar alas de ataque, interceptar forças e abater um executor. Inimigos em grupo e bem armados.",
+   "kit": "Caça médio/pesado ou gunship; melhor em grupo.",
+   "dif": "difícil",
+   "complexa": false,
+   "guia": null,
+   "video": "star citizen xenothreat pyro"
+  },
+  {
+   "id": "discovery",
+   "re": "Iasi_",
+   "n": "RSI Discovery Month (evento)",
+   "o": "Missões do evento Discovery Month da Northrock: entregas, carga, reabastecimento, coleta, salvage, patrulha e combate, tudo em torno do evento.",
+   "kit": "Varia com o contrato.",
+   "dif": "varia",
+   "complexa": false,
+   "guia": null,
+   "video": "star citizen discovery month event"
+  },
+  {
+   "id": "tutorial",
+   "re": "Tutorial_",
+   "n": "Tutorial",
+   "o": "Missões guiadas de introdução ao jogo.",
+   "kit": "Nenhum.",
+   "dif": "fácil",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "pvpbounty",
+   "re": "NorthRock_Bounty|PvP",
+   "n": "Caça a fugitivo (PvP)",
+   "o": "O alvo é outro jogador (um fugitivo da prisão). Pode reagir, fugir ou chamar amigos.",
+   "kit": "Caça rápido; prepare-se para PvP.",
+   "dif": "difícil",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "northrock",
+   "re": "NorthRock",
+   "n": "Northrock Service Group",
+   "o": "Contratos da Northrock: eliminar líderes e alvos específicos, retomar nave sequestrada. Mistura combate espacial e FPS.",
+   "kit": "Kit FPS e nave de combate.",
+   "dif": "médio a difícil",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "boardship",
+   "re": "BoardShip|HijackedShip",
+   "n": "Abordagem de nave",
+   "o": "Você precisa entrar numa nave inimiga e limpar a tripulação a pé, corredor por corredor. Brigas de perto e em espaço apertado.",
+   "kit": "Escopeta ou SMG, armadura média/pesada, MedPens.",
+   "dif": "difícil",
+   "complexa": true,
+   "guia": null,
+   "video": "star citizen boarding ship guide 4.10"
+  },
+  {
+   "id": "certif",
+   "re": "BountyHuntersGuild_Certification",
+   "n": "Certificação de caçador (BHG)",
+   "o": "Prova da Bounty Hunters Guild para subir de licença: abater um alvo de nível definido. Liberam recompensas maiores.",
+   "kit": "Caça adequado ao nível da licença.",
+   "dif": "médio",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "ambush",
+   "re": "ShipAmbush",
+   "n": "Emboscada",
+   "o": "Você espera num ponto e ataca um comboio/ala inimiga que passa. Várias naves de uma vez.",
+   "kit": "Caça ou gunship; mísseis ajudam.",
+   "dif": "médio a difícil",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "defendships",
+   "re": "DefendShip|MultiDefendShip|Lagrange_Defend",
+   "n": "Defender nave",
+   "o": "Uma nave aliada está sob ataque: chegue rápido e derrube as ondas antes que ela seja destruída.",
+   "kit": "Caça rápido e com bom dano.",
+   "dif": "médio",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "escort",
+   "re": "EscortShip|DefendEntitiesAndEscort",
+   "n": "Escolta",
+   "o": "Acompanhar e proteger naves ou cargas até o destino enquanto inimigos aparecem no caminho.",
+   "kit": "Caça; paciência no quantum.",
+   "dif": "médio",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "defendobj",
+   "re": "DefendDestructible|_Defend$|EckhartSecurity_Defend",
+   "n": "Defender estrutura",
+   "o": "Proteger tanques de combustível, satélites ou outra estrutura contra ondas de inimigos.",
+   "kit": "Caça ou gunship.",
+   "dif": "médio a difícil",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "fpsbounty",
+   "re": "BHG_FPS",
+   "n": "Recompensa a pé (BHG)",
+   "o": "Caça a recompensa em solo: o alvo está num posto ou bunker, com guardas. Você entra a pé e elimina o alvo.",
+   "kit": "Kit FPS de bunker.",
+   "dif": "médio",
+   "complexa": false,
+   "guia": {
+    "n": "Guia de bunker (Beacon Mag)",
+    "u": "https://beacon-mag.com"
+   },
+   "video": "star citizen fps bounty 4.10"
+  },
+  {
+   "id": "bounty",
+   "re": "Bounty|KillShip|Killship|_[VLMHE]*RT$|_ERT|_HRT|_MRT|_LRT|_VLRT|Assassination",
+   "n": "Caça a recompensa",
+   "o": "Rastrear e abater um alvo. Nos níveis baixos é uma nave sozinha; nos altos o alvo vem com escolta ou é uma nave grande. Alguns são a pé, num posto ou bunker.",
+   "kit": "Caça; nos níveis altos, caça pesado ou grupo.",
+   "dif": "fácil a difícil",
+   "complexa": false,
+   "guia": null,
+   "video": "star citizen bounty hunting guide 4.10"
+  },
+  {
+   "id": "patrol",
+   "re": "Patrol",
+   "n": "Patrulha",
+   "o": "Visitar uma sequência de pontos e lidar com o que aparecer (piratas, naves suspeitas).",
+   "kit": "Caça versátil.",
+   "dif": "fácil a médio",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "wave",
+   "re": "ShipWaveAttack|ClearOutHostiles",
+   "n": "Ondas de inimigos",
+   "o": "Limpar uma área de naves hostis que chegam em várias ondas.",
+   "kit": "Caça médio/pesado.",
+   "dif": "médio a difícil",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "destroy",
+   "re": "DestroySatellite",
+   "n": "Destruir satélite",
+   "o": "Ir até um satélite ou estrutura no espaço e destruí-lo; defensores podem aparecer.",
+   "kit": "Caça com bom dano.",
+   "dif": "médio",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "bombing",
+   "re": "BombingRun",
+   "n": "Bombardeio",
+   "o": "Destruir alvos no solo (postos, depósitos) a partir da nave. Torres antiaéreas e naves podem defender o local.",
+   "kit": "Nave com bombas ou boa arma contra solo; ou desça a pé.",
+   "dif": "médio",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "comms",
+   "re": "DisableCommsTowers",
+   "n": "Torres de comunicação",
+   "o": "Ir até torres de comunicação e desligá-las, geralmente a pé, com guardas no local.",
+   "kit": "Kit FPS leve/médio.",
+   "dif": "fácil a médio",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "sabotage",
+   "re": "Sabotage",
+   "n": "Sabotagem em posto",
+   "o": "Entrar num posto/base no solo e destruir algo (servidores, geradores, combustível). Guardas NPC no local.",
+   "kit": "Kit FPS de média distância.",
+   "dif": "médio",
+   "complexa": false,
+   "guia": null,
+   "video": "star citizen outpost mission guide 4.10"
+  },
+  {
+   "id": "chain",
+   "re": "ChainElim|MultiEliminate|ChainEliminate",
+   "n": "Limpeza em série",
+   "o": "Vários postos seguidos para limpar de inimigos, um depois do outro. Longa e com muito tiroteio a pé.",
+   "kit": "Kit FPS completo, muita munição e MedPen.",
+   "dif": "difícil",
+   "complexa": true,
+   "guia": {
+    "n": "Guia de bunker (Beacon Mag)",
+    "u": "https://beacon-mag.com"
+   },
+   "video": "star citizen outpost clear guide 4.10"
+  },
+  {
+   "id": "elim",
+   "re": "EliminateAll|EliminateSpecific|ElimSpec|EliminateBoss|Criminals_|Outpost|SandboxCriminalKills|UnafilliatedCFP|Mercenary",
+   "n": "Combate em posto / bunker",
+   "o": "Missão a pé num posto, bunker ou caverna: eliminar todos os inimigos ou um alvo específico. Às vezes há aliados ou civis que não podem ser atingidos.",
+   "kit": "Kit FPS (veja a aba FPS: Bunker ou Caverna).",
+   "dif": "fácil a difícil",
+   "complexa": false,
+   "guia": {
+    "n": "Guia de bunker (Beacon Mag)",
+    "u": "https://beacon-mag.com"
+   },
+   "video": "star citizen bunker mission guide 4.10"
+  },
+  {
+   "id": "recovercargo",
+   "re": "RecoverCargo",
+   "n": "Recuperar carga",
+   "o": "Ir até uma nave abandonada ou destruída, recolher a carga e entregar. Pode haver piratas esperando no local.",
+   "kit": "Nave com carga + armas; kit FPS se precisar entrar na nave.",
+   "dif": "fácil a médio",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "blackbox",
+   "re": "BlackBox|Blackbox|RecoverItem|RecoverPackage|RecoverEncryptedData",
+   "n": "Recuperar item / caixa-preta",
+   "o": "Achar uma nave destruída, entrar ou chegar perto e pegar a caixa-preta ou o pacote, depois entregar. Pode ter inimigos no local.",
+   "kit": "Nave rápida e kit FPS leve.",
+   "dif": "fácil a médio",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "missing",
+   "re": "MissingPerson",
+   "n": "Pessoa desaparecida",
+   "o": "Investigação: seguir pistas (beacon, destroços, corpos) até achar a pessoa ou o que sobrou dela. Às vezes termina em combate.",
+   "kit": "Nave rápida, lanterna e kit FPS leve.",
+   "dif": "fácil a médio",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "repair",
+   "re": "Handyman|RepairO2|Maintenance",
+   "n": "Manutenção / reparo",
+   "o": "Ir até o posto e consertar coisas: trocar fusíveis, reparar painéis com a multiferramenta. Sem combate na maioria das vezes.",
+   "kit": "Multiferramenta com cabeça de reparo, fusíveis se pedido.",
+   "dif": "fácil",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "refuel",
+   "re": "Refuel",
+   "n": "Reabastecimento",
+   "o": "Levar combustível (hidrogênio ou quantum) a uma nave parada. Exige nave de reabastecimento (Starfarer, Vulcan). \"Decoy\" pode ser armadilha de piratas.",
+   "kit": "Starfarer ou Vulcan.",
+   "dif": "fácil a médio",
+   "complexa": false,
+   "guia": null,
+   "video": "star citizen refueling starfarer guide 4.10"
+  },
+  {
+   "id": "salvage",
+   "re": "Salvage|FPSSalvage",
+   "n": "Salvage",
+   "o": "Raspar casco ou desmontar uma nave abandonada e entregar os materiais. As variantes FPS exigem desmontar a pé; as \"Lawful\" dão direito legal a destroços.",
+   "kit": "Vulture/Reclaimer ou multiferramenta de salvage. Veja a aba Salvage.",
+   "dif": "fácil a médio",
+   "complexa": false,
+   "guia": null,
+   "video": "star citizen salvage mission guide 4.10"
+  },
+  {
+   "id": "mining",
+   "re": "Shubin|Contested|Exclusive|ScanMineRocks|FPSMine",
+   "n": "Mineração por encomenda",
+   "o": "Pedido de compra: minerar uma quantidade de minério específico e entregar. Há versões de mão, veículo (ROC) e nave. \"Contested\" acontece em área disputada, com risco de PvP.",
+   "kit": "Nave/veículo de mineração. Veja a aba Mineração.",
+   "dif": "fácil a médio",
+   "complexa": false,
+   "guia": null,
+   "video": "star citizen mining contract guide 4.10"
+  },
+  {
+   "id": "collect",
+   "re": "Rayari|ResourceGathering|Harvestable|Gems|Irradiated|YormandiEyes|FoodOrder",
+   "n": "Coleta",
+   "o": "Juntar itens (plantas, gemas, partes de animais, amostras) e entregar. As de animais irradiados exigem caçar criaturas em área com radiação.",
+   "kit": "Traje com proteção certa, mochila e arma para criaturas.",
+   "dif": "fácil a médio",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "courier",
+   "re": "Courier|DeliveryPilot|Trdpst|Delivery|Box",
+   "n": "Entrega",
+   "o": "Pegar caixas num lugar e entregar em outro. Em Pyro e nas ilegais pode ter emboscada.",
+   "kit": "Qualquer nave com carga pequena.",
+   "dif": "fácil",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "hauling",
+   "re": "Haul|RedWind|Redwind|Hauling|AtoB|Cr_|Large|Small",
+   "n": "Transporte de carga",
+   "o": "Levar carga de um ponto a outro (ou vários). Os níveis maiores pedem muito SCU e às vezes salto entre sistemas. Carregue com o elevador de carga e confira o tamanho das caixas.",
+   "kit": "Nave de carga do tamanho do contrato. Veja a aba Transporte.",
+   "dif": "fácil",
+   "complexa": false,
+   "guia": null,
+   "video": "star citizen hauling guide 4.10"
+  },
+  {
+   "id": "animals",
+   "re": "KillAnimals|Kopions",
+   "n": "Abate de criaturas",
+   "o": "Caçar animais perigosos (Kopions, Valakkar, irradiados) numa área. Eles atacam em bando.",
+   "kit": "Rifle ou escopeta, armadura média.",
+   "dif": "médio",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  },
+  {
+   "id": "story",
+   "re": "Story|Battaglia|CH3|SOO2|shapeless",
+   "n": "Missão de história",
+   "o": "Parte de uma cadeia com história (ex.: Recco Battaglia). Cada etapa mistura viagem, conversa e às vezes combate ou mineração.",
+   "kit": "Varia; leia o contrato.",
+   "dif": "varia",
+   "complexa": false,
+   "guia": null,
+   "video": null
+  }
+ ],
+ "fallback": {
+  "Mercenary": "elim",
+  "Bounty Hunter": "bounty",
+  "Delivery": "courier",
+  "Courier": "courier",
+  "Investigation": "missing",
+  "Maintenance": "repair",
+  "Salvage": "salvage",
+  "Collection": "collect",
+  "Refueling": "refuel",
+  "Hand Mining": "mining",
+  "Ship Mining": "mining",
+  "Ground Vehicle Mining": "mining",
+  "Battaglia": "story",
+  "Hauling": "hauling",
+  "Hauling - Local": "hauling",
+  "Hauling - Planetary": "hauling",
+  "Hauling - Stellar": "hauling",
+  "Hauling - Interstellar": "hauling"
+ }
+}

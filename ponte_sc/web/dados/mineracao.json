@@ -1,0 +1,937 @@
+{
+ "patch": "LIVE 4.10.3",
+ "revisado": "01/12/2026",
+ "_minerios": "nome, assinatura base, preço aUEC/SCU, instabilidade, resistência (0 muito baixa..4 extrema)",
+ "minerios": [
+  [
+   "Quantainium",
+   3170,
+   200000,
+   4,
+   4
+  ],
+  [
+   "Stileron",
+   3185,
+   140000,
+   3,
+   3
+  ],
+  [
+   "Savrilium",
+   3200,
+   null,
+   4,
+   4
+  ],
+  [
+   "Ouratite",
+   3370,
+   46000,
+   3,
+   3
+  ],
+  [
+   "Riccite",
+   3385,
+   66000,
+   3,
+   4
+  ],
+  [
+   "Lindinium",
+   3400,
+   24000,
+   4,
+   4
+  ],
+  [
+   "Beryl",
+   3540,
+   4700,
+   2,
+   3
+  ],
+  [
+   "Taranite",
+   3555,
+   22000,
+   3,
+   3
+  ],
+  [
+   "Borase",
+   3570,
+   25000,
+   0,
+   2
+  ],
+  [
+   "Gold",
+   3585,
+   32000,
+   3,
+   3
+  ],
+  [
+   "Bexalite",
+   3600,
+   18000,
+   3,
+   3
+  ],
+  [
+   "Laranite",
+   3825,
+   9100,
+   2,
+   3
+  ],
+  [
+   "Aslarite",
+   3840,
+   null,
+   3,
+   3
+  ],
+  [
+   "Titanium",
+   3855,
+   8300,
+   0,
+   2
+  ],
+  [
+   "Tungsten",
+   3870,
+   10000,
+   0,
+   1
+  ],
+  [
+   "Agricium",
+   3885,
+   11000,
+   2,
+   3
+  ],
+  [
+   "Torite",
+   3900,
+   7900,
+   3,
+   2
+  ],
+  [
+   "Hephaestanite",
+   4180,
+   4000,
+   2,
+   1
+  ],
+  [
+   "Tin",
+   4195,
+   4000,
+   0,
+   1
+  ],
+  [
+   "Quartz",
+   4210,
+   1700,
+   1,
+   1
+  ],
+  [
+   "Corundum",
+   4225,
+   3700,
+   1,
+   2
+  ],
+  [
+   "Copper",
+   4240,
+   3700,
+   1,
+   1
+  ],
+  [
+   "Silicon",
+   4255,
+   2200,
+   1,
+   1
+  ],
+  [
+   "Iron",
+   4270,
+   3400,
+   1,
+   1
+  ],
+  [
+   "Aluminium",
+   4285,
+   3800,
+   0,
+   1
+  ],
+  [
+   "Ice",
+   4300,
+   5100,
+   0,
+   1
+  ]
+ ],
+ "niveis": [
+  "Muito baixa",
+  "Baixa",
+  "Média",
+  "Alta",
+  "Extrema"
+ ],
+ "grupos": [
+  {
+   "id": "comuns",
+   "n": "Generalista · minérios comuns",
+   "d": "Resistência e instabilidade baixas. Um fit só resolve.",
+   "o": [
+    "Ice",
+    "Tin",
+    "Aluminium",
+    "Copper",
+    "Iron",
+    "Silicon",
+    "Quartz",
+    "Tungsten",
+    "Hephaestanite",
+    "Corundum",
+    "Titanium",
+    "Borase"
+   ]
+  },
+  {
+   "id": "duros",
+   "n": "Duros e estáveis",
+   "d": "Resistência alta, instabilidade média. Precisa de poder.",
+   "o": [
+    "Agricium",
+    "Laranite",
+    "Beryl"
+   ]
+  },
+  {
+   "id": "instaveis",
+   "n": "Duros e instáveis",
+   "d": "Resistência e instabilidade altas. Poder com controle.",
+   "o": [
+    "Gold",
+    "Taranite",
+    "Bexalite",
+    "Ouratite",
+    "Stileron",
+    "Torite",
+    "Aslarite"
+   ]
+  },
+  {
+   "id": "extremos",
+   "n": "Extremos",
+   "d": "Resistência e instabilidade extremas. Só com muito poder.",
+   "o": [
+    "Riccite",
+    "Lindinium",
+    "Savrilium"
+   ]
+  },
+  {
+   "id": "quant",
+   "n": "Quantainium",
+   "d": "Extremo e volátil: detona cerca de 15 min depois de minerado.",
+   "o": [
+    "Quantainium"
+   ]
+  }
+ ],
+ "fits_s1": {
+  "comuns": [
+   [
+    "Cabeça",
+    "Hofstede S1",
+    "Janela ampla, serve para quase tudo"
+   ],
+   [
+    "Módulo",
+    "Focus III",
+    "Mais margem de erro"
+   ],
+   [
+    "Gadget",
+    "Opcional",
+    "BoreMax se a rocha oscilar"
+   ]
+  ],
+  "duros": [
+   [
+    "Cabeça",
+    "Helix I",
+    "O S1 mais forte (3.900)"
+   ],
+   [
+    "Módulos",
+    "Rieger-C3 + Deluge",
+    "Poder e menos resistência"
+   ],
+   [
+    "Gadget",
+    "Sabir",
+    "Resistência −50%"
+   ]
+  ],
+  "instaveis": [
+   [
+    "Cabeça",
+    "Helix I",
+    "Poder para a resistência alta"
+   ],
+   [
+    "Módulos",
+    "Rieger-C3 + Focus III",
+    "Focus segura a janela estreita"
+   ],
+   [
+    "Gadget",
+    "BoreMax",
+    "Instabilidade −70%"
+   ]
+  ],
+  "extremos": {
+   "na": "Laser S1 não tem poder para rochas extremas, salvo pedras muito pequenas. Use a MOLE."
+  },
+  "quant": [
+   [
+    "Cabeça",
+    "Helix I (craftada)",
+    "Ou Lancet MH1 + Focus III se estourar"
+   ],
+   [
+    "Módulos",
+    "Rieger-C3 + Focus III",
+    "Poder com controle"
+   ],
+   [
+    "Gadget",
+    "Sabir",
+    "Ou BoreMax se instável; nunca os dois"
+   ],
+   [
+    "Regra",
+    "Só rochas pequenas e médias",
+    "Refinaria definida antes de fraturar"
+   ]
+  ]
+ },
+ "_naves": "f: \"S1\" usa fits_s1; classe: trechos do nome da nave na telemetria para escolher sozinho",
+ "naves": [
+  {
+   "id": "prospector",
+   "n": "Prospector",
+   "classe": [
+    "prospector"
+   ],
+   "m": "MISC · laser S1 trocável · referência da mineração solo",
+   "f": "S1"
+  },
+  {
+   "id": "hyun",
+   "n": "Hyūn",
+   "classe": [
+    "hyun"
+   ],
+   "m": "Gatac · laser S1 + salvage · 4 pods fixos de 8 SCU",
+   "f": "S1",
+   "tip": "Mesmo laser S1 da Prospector, mesmos fits. Se a mineração não render, troque para salvage (tecla M)."
+  },
+  {
+   "id": "golem",
+   "n": "Golem",
+   "classe": [
+    "golem"
+   ],
+   "m": "Drake · Pitman S1 de fábrica (2 slots) · pod MC4 de 20 SCU via blueprint",
+   "f": {
+    "comuns": [
+     [
+      "Módulos",
+      "Focus + Rime",
+      "Janela larga e menos perigo"
+     ],
+     [
+      "Gadget",
+      "Opcional",
+      "BoreMax se a rocha oscilar"
+     ]
+    ],
+    "duros": [
+     [
+      "Módulos",
+      "Rieger-C3 + Deluge",
+      "Compensa o teto da Pitman"
+     ],
+     [
+      "Gadget",
+      "Sabir",
+      "Resistência −50%"
+     ]
+    ],
+    "instaveis": [
+     [
+      "Módulos",
+      "Rieger-C3 + Focus",
+      "Poder com janela segura"
+     ],
+     [
+      "Gadget",
+      "BoreMax",
+      "Instabilidade −70%"
+     ]
+    ],
+    "extremos": {
+     "na": "A Pitman não tem poder para rochas extremas. Use a MOLE."
+    },
+    "quant": [
+     [
+      "Módulos",
+      "Rieger-C3 + Focus",
+      "Só rochas pequenas"
+     ],
+     [
+      "Gadget",
+      "Sabir",
+      "Ou BoreMax se instável"
+     ],
+     [
+      "Alerta",
+      "Sonoro desde o 4.10.3",
+      "Avisa quando o Quant fica instável"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "mole",
+   "n": "MOLE solo",
+   "classe": [
+    "mole"
+   ],
+   "m": "ARGO · 3 torretas S2 · monte as 3 estações uma vez e troque de assento conforme a rocha",
+   "kit": [
+    [
+     "Estação 1",
+     "Hofstede-S2 · Focus III + Rieger-C3",
+     "Generalista: janela +60%, Rieger compensa o poder"
+    ],
+    [
+     "Estação 2",
+     "Helix II · Rieger-C3 + Deluge + Clearcut",
+     "Quebra-rocha: o S2 mais forte, 3 slots"
+    ],
+    [
+     "Estação 3",
+     "Arbor MH2 · 2× Focus III",
+     "Controle: instabilidade −35%, janela larga"
+    ]
+   ],
+   "kitNote": "Focus III, Helix II e Stampede são vendidos em várias refinarias de Stanton. Rieger-C3 e Surge só na Refinery Shop de Levski (Nyx). Clearcut só por crafting e Deluge por crafting ou loot (cadeia do Recco Battaglia); sem eles, use 2× Rieger-C3 + Focus III na Helix II.",
+   "f": {
+    "comuns": [
+     [
+      "Estação 1 ★",
+      "Hofstede-S2 · Focus III + Rieger-C3",
+      "Principal: janela larga resolve quase tudo"
+     ],
+     [
+      "Estação 2",
+      "Helix II · Rieger-C3 + 2× Focus III",
+      "Se aparecer Agricium, Laranite ou Beryl no caminho"
+     ],
+     [
+      "Estação 3",
+      "Arbor MH2 · Focus III + Vaux-C3",
+      "Extração rápida e estável; segura um instável leve"
+     ],
+     [
+      "Gadget",
+      "Opcional",
+      "BoreMax se a rocha oscilar"
+     ]
+    ],
+    "duros": [
+     [
+      "Estação 2 ★",
+      "Helix II · Rieger-C3 + Deluge + Clearcut",
+      "Principal: ative o Clearcut se travar"
+     ],
+     [
+      "Estação 1",
+      "Hofstede-S2 · 2× Rieger-C3",
+      "Duras pequenas e médias com janela confortável"
+     ],
+     [
+      "Estação 3",
+      "Arbor MH2 · Rieger-C3 + Focus III",
+      "Se a dura vier instável (Gold, Bexalite); só pequenas"
+     ],
+     [
+      "Gadget",
+      "Sabir",
+      "Resistência −50%"
+     ]
+    ],
+    "instaveis": [
+     [
+      "Estação 1 ★",
+      "Hofstede-S2 · Focus III + Rieger-C3",
+      "Principal: Rieger dá o poder, Focus segura a janela"
+     ],
+     [
+      "Estação 2",
+      "Helix II · Rieger-C3 + Focus III + Stampede",
+      "Rocha maior: Stampede dá +35% de poder e −10% de instabilidade por 30 s"
+     ],
+     [
+      "Estação 3",
+      "Arbor MH2 · Focus III + Stampede",
+      "Controle máximo (instabilidade −35%) para a extração"
+     ],
+     [
+      "Gadget",
+      "BoreMax",
+      "Instabilidade −70%"
+     ]
+    ],
+    "extremos": [
+     [
+      "Estação 2 ★",
+      "Helix II · Rieger-C3 + Deluge + Clearcut",
+      "Principal: Clearcut ativo na fratura"
+     ],
+     [
+      "Estação 1",
+      "Hofstede-S2 · Rieger-C3 + Surge",
+      "Surge: +50% de poder em rajadas de 15 s para as pequenas"
+     ],
+     [
+      "Estação 3",
+      "Arbor MH2 · Rieger-C3 + Stampede",
+      "Não quebra extrema sozinha; extrai com calma depois da fratura"
+     ],
+     [
+      "Gadget",
+      "Sabir",
+      "Resistência −50%"
+     ],
+     [
+      "Aviso",
+      "Solo só nas menores",
+      "Para as grandes, MOLE tripulada"
+     ]
+    ],
+    "quant": [
+     [
+      "Estação 2 ★",
+      "Helix II · Rieger-C3 + Focus III + Stampede",
+      "Principal: poder para a resistência, Stampede segura a instabilidade"
+     ],
+     [
+      "Estação 1",
+      "Hofstede-S2 · Focus III + Rieger-C3",
+      "Quant pequeno, com janela larga"
+     ],
+     [
+      "Estação 3",
+      "Arbor MH2 · 2× Focus III",
+      "Controle fino se a rocha oscilar"
+     ],
+     [
+      "Gadget",
+      "BoreMax",
+      "Ou Sabir se a resistência travar"
+     ],
+     [
+      "Regra",
+      "Refinaria definida antes",
+      "Detona cerca de 15 min depois"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "molecrew",
+   "n": "MOLE tripulada",
+   "classe": [],
+   "m": "ARGO · piloto, laser principal, laser de apoio e utilitário",
+   "f": {
+    "comuns": [
+     [
+      "Principal",
+      "Hofstede-S2",
+      "Focus III + Rieger-C3"
+     ],
+     [
+      "Apoio",
+      "Hofstede-S2",
+      "2× Focus III"
+     ],
+     [
+      "Utilitário",
+      "Arbor MH2",
+      "Focus III + Rime"
+     ]
+    ],
+    "duros": [
+     [
+      "Principal",
+      "Helix II",
+      "Rieger-C3 + Deluge + Clearcut"
+     ],
+     [
+      "Apoio",
+      "Hofstede-S2",
+      "Vaux-C3 + Rieger-C3"
+     ],
+     [
+      "Gadget",
+      "Sabir",
+      "Resistência −50%"
+     ]
+    ],
+    "instaveis": [
+     [
+      "Principal",
+      "Helix II",
+      "Rieger-C3 + 2× Focus III"
+     ],
+     [
+      "Apoio",
+      "Hofstede-S2",
+      "2× Focus III, poder com cautela"
+     ],
+     [
+      "Gadget",
+      "BoreMax",
+      "Instabilidade −70%"
+     ]
+    ],
+    "extremos": [
+     [
+      "Principal",
+      "Helix II",
+      "Rieger-C3 + Deluge + Clearcut"
+     ],
+     [
+      "Apoio",
+      "Hofstede-S2",
+      "Vaux-C3 + Rieger-C3"
+     ],
+     [
+      "Utilitário",
+      "Arbor MH2",
+      "XTR-L + Forel, extração fina"
+     ],
+     [
+      "Gadget",
+      "Sabir",
+      "Resistência −50%"
+     ]
+    ],
+    "quant": [
+     [
+      "Principal",
+      "Helix II",
+      "Rieger-C3 + 2× Focus III"
+     ],
+     [
+      "Apoio",
+      "Hofstede-S2",
+      "2× Focus III"
+     ],
+     [
+      "Gadget",
+      "BoreMax",
+      "Estabilidade primeiro"
+     ],
+     [
+      "Regra",
+      "Sinais combinados",
+      "Mais poder não corrige falta de sincronia"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "roc",
+   "n": "ROC",
+   "classe": [
+    "roc"
+   ],
+   "m": "Greycat · veicular · gemas de superfície · braço fixo",
+   "f": {
+    "comuns": [
+     [
+      "Transporte",
+      "Cutlass Black, Nomad ou Freelancer MAX",
+      "Nave com vehicle bay"
+     ],
+     [
+      "Alvos",
+      "Aphorite, Dolivine, Hadanite",
+      "Rotas curtas e conhecidas"
+     ],
+     [
+      "Bônus",
+      "Janalite em Clio (microTech)",
+      "Gema de alto valor"
+     ],
+     [
+      "Venda",
+      "Sacola → elevador de carga",
+      "Fluxo estável desde o 4.10"
+     ]
+    ],
+    "duros": {
+     "na": "O ROC só minera gemas de superfície, sem troca de equipamento."
+    },
+    "instaveis": {
+     "na": "Fora do alcance do ROC."
+    },
+    "extremos": {
+     "na": "Fora do alcance do ROC."
+    },
+    "quant": {
+     "na": "Fora do alcance do ROC."
+    }
+   },
+   "tip": "O ROC não usa cabeças, módulos nem gadgets."
+  }
+ ],
+ "gadgets": [
+  [
+   "Sabir",
+   "Resistência −50%, janela +50%, instabilidade +15%",
+   "Rocha dura demais"
+  ],
+  [
+   "BoreMax",
+   "Instabilidade −70%, resistência +10%, cluster +30%",
+   "Rocha volátil (segurança)"
+  ],
+  [
+   "OptiMax",
+   "Resistência −25%, janela −30%, cluster +60%",
+   "Rocha valiosa, mão firme"
+  ],
+  [
+   "Stalwart",
+   "Instabilidade −35%, janela −30%, carga +50%",
+   "Carga rápida e estável"
+  ],
+  [
+   "Okunis",
+   "Janela +50%, carga +100%, cluster −20%",
+   "Fratura fácil, perde material"
+  ],
+  [
+   "WaveShift",
+   "Instabilidade −35%, janela +100%, carga −30%",
+   "Máxima tolerância a erro"
+  ]
+ ],
+ "modulos": [
+  [
+   "Focus",
+   "Passivo",
+   "Menos poder, janela maior"
+  ],
+  [
+   "Rieger",
+   "Passivo",
+   "Mais poder"
+  ],
+  [
+   "Rime",
+   "Passivo",
+   "Menos resistência e perigo, extrai menos"
+  ],
+  [
+   "Forel",
+   "Passivo",
+   "Menos sobrecarga, extrai melhor"
+  ],
+  [
+   "XTR",
+   "Passivo",
+   "Janela maior, extrai devagar"
+  ],
+  [
+   "Vaux",
+   "Passivo",
+   "Carga lenta, mais minério valioso"
+  ],
+  [
+   "Deluge",
+   "Passivo",
+   "Menos resistência, mais poder de mineração"
+  ],
+  [
+   "Overrun",
+   "Passivo",
+   "Menos resistência e menos extração"
+  ],
+  [
+   "Surge",
+   "Ativo",
+   "Empurra a energia sob demanda"
+  ],
+  [
+   "Stampede",
+   "Ativo",
+   "+35% poder e −10% instabilidade por 30 s, extrai menos"
+  ],
+  [
+   "Torpid",
+   "Ativo",
+   "Suprime os piores atributos da rocha"
+  ],
+  [
+   "Clearcut",
+   "Ativo",
+   "+15% poder e janela maior, 6× 30 s"
+  ]
+ ],
+ "locais": [
+  [
+   "Stanton",
+   "Aaron Halo",
+   "Quantainium em asteroides"
+  ],
+  [
+   "Stanton",
+   "Lyria (ArcCorp)",
+   "Quantainium de superfície"
+  ],
+  [
+   "Stanton",
+   "Aberdeen, Arial, Hurston",
+   "Ouratite (calor de 150 °C+ em Aberdeen e Arial)"
+  ],
+  [
+   "Stanton",
+   "Magda",
+   "Titânio fácil"
+  ],
+  [
+   "Stanton",
+   "Daymar",
+   "Hadanite"
+  ],
+  [
+   "Stanton",
+   "Clio (microTech)",
+   "Janalite"
+  ],
+  [
+   "Pyro",
+   "Terminus",
+   "Maior concentração de Ouratite (~20%); risco PvP"
+  ],
+  [
+   "Pyro",
+   "Geral",
+   "Cobre, Laranite, Borase, Stileron; leve plano de fuga"
+  ],
+  [
+   "Nyx",
+   "Glacian Ring",
+   "Ferro, Lindinium, Savrilium"
+  ],
+  [
+   "Nyx",
+   "Keger Belt",
+   "Alumínio, Lindinium, Savrilium, Corundum"
+  ],
+  [
+   "Nyx",
+   "QV Rockbreaker",
+   "Siderox para craftar cabeças"
+  ]
+ ],
+ "refino": [
+  [
+   "Dinyx Solventation",
+   "95%",
+   "41 s",
+   "218",
+   "Melhor custo, sem pressa"
+  ],
+  [
+   "Ferron Exchange",
+   "95%",
+   "14 s",
+   "432",
+   "Equilíbrio padrão"
+  ],
+  [
+   "Pyrometric Chromalysis",
+   "95%",
+   "6 s",
+   "1.294",
+   "Rápido e caro"
+  ],
+  [
+   "Thermonatic Deposition",
+   "81%",
+   "12 s",
+   "218",
+   ""
+  ],
+  [
+   "Electrostarolysis",
+   "81%",
+   "4 s",
+   "432",
+   ""
+  ],
+  [
+   "Gaskin Process",
+   "81%",
+   "2 s",
+   "1.294",
+   ""
+  ],
+  [
+   "Kazen Winnowing",
+   "66%",
+   "4 s",
+   "218",
+   "Evitar"
+  ],
+  [
+   "Cormack Method",
+   "66%",
+   "1 s",
+   "432",
+   "Evitar"
+  ],
+  [
+   "XCR Reaction",
+   "66%",
+   "1 s",
+   "1.294",
+   "Evitar"
+  ]
+ ]
+}

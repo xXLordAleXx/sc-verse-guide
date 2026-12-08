@@ -1,0 +1,1682 @@
+{
+ "patch": "LIVE 4.10.3",
+ "revisado": "06/12/2026",
+ "fonte": "Builds da comunidade no Erkul (erkul.games/browse, filtro 4.10.x), conferidos em 06/12/2026",
+ "_componentes": "ordem do Erkul: escudo(s) · usina(s) · resfriador(es) · radar · quantum",
+ "categorias": [
+  {
+   "id": "inicio",
+   "n": "Iniciante"
+  },
+  {
+   "id": "leve",
+   "n": "Caça leve"
+  },
+  {
+   "id": "medio",
+   "n": "Caça médio"
+  },
+  {
+   "id": "pesado",
+   "n": "Caça pesado"
+  },
+  {
+   "id": "bomb",
+   "n": "Bombardeiro e torpedeiro"
+  },
+  {
+   "id": "multi",
+   "n": "Gunship e multitripulação"
+  },
+  {
+   "id": "grande",
+   "n": "Grande porte"
+  }
+ ],
+ "naves": [
+  {
+   "id": "titan",
+   "cat": "inicio",
+   "n": "Avenger Titan",
+   "classe": [
+    "avenger_titan",
+    "titan"
+   ],
+   "m": "Aegis · 1 S4 + 2 S3 · nave inicial que dá conta de bounty fácil",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Titan - Efficient Cannon Fit",
+     "autor": "Werepie",
+     "v": "4.10.3",
+     "armas": "1× Deadbolt IV (S4) · 2× M5A (S3)",
+     "misseis": "4× Dominator II (S2)",
+     "comp": "2× 7SA 'Concord' · SunFlare · 2× VaporBlock · SNSR7 · Atlas",
+     "nota": "Canhões de laser com munição infinita para farmar contratos de bounty."
+    },
+    {
+     "t": "PvP",
+     "nome": "Avenger Titan - PVP",
+     "autor": "Cissan",
+     "v": "4.10.3",
+     "armas": "1× Deadbolt IV (S4) · 2× Mantis GT-220 (S3)",
+     "misseis": "4× Ignite II (S2)",
+     "comp": "2× 7SA 'Concord' · LumaCore · 2× Bracer · SNSR7 · Expedition",
+     "nota": "Balística: Deadbolt para o dano alto, gatlings para acertar alvos rápidos."
+    }
+   ]
+  },
+  {
+   "id": "gladius",
+   "cat": "leve",
+   "n": "Gladius",
+   "classe": [
+    "gladius"
+   ],
+   "m": "Aegis · 3 S3 · o caça leve mais equilibrado · cerca de 2,3 mi aUEC",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Gladius Energy 4.10.3 v1",
+     "autor": "XFY小肥羊",
+     "v": "4.10.3",
+     "armas": "3× NDB-30 Repeater (S3)",
+     "misseis": "4× Thunderbolt III (S3)",
+     "comp": "2× 7SA 'Concord' · Breton · 2× FlashFreeze · SNSR7 · Atlas",
+     "nota": "Lasers NDB: sem munição para acabar, bom para bounty solo."
+    },
+    {
+     "t": "PvP",
+     "nome": "GLADIUS - TREINAMENTO / PVP",
+     "autor": "BiigCruz",
+     "v": "4.10.2",
+     "armas": "3× Mantis GT-220 Gatling (S3)",
+     "misseis": "8× Pioneer I + 8× Spark I (S1)",
+     "comp": "2× FR-66 · JS-300 · 2× VaporBlock · SNSR7 · Atlas",
+     "nota": "Build brasileiro para duelo. O autor lembra de equipar a lâmina de voo (blade) PHB."
+    },
+    {
+     "t": "PvP e PvE",
+     "nome": "Gladius Ballistic 4.10.3 v1",
+     "autor": "XFY小肥羊",
+     "v": "4.10.3",
+     "armas": "3× Mantis GT-220 Gatling (S3)",
+     "misseis": "4× Thunderbolt III (S3)",
+     "comp": "2× 7SA 'Concord' · Breton · 2× Gelid · V801-11 · Atlas",
+     "nota": "Versão balística com componentes militares."
+    }
+   ]
+  },
+  {
+   "id": "arrow",
+   "cat": "leve",
+   "n": "Arrow",
+   "classe": [
+    "arrow"
+   ],
+   "m": "Anvil · 2 S1 + 2 S3 · rápido e frágil · cerca de 2 mi aUEC",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "Arrow 4.10.3 v1",
+     "autor": "XFY小肥羊",
+     "v": "4.10.3",
+     "armas": "2× NDB-26 (S1) · 2× NDB-30 (S3)",
+     "misseis": "6× Dominator II (S2)",
+     "comp": "7SA 'Concord' · Breton · 2× Ultra-Flow · SNSR7 · Atlas",
+     "nota": "O build de Arrow mais votado do patch: tudo laser, energia bem dividida."
+    },
+    {
+     "t": "PvP",
+     "nome": "Anvil Arrow Stealth + PvP 4.10.3",
+     "autor": "Nightwolf_ger",
+     "v": "4.10.3",
+     "armas": "2× SW16BR1 'Buzzsaw' (S1) · 2× Mantis GT-220 (S3)",
+     "misseis": "6× Rattler II (S2)",
+     "comp": "Mirage · SonicLite · 2× HeatSafe · SNSR7 · Spectre",
+     "nota": "Componentes furtivos: aparece tarde no radar do inimigo."
+    },
+    {
+     "t": "PvP",
+     "nome": "ATB",
+     "autor": "Lord Retrospect",
+     "v": "4.10.3",
+     "armas": "2× Tarantula GT-870 Mk1 (S1) · 2× Tarantula GT-870 Mk3 (S3)",
+     "misseis": "6× Dominator II (S2)",
+     "comp": "AllStop · DeltaMax · VaporBlock · V801-11 · FoxFire",
+     "nota": "Tarantulas penetram mais blindagem que as gatlings menores."
+    }
+   ]
+  },
+  {
+   "id": "sabre",
+   "cat": "medio",
+   "n": "Sabre",
+   "classe": [
+    "sabre"
+   ],
+   "m": "Aegis · 4 S3 · caça furtivo · componentes S1 · cerca de 4,3 mi aUEC",
+   "fits": [
+    {
+     "t": "PvE",
+     "derivado": true,
+     "nome": "Sabre laser (sugestão)",
+     "autor": "SC Verse Guide",
+     "base": "Arrow 4.10.3 v1 e Gladius Energy 4.10.3 v1 (mesmas armas S3 e componentes S1)",
+     "v": "4.10.3",
+     "armas": "4× NDB-30 Repeater (S3)",
+     "misseis": "2× Thunderbolt III + 2× Arrester III (S3), como de fábrica",
+     "comp": "2× 7SA 'Concord' · 2× Breton · 2× Ultra-Flow · SNSR7 · Atlas",
+     "nota": "Munição infinita para bounty. Confira no Erkul se a energia fecha com 4 NDB."
+    },
+    {
+     "t": "PvP",
+     "derivado": true,
+     "nome": "Sabre furtivo (sugestão)",
+     "autor": "SC Verse Guide",
+     "base": "Anvil Arrow Stealth + PvP 4.10.3 (Nightwolf_ger)",
+     "v": "4.10.3",
+     "armas": "4× Mantis GT-220 Gatling (S3)",
+     "misseis": "4× Thunderbolt III (S3)",
+     "comp": "2× Mirage · 2× SonicLite · 2× HeatSafe · SNSR7 · Spectre",
+     "nota": "Componentes furtivos casam com a proposta da Sabre: chegar antes de aparecer no radar."
+    }
+   ]
+  },
+  {
+   "id": "hornet",
+   "cat": "medio",
+   "n": "F7C-M Super Hornet Mk II",
+   "classe": [
+    "hornet"
+   ],
+   "m": "Anvil · caça médio · só por pledge (não vende por aUEC)",
+   "fits": [
+    {
+     "t": "PvP",
+     "nome": "SUPER HORNET PVP",
+     "autor": "Mapple",
+     "v": "4.10.3",
+     "armas": "2× Mantis GT-220 (S3) · 2× Revenant Gatling (S4) · 2× TMSB-5 Gatling (S4)",
+     "misseis": "8× Dominator II (S2)",
+     "comp": "2× FR-66 · Mirage · JS-400 · 2× Glacier · V801-11 · VK-00",
+     "nota": "Um dos builds mais votados do patch; tudo gatling balística."
+    }
+   ]
+  },
+  {
+   "id": "scorpius",
+   "cat": "medio",
+   "n": "Scorpius",
+   "classe": [
+    "scorpius"
+   ],
+   "m": "RSI · 4 S3 do piloto + torreta remota de 4 S3 · cerca de 5,2 mi aUEC",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "Scorpius \"Ol Reliable\"",
+     "autor": "SmokedUpMage",
+     "v": "4.10.3",
+     "armas": "4× M5A (S3) no piloto · 4× Mantis GT-220 (S3) na torreta",
+     "misseis": "16× Dominator II (S2)",
+     "comp": "FR-76 · 2× Breton · 2× VaporBlock · V801-11 · Colossus",
+     "nota": "Balística na torreta deixa o capacitor todo para os lasers do piloto."
+    },
+    {
+     "t": "PvP",
+     "nome": "Scorpius EXEC 4.10.2 v1",
+     "autor": "XFY小肥羊",
+     "v": "4.10.2",
+     "armas": "8× Mantis GT-220 Gatling (S3)",
+     "misseis": "16× Rattler II (S2)",
+     "comp": "7MA 'Lorica' · 2× Slipstream · 2× SnowBlind · V801-11 · Atlas",
+     "nota": "Tudo balístico com escudo militar S2."
+    },
+    {
+     "t": "PvE",
+     "nome": "COOP / AI Blades",
+     "autor": "DarkRod",
+     "v": "4.10.3",
+     "armas": "8× Attrition-3 Repeater (S3)",
+     "misseis": "16× Tempest II (S2)",
+     "comp": "FullStop · 2× Helios IP-10 · Glacier · V801-11 · Atlas",
+     "nota": "Laser contínuo para caçar IA com um artilheiro."
+    }
+   ]
+  },
+  {
+   "id": "guardian",
+   "cat": "pesado",
+   "n": "Guardian MX",
+   "classe": [
+    "guardian"
+   ],
+   "m": "Mirai · 4 S4 · muito casco (cerca de 90 mil de HP)",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "Guardian MX 4.10.3 v1",
+     "autor": "XFY小肥羊",
+     "v": "4.10.3",
+     "armas": "4× Deadbolt IV Cannon (S4)",
+     "misseis": "24× Rattler II (S2)",
+     "comp": "2× 7MA 'Lorica' · Genoa · ZeroRush · IceBox · SNS-R7x",
+     "nota": "Forte em PvP e em bounty até nível alto. Proteja as quatro asas: são o ponto fraco."
+    }
+   ]
+  },
+  {
+   "id": "m80",
+   "cat": "medio",
+   "n": "Kruger M80",
+   "classe": [
+    "m80"
+   ],
+   "m": "Origin Jumpworks · 2 S5 + 2 S4",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "KRUGER M80 4.10",
+     "autor": "Shauni",
+     "v": "4.10.0",
+     "armas": "2× M7A Cannon (S5) · 2× C-788 Cannon (S4)",
+     "misseis": "4× Thunderbolt III (S3) + 16× TaskForce I (S1)",
+     "comp": "2× FR-76 · 2× JS-400 · Avalanche · SNS-R7x · SunFire",
+     "nota": "O build mais visto do Erkul no patch. Sem componentes militares? Use escudo civil A e usina/resfriador industrial A, todos compráveis."
+    }
+   ]
+  },
+  {
+   "id": "meteor",
+   "cat": "medio",
+   "n": "Meteor",
+   "classe": [
+    "meteor"
+   ],
+   "m": "RSI · 4 S3 + 2 S5",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "BEST RSI METEOR PVE/PVP",
+     "autor": "Mapple",
+     "v": "4.10.0",
+     "armas": "4× Mantis GT-220 (S3) · 2× Leonids Cannon (S5)",
+     "misseis": "20× Dominator II (S2)",
+     "comp": "2× FR-66 · JS-300 · 2× Glacier · V801-11 · VK-00",
+     "nota": "Gatlings para alvos rápidos e canhões S5 para dano alto."
+    }
+   ]
+  },
+  {
+   "id": "hurricane",
+   "cat": "pesado",
+   "n": "Hurricane",
+   "classe": [
+    "hurricane"
+   ],
+   "m": "Anvil · 2 S4 do piloto + torreta tripulada com 4 S3 · componentes S1/S2",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "ANVIL Hurricane 4.10",
+     "autor": "Shauni",
+     "v": "4.10.0",
+     "armas": "2× C-788 Cannon (S4) no piloto · 4× Attrition-3 Repeater (S3) na torreta",
+     "misseis": "4× Dominator II (S2)",
+     "comp": "FR-76 · 2× JS-300 · 2× VaporBlock · V801-11 · FoxFire",
+     "nota": "Build da comunidade. O autor prefere Attrition à CF-337: mais dano por tiro e menos dispersão. NDB na torreta vai bem contra IA."
+    },
+    {
+     "t": "PvP",
+     "derivado": true,
+     "nome": "Hurricane balístico (sugestão)",
+     "autor": "SC Verse Guide",
+     "base": "Builds PvP do patch com Deadbolt IV (Titan PVP) e GT-220 (Super Hornet PVP)",
+     "v": "4.10.3",
+     "armas": "2× Deadbolt IV Cannon (S4) no piloto · 4× Mantis GT-220 (S3) na torreta",
+     "misseis": "4× Dominator II (S2)",
+     "comp": "FR-76 · 2× JS-300 · 2× VaporBlock · V801-11 · FoxFire",
+     "nota": "Deadbolt para o dano alto do piloto e gatlings na torreta para caças rápidos. Precisa de artilheiro."
+    }
+   ]
+  },
+  {
+   "id": "warden",
+   "cat": "pesado",
+   "n": "Vanguard Warden",
+   "classe": [
+    "vanguard"
+   ],
+   "m": "Aegis · nariz S5 + 4 S2 do piloto · torreta com 2 S3 · componentes S2 · cerca de 7,4 mi aUEC",
+   "fits": [
+    {
+     "t": "PvE",
+     "derivado": true,
+     "nome": "Warden laser (sugestão)",
+     "autor": "SC Verse Guide",
+     "base": "Cutlass Black laser (DrGeisi) e Corsair 4.10.3 v1: armas e componentes S2 equivalentes",
+     "v": "4.10.3",
+     "armas": "1× Deadbolt V (S5) no nariz · 4× NDB-28 Repeater (S2) · 2× SW16BR3 'Shredder' (S3) na torreta",
+     "misseis": "8× Dominator II (S2) + 4× Arrester III (S3)",
+     "comp": "2× 7MA 'Lorica' · Genoa · 2× IceBox · SNS-R7x · Hemera",
+     "nota": "Lasers S2 sem munição para acabar e o Deadbolt V de fábrica para alvos grandes."
+    },
+    {
+     "t": "PvP",
+     "derivado": true,
+     "nome": "Warden balístico (sugestão)",
+     "autor": "SC Verse Guide",
+     "base": "Corsair 4.10.3 v1 (GT-215 S2 + Deadbolt V) e Cutlass Black 4.10.2 v1 (componentes)",
+     "v": "4.10.3",
+     "armas": "1× Deadbolt V (S5) no nariz · 4× Scorpion GT-215 Gatling (S2) · 2× Mantis GT-220 (S3) na torreta",
+     "misseis": "8× Dominator II (S2) + 4× Thunderbolt III (S3)",
+     "comp": "2× 7MA 'Lorica' · Genoa · 2× FullFrost · FullSpec · Hemera",
+     "nota": "Tudo balístico, como a maioria dos builds PvP do patch. Melhor com artilheiro na torreta."
+    }
+   ]
+  },
+  {
+   "id": "cutlass",
+   "cat": "multi",
+   "n": "Cutlass Black",
+   "classe": [
+    "cutlass_black"
+   ],
+   "m": "Drake · 4 S3 do piloto + torreta · melhor multitripulação barata · cerca de 2 mi aUEC",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "Cutlass Black 4.10.2 v1",
+     "autor": "XFY小肥羊",
+     "v": "4.10.2",
+     "armas": "6× Mantis GT-220 Gatling (S3)",
+     "misseis": "6× Raptor IV (S4)",
+     "comp": "7MA 'Lorica' · Genoa · 2× FullFrost · FullSpec · Hemera",
+     "nota": "O build de Cutlass mais votado do patch."
+    },
+    {
+     "t": "PvE",
+     "nome": "Cutlass Black - Laser Repeater",
+     "autor": "DrGeisi",
+     "v": "4.10.1",
+     "armas": "6× CF-337 Panther Repeater (S3)",
+     "misseis": "12× Arrester III (S3)",
+     "comp": "7MA 'Lorica' · Genoa · 2× IceBox · SNS-R7x · Hemera",
+     "nota": "Lasers para bounty solo sem se preocupar com munição."
+    }
+   ]
+  },
+  {
+   "id": "corsair",
+   "cat": "multi",
+   "n": "Corsair",
+   "classe": [
+    "corsair"
+   ],
+   "m": "Drake · gunship que dá para pilotar sozinho",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Corsair 4.10.3 v1",
+     "autor": "XFY小肥羊",
+     "v": "4.10.3",
+     "armas": "2× Deadbolt V (S5) · 4× Deadbolt IV (S4) · 6× Scorpion GT-215 (S2)",
+     "misseis": "8× Thunderbolt III (S3)",
+     "comp": "7CA 'Nargun' · 2× Genoa · 2× Aufeis · V801-12 · Hemera",
+     "nota": "Solo, desligue as armas das outras posições para sobrar energia."
+    }
+   ]
+  },
+  {
+   "id": "centaurus",
+   "cat": "multi",
+   "n": "Constellation Mk V Centaurus",
+   "classe": [
+    "constellation"
+   ],
+   "m": "RSI · 4 S5 + 8 S3 · nave do dia a dia para grupo",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Constellation Mk V Centaurus 4.10.3 v1",
+     "autor": "XFY小肥羊",
+     "v": "4.10.3",
+     "armas": "4× Deadbolt V (S5) · 8× Mantis GT-220 (S3)",
+     "misseis": "32× Rattler II (S2)",
+     "comp": "2× 7CA 'Nargun' · 2× Genoa · 2× Snowfall · FullSpec-Max · Hemera",
+     "nota": "Tudo comprável ou vem com a nave."
+    },
+    {
+     "t": "PvE",
+     "nome": "Manni's Solo Mark-V Centaurus",
+     "autor": "ManniG",
+     "v": "4.10.2",
+     "armas": "4× M7A (S5) · 8× Deadbolt III (S3)",
+     "misseis": "32× Dominator II (S2)",
+     "comp": "2× 7CA 'Nargun' · 2× JS-400 · 2× HeatSink · V880 · Hemera",
+     "nota": "Pensado para pilotar sozinho: energia toda para as armas do piloto."
+    }
+   ]
+  },
+  {
+   "id": "aurora",
+   "cat": "inicio",
+   "n": "Aurora Mk II",
+   "classe": [
+    "aurora_mk_ii",
+    "aurora_mkii",
+    "rsi_aurora"
+   ],
+   "m": "RSI · 4 S2 · a nave de quem está começando",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Aurora Mk II Mk 2 4.10.3 v1",
+     "autor": "XFY小肥羊",
+     "v": "4.10.3",
+     "armas": "4× M4A (S2)",
+     "misseis": "8× TaskForce I · 8× Dominator II",
+     "comp": "3× 7SA 'Concord' · Breton · 2× Ultra-Flow · SNSR7 · Atlas",
+     "nota": "Upgrade completo custa ~900 mil aUEC; faça aos poucos começando pelas armas."
+    },
+    {
+     "t": "PvE",
+     "nome": "RSI Aurora MK II",
+     "autor": "Erik.P (7gb)",
+     "v": "4.10.1",
+     "armas": "2× SW16BR2 Sawbuck (S2) · 2× CF-227 Badger (S2)",
+     "misseis": "8× Pioneer I · 8× Rattler II",
+     "comp": "3× Shimmer · LumaCore · VaporBlock · SnowBlind · Abetti · Zephyr",
+     "nota": "Componentes furtivos que não exigem crafting."
+    }
+   ]
+  },
+  {
+   "id": "mustang-alpha",
+   "cat": "inicio",
+   "n": "Mustang Alpha",
+   "classe": [
+    "mustang_alpha"
+   ],
+   "m": "C.O. · 2 S2 + 2 S1 · inicial barata e rápida",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Mustang Alpha 4.10.1",
+     "autor": "Matthias76",
+     "v": "4.10.3",
+     "armas": "2× M4A (S2) · 2× 9-Series Longsword (S1)",
+     "misseis": "—",
+     "comp": "2× 7SA 'Concord' · WhiteRose · 2× Gelid · Abetti · Atlas",
+     "nota": "Laser com munição infinita, bom para as primeiras recompensas."
+    }
+   ]
+  },
+  {
+   "id": "warlock",
+   "cat": "inicio",
+   "n": "Avenger Warlock",
+   "classe": [
+    "avenger_warlock",
+    "warlock"
+   ],
+   "m": "Aegis · 1 S4 + 2 S3 · Titan com EMP",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Disguises Aegis Avenger Warlock",
+     "autor": "Disguise",
+     "v": "4.10.1",
+     "armas": "1× AD4B Ballistic (S4) · 2× M5A (S3)",
+     "misseis": "4× Dominator II",
+     "comp": "2× 7SA 'Concord' · Regulus · 2× Gelid · Abetti · Atlas",
+     "nota": "Mesmo esquema do Titan, barato."
+    },
+    {
+     "t": "PvE",
+     "nome": "Aegis Avenger Warlock",
+     "autor": "Obikadokey",
+     "v": "4.10.2",
+     "armas": "1× Revenant (S4) · 2× Omnisky IX (S3)",
+     "misseis": "2× Ignite II · 2× Dominator II",
+     "comp": "2× Shimmer · Regulus · 2× Bracer · Ecouter · Expedition",
+     "nota": "Gatling balística no S4 para dano alto."
+    }
+   ]
+  },
+  {
+   "id": "tana",
+   "cat": "inicio",
+   "n": "Reliant Tana",
+   "classe": [
+    "reliant_tana",
+    "tana"
+   ],
+   "m": "MISC · 2 S3 + 2 S2 · muitos mísseis",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Reliant Tana - Stealth Energy",
+     "autor": "MillennialBloomer",
+     "v": "4.10.3",
+     "armas": "2× Deadbolt II (S2) · 4× NN-14 (S2)",
+     "misseis": "20× Rattler II",
+     "comp": "2× Mirage · Slipstream · 2× VaporBlock · Prophet · Drift",
+     "nota": "Furtiva, para pegar naves médias de surpresa."
+    },
+    {
+     "t": "PvE",
+     "nome": "Reliant Tana 4.10 - E-Can (M5A)",
+     "autor": "Ypherh",
+     "v": "4.10.2",
+     "armas": "2× M4A (S2) · 2× M5A (S3)",
+     "misseis": "8× Ignite II · 8× Rattler II · 4× Marksman I · 1 bomba Thunderball",
+     "comp": "2× 7SA 'Concord' · IonBurst · 2× VaporBlock · Abetti · Colossus",
+     "nota": "Baixa assinatura EM; componentes de crafting Q900."
+    }
+   ]
+  },
+  {
+   "id": "c8x",
+   "cat": "inicio",
+   "n": "C8X Pisces",
+   "classe": [
+    "c8x",
+    "pisces_expedition"
+   ],
+   "m": "Anvil · 4 S1 · nave de bolso",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Anvil C8X Pisces Expedition",
+     "autor": "Mallepiet",
+     "v": "4.10.3",
+     "armas": "2× CF-117 Bulldog (S1) · 2× FL-11 (S1)",
+     "misseis": "2× Marksman I",
+     "comp": "Shimmer · Regulus · Bracer · Ecouter · Expedition",
+     "nota": "Não é nave de combate; isto é só para se defender."
+    }
+   ]
+  },
+  {
+   "id": "mustang-delta",
+   "cat": "leve",
+   "n": "Mustang Delta",
+   "classe": [
+    "mustang_delta"
+   ],
+   "m": "C.O. · 4 S2 · caça leve barato",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Syv's Mustang Delta",
+     "autor": "Syveran777",
+     "v": "4.10.2",
+     "armas": "4× NDB-28 (S2)",
+     "misseis": "—",
+     "comp": "2× 7SA 'Concord' · OverDrive · 2× Gelid · Surveyor-Lite · FoxFire",
+     "nota": "Quatro repetidores iguais, fácil de mirar."
+    },
+    {
+     "t": "PvE",
+     "nome": "C.O. Mustang Delta",
+     "autor": "Obikadokey",
+     "v": "4.10.2",
+     "armas": "4× CF-227 Badger (S2)",
+     "misseis": "—",
+     "comp": "2× SecureHyde · OverDrive · 2× Winter-Star · Fleming · Rush",
+     "nota": "Opção com Badger, barata."
+    }
+   ]
+  },
+  {
+   "id": "khartu",
+   "cat": "leve",
+   "n": "Khartu-al",
+   "classe": [
+    "khartu"
+   ],
+   "m": "Aopoa · 2 S4 · Xi'an ágil",
+   "fits": [
+    {
+     "t": "PvP",
+     "nome": "Khartu-al 4.10.3 v1",
+     "autor": "XFY小肥羊",
+     "v": "4.10.3",
+     "armas": "2× AD4B Ballistic (S4)",
+     "misseis": "—",
+     "comp": "2× 7SA 'Concord' · Breton · 2× FlashFreeze · V801-11 · Atlas",
+     "nota": "Build meta: gatlings balísticas S4."
+    },
+    {
+     "t": "PvE",
+     "nome": "Aopoa Khartu-al",
+     "autor": "Obikadokey",
+     "v": "4.10.2",
+     "armas": "2× CF-447 Rhino (S4)",
+     "misseis": "—",
+     "comp": "2× ForceWall · DynaFlux · 2× Polar · Capston · Eos",
+     "nota": "Laser, munição infinita."
+    }
+   ]
+  },
+  {
+   "id": "blade",
+   "cat": "leve",
+   "n": "Blade",
+   "classe": [
+    "blade"
+   ],
+   "m": "Esperia · 2 S3 + 2 S2 · réplica Vanduul",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "Blade (v4.10.3)",
+     "autor": "Lucik, Radiant Heretic",
+     "v": "4.10.3",
+     "armas": "2× 'WARLORD' (S3) · 2× 'WHIP' (S2)",
+     "misseis": "8× TaskForce I",
+     "comp": "2× FR-66 · QuadraCell · 2× SnowBlind · V801-11 · Spectre",
+     "nota": "Armas Vanduul de fábrica; muito rápida."
+    },
+    {
+     "t": "PvP e PvE",
+     "nome": "Obikadokey - Esperia Blade",
+     "autor": "Obikadokey",
+     "v": "4.10.3",
+     "armas": "2× 'WARLORD' (S3) · 2× 'WHIP' (S2)",
+     "misseis": "8× 'Arrow' I",
+     "comp": "2× AllStop · JS-300 · 2× IcePlunge · V801-11 · Atlas",
+     "nota": "Variante com escudos AllStop."
+    }
+   ]
+  },
+  {
+   "id": "talon",
+   "cat": "leve",
+   "n": "Talon",
+   "classe": [
+    "talon"
+   ],
+   "m": "Esperia · 2 S4 · Tevarin de dogfight",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "Talon (v4.10.3)",
+     "autor": "Lucik, Radiant Heretic",
+     "v": "4.10.3",
+     "armas": "2× Deadbolt IV (S4)",
+     "misseis": "4× Dominator II",
+     "comp": "2× Mirage · Slipstream · 2× SnowBlind · Abetti · Spectre",
+     "nota": "Dois canhões S4 de alto dano."
+    },
+    {
+     "t": "PvE",
+     "nome": "Talon",
+     "autor": "Benebearded",
+     "v": "4.10.3",
+     "armas": "2× Deadbolt IV (S4)",
+     "misseis": "4× Rattler II",
+     "comp": "2× Shimmer · Slipstream · 2× VaporBlock · Pelerous · Drift",
+     "nota": "Mesmas armas, componentes furtivos."
+    }
+   ]
+  },
+  {
+   "id": "shrike",
+   "cat": "leve",
+   "n": "Talon Shrike",
+   "classe": [
+    "talon_shrike",
+    "shrike"
+   ],
+   "m": "Esperia · 24 mísseis S3",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "Talon Shrike v2",
+     "autor": "XFY小肥羊",
+     "v": "4.10.2",
+     "armas": "2× Suckerpunch-L (S2)",
+     "misseis": "24× Thunderbolt III",
+     "comp": "2× Shimmer · Slipstream · 2× VaporBlock · Prophet · Colossus",
+     "nota": "Barco de mísseis: dispare de longe e saia."
+    }
+   ]
+  },
+  {
+   "id": "fury",
+   "cat": "leve",
+   "n": "Fury",
+   "classe": [
+    "mirai_fury",
+    "fury"
+   ],
+   "m": "Mirai · 4 S2 · snub (cabe em naves maiores)",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "Starlancer's TAC Fury (v4.10.3)",
+     "autor": "Lucik, Radiant Heretic",
+     "v": "4.10.3",
+     "armas": "4× NDB-28 (S2)",
+     "misseis": "4× Dominator II",
+     "comp": "FR-66 · QuadraCell · 2× Glacier · V801-11",
+     "nota": "Snub muito ágil, ótimo de dentro do Starlancer TAC ou Polaris."
+    }
+   ]
+  },
+  {
+   "id": "buccaneer",
+   "cat": "leve",
+   "n": "Buccaneer",
+   "classe": [
+    "buccaneer"
+   ],
+   "m": "Drake · 1 S4 + 2 S3 + 2 S1 · muito poder de fogo",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Buccaneer Stealth",
+     "autor": "Matthias76",
+     "v": "4.10.3",
+     "armas": "1× Deadbolt IV (S4) · 2× Mantis GT-220 (S3) · 2× 9-Series Longsword (S1)",
+     "misseis": "4× Dominator II",
+     "comp": "Shimmer · SonicLite · 2× HeatSafe · Abetti · Zephyr",
+     "nota": "Mistura de laser e balística, barata."
+    }
+   ]
+  },
+  {
+   "id": "wolf",
+   "cat": "leve",
+   "n": "L-22 Alpha Wolf",
+   "classe": [
+    "wolf",
+    "l22"
+   ],
+   "m": "Kruger · 2 S4 · interceptador",
+   "fits": [
+    {
+     "t": "PvP",
+     "nome": "L-22 Alpha Wolf 4.10.2 v1",
+     "autor": "XFY小肥羊",
+     "v": "4.10.0",
+     "armas": "2× Axiom L-22 (S4)",
+     "misseis": "6× Dominator II",
+     "comp": "2× 7SA 'Concord' · Breton · 2× FlashFreeze · SNSR7 · Atlas",
+     "nota": "Build meta para dogfight solo."
+    }
+   ]
+  },
+  {
+   "id": "hawk",
+   "cat": "leve",
+   "n": "Hawk",
+   "classe": [
+    "anvl_hawk",
+    "hawk"
+   ],
+   "m": "Anvil · 4 S2 + 2 S1 · caçador de recompensas leve",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "ANVIL Hawk 4.10",
+     "autor": "Shauni",
+     "v": "4.10.0",
+     "armas": "4× NDB-28 (S2) · 2× DR Model-XJ1 (S1)",
+     "misseis": "—",
+     "comp": "2× FR-66 · JS-300 · 2× VaporBlock · SNSR7 · FoxFire",
+     "nota": "Sem NDB? Attrition ou Ardor servem. JS-300 sai de Buccaneer."
+    },
+    {
+     "t": "PvE",
+     "nome": "Hawk Stealth buyable",
+     "autor": "Patalaw",
+     "v": "4.10.3",
+     "armas": "4× SW16BR2 Sawbuck (S2) · 2× SW16BR1 Buzzsaw (S1)",
+     "misseis": "—",
+     "comp": "2× Cloak · DeltaMax · 2× VaporBlock · Prophet · Rush",
+     "nota": "Tudo comprável em loja."
+    }
+   ]
+  },
+  {
+   "id": "ghost",
+   "cat": "leve",
+   "n": "Hornet Ghost Mk II",
+   "classe": [
+    "hornet_ghost",
+    "f7c_s"
+   ],
+   "m": "Anvil · Hornet furtivo",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "F7C-S Hornet Ghost Mk II",
+     "autor": "DimitriBlyatAK47",
+     "v": "4.10.3",
+     "armas": "2× AD4B Ballistic (S4) · 2× NDB-30 (S3) · 2× NDB-28 (S2)",
+     "misseis": "8× Marksman I",
+     "comp": "2× AllStop · 2× JS-300 · Glacier · Polar · Pelerous · VK-00",
+     "nota": "Mistura balística e laser."
+    }
+   ]
+  },
+  {
+   "id": "comet",
+   "cat": "medio",
+   "n": "Sabre Comet",
+   "classe": [
+    "sabre_comet"
+   ],
+   "m": "Aegis · 4 S3 · Sabre de caça",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Aegis Sabre Comet stealth",
+     "autor": "Erik.P (7gb)",
+     "v": "4.10.1",
+     "armas": "4× NDB-30 (S3)",
+     "misseis": "8× Rattler II",
+     "comp": "2× Shimmer · DeltaMax · SonicLite · SnowBlind · HeatSafe · Abetti · Atlas",
+     "nota": "Componentes saqueados de naves."
+    }
+   ]
+  },
+  {
+   "id": "raven",
+   "cat": "medio",
+   "n": "Sabre Raven",
+   "classe": [
+    "sabre_raven"
+   ],
+   "m": "Aegis · 4 S3 · Sabre de interdição",
+   "fits": [
+    {
+     "t": "PvP",
+     "nome": "Sabre Raven EX - PvP Build",
+     "autor": "EckinemTV",
+     "v": "4.10.1",
+     "armas": "4× CF-337 Panther (S3)",
+     "misseis": "8× Rattler II",
+     "comp": "2× 7SA 'Concord' · 2× Breton · 2× VaporBlock · SNSR7 · Atlas",
+     "nota": "Melhor recarga de escudo."
+    },
+    {
+     "t": "PvE",
+     "nome": "Sabre Raven EX - PvE Build",
+     "autor": "EckinemTV",
+     "v": "4.10.1",
+     "armas": "4× M5A (S3)",
+     "misseis": "8× Rattler II",
+     "comp": "2× 7SA 'Concord' · 2× Breton · 2× VaporBlock · SNSR7 · Atlas",
+     "nota": "Canhões de energia para PvE."
+    }
+   ]
+  },
+  {
+   "id": "peregrine",
+   "cat": "medio",
+   "n": "Sabre Peregrine",
+   "classe": [
+    "sabre_peregrine",
+    "peregrine"
+   ],
+   "m": "Aegis · Sabre de corrida",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "Sugestão por analogia",
+     "autor": "",
+     "v": "4.10.3",
+     "armas": "4× CF-337 Panther (S3)",
+     "misseis": "8× Rattler II",
+     "comp": "2× 7SA 'Concord' · 2× Breton · 2× VaporBlock · SNSR7 · Atlas",
+     "nota": "Sem build atual da comunidade; confira os slots no Erkul.",
+     "derivado": true,
+     "base": "Sabre Raven (mesmo chassi e tamanhos)"
+    }
+   ]
+  },
+  {
+   "id": "defender",
+   "cat": "medio",
+   "n": "Defender",
+   "classe": [
+    "banu_defender",
+    "defender"
+   ],
+   "m": "Banu · 4 S3",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "BDSM",
+     "autor": "Lord Retrospect",
+     "v": "4.10.3",
+     "armas": "4× Mantis GT-220 (S3)",
+     "misseis": "6× Dominator II",
+     "comp": "Sukoran · 2× SonicLite · 2× HeatSafe · V801-11 · Beacon",
+     "nota": "Build meta com gatlings Mantis."
+    },
+    {
+     "t": "PvE",
+     "nome": "Banu Defender By SPARNEO",
+     "autor": "NEO",
+     "v": "4.10.3",
+     "armas": "4× Singe (S3)",
+     "misseis": "6× Rattler II",
+     "comp": "7MA 'Lorica' · 2× Breton · Polar · V801-11 · Atlas",
+     "nota": "Barata, boa para dogfight."
+    }
+   ]
+  },
+  {
+   "id": "glaive",
+   "cat": "medio",
+   "n": "Glaive",
+   "classe": [
+    "glaive"
+   ],
+   "m": "Esperia · 2 S5 + 2 S1 · réplica Vanduul",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "Obikadokey - Esperia Glaive",
+     "autor": "Obikadokey",
+     "v": "4.10.3",
+     "armas": "2× 'WRATH' (S5) · 2× 'WEAK' (S1)",
+     "misseis": "8× 'Bullet' II",
+     "comp": "2× FR-66 · JS-300 · 2× Glacier · V801-11 · Atlas",
+     "nota": "Armas Vanduul de fábrica com escudos melhores."
+    }
+   ]
+  },
+  {
+   "id": "heartseeker",
+   "cat": "medio",
+   "n": "Hornet Heartseeker Mk II",
+   "classe": [
+    "heartseeker"
+   ],
+   "m": "Anvil · Super Hornet de edição especial",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "F7C-M Super Hornet MkII",
+     "autor": "Hitatshi",
+     "v": "4.10.3",
+     "armas": "2× Deadbolt IV (S4) · 4× NDB-30 (S3)",
+     "misseis": "8× Rattler II",
+     "comp": "FR-66 · AllStop · ForceWall · Maelstrom · 2× Bracer · V801-11 · FoxFire",
+     "nota": "Canhões S4 e repetidores S3."
+    }
+   ]
+  },
+  {
+   "id": "f7a",
+   "cat": "medio",
+   "n": "F7A Hornet Mk II",
+   "classe": [
+    "f7a"
+   ],
+   "m": "Anvil · Hornet militar",
+   "fits": [
+    {
+     "t": "PvP",
+     "nome": "F7A EXEC Ballistic 4.10.3 v1",
+     "autor": "XFY小肥羊",
+     "v": "4.10.3",
+     "armas": "2× AD4B Ballistic (S4) · 4× Mantis GT-220 (S3)",
+     "misseis": "2× Raptor IV",
+     "comp": "2× 7SA 'Concord' · Genoa · 2× Glacier · V801-11 · Atlas",
+     "nota": "Meta balística."
+    },
+    {
+     "t": "PvP",
+     "nome": "F7A EXEC Energy 4.10.3 v1",
+     "autor": "XFY小肥羊",
+     "v": "4.10.3",
+     "armas": "2× CF-447 Rhino (S4) · 4× CF-337 Panther (S3)",
+     "misseis": "2× Raptor IV",
+     "comp": "2× 7SA 'Concord' · Genoa · 2× Glacier · SNSR7 · Atlas",
+     "nota": "Meta laser, sem gastar munição."
+    }
+   ]
+  },
+  {
+   "id": "gladiator",
+   "cat": "medio",
+   "n": "Gladiator",
+   "classe": [
+    "gladiator"
+   ],
+   "m": "Anvil · caça-bombardeiro de porta-aviões",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Gladiator 4.10",
+     "autor": "Matthias76",
+     "v": "4.10.3",
+     "armas": "2× AD4B Ballistic (S4) · 2× SW16BR3 Shredder (S3)",
+     "misseis": "4× Thunderbolt III · 8× Dominator II · 4× Reaper V",
+     "comp": "7MA 'Lorica' · Lotus · 2× Gelid · V801-11 · Atlas",
+     "nota": "Tudo comprável."
+    }
+   ]
+  },
+  {
+   "id": "antares",
+   "cat": "medio",
+   "n": "Scorpius Antares",
+   "classe": [
+    "scorpius_antares",
+    "antares"
+   ],
+   "m": "RSI · Scorpius de interdição",
+   "fits": [
+    {
+     "t": "PvP",
+     "nome": "Scorpius Interdictor Antares",
+     "autor": "SmokedUpMage",
+     "v": "4.10.3",
+     "armas": "4× DR Model-XJ3 (S3)",
+     "misseis": "16× Tempest II",
+     "comp": "7MA 'Lorica' · 3× Breton · 2× VaporBlock · V801-11 · Zephyr",
+     "nota": "Segura o alvo com o interdictor e derruba."
+    }
+   ]
+  },
+  {
+   "id": "zeus",
+   "cat": "medio",
+   "n": "Zeus Mk II",
+   "classe": [
+    "zeus"
+   ],
+   "m": "RSI · ES/CL/MR",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "GESP-Rip-Zeus (CL)",
+     "autor": "GESP-Rip",
+     "v": "4.10.3",
+     "armas": "2× M6A (S4) · 2× SW16BR3 Shredder (S3)",
+     "misseis": "8× Dominator II",
+     "comp": "Umbra · 2× Sheut · 2× GammaMax · 2× IceBox · SNS-R7x · Hemera",
+     "nota": "Para PvE solo."
+    },
+    {
+     "t": "PvE",
+     "nome": "Zeus Mk II ES Stealth",
+     "autor": "Tingil",
+     "v": "4.10.2",
+     "armas": "2× Deadbolt IV (S4) · 2× SW16BR3 Shredder (S3)",
+     "misseis": "8× Dominator II",
+     "comp": "4× Obscura · 2× Cirrus · 2× IceBox · FullSpec-Max · Bolt",
+     "nota": "O chassi é muito furtivo para o tamanho."
+    }
+   ]
+  },
+  {
+   "id": "ares-inferno",
+   "cat": "pesado",
+   "n": "Ares Inferno",
+   "classe": [
+    "starfighter_inferno",
+    "ares_inferno"
+   ],
+   "m": "Crusader · 1 S7 gatling",
+   "fits": [
+    {
+     "t": "PvP",
+     "nome": "Crusader Ares Inferno 4.10.3",
+     "autor": "Saexia",
+     "v": "4.10.3",
+     "armas": "1× SF7B (S7)",
+     "misseis": "4× Raptor IV · 12× Arrester III",
+     "comp": "2× 7MA 'Lorica' · 2× Maelstrom · IceDive · V801-12 · Huracan",
+     "nota": "Arma fixa: mire com a nave inteira."
+    },
+    {
+     "t": "PvE",
+     "nome": "Ares Inferno",
+     "autor": "Meeps",
+     "v": "4.10.3",
+     "armas": "1× SF7B (S7)",
+     "misseis": "2× Stalker V · 12× Arrester III",
+     "comp": "2× Umbra · 2× GammaMax · 3× NightFall · SNS-R7x · SunFire",
+     "nota": "Caça a naves grandes."
+    }
+   ]
+  },
+  {
+   "id": "ares-ion",
+   "cat": "pesado",
+   "n": "Ares Ion",
+   "classe": [
+    "starfighter_ion",
+    "ares_ion"
+   ],
+   "m": "Crusader · 1 S7 canhão laser",
+   "fits": [
+    {
+     "t": "PvP",
+     "nome": "Crusader Ares Ion 4.10.3",
+     "autor": "Saexia",
+     "v": "4.10.3",
+     "armas": "1× SF7E (S7)",
+     "misseis": "4× Raptor IV · 12× Thunderbolt III",
+     "comp": "2× 7MA 'Lorica' · 2× Maelstrom · IceDive · V801-12 · Huracan",
+     "nota": "Tiros lentos e fortes; bom contra naves grandes."
+    },
+    {
+     "t": "PvE",
+     "nome": "Ares Ion",
+     "autor": "Léo da Sapphira",
+     "v": "4.10.3",
+     "armas": "1× SF7E (S7)",
+     "misseis": "16× Rattler II · 12× Arrester III",
+     "comp": "2× FullStop · 2× Maelstrom · 3× Arctic · Epier · Crossfield",
+     "nota": "Variante com mais mísseis."
+    }
+   ]
+  },
+  {
+   "id": "f8c",
+   "cat": "pesado",
+   "n": "F8C Lightning",
+   "classe": [
+    "f8c",
+    "lightning"
+   ],
+   "m": "Anvil · caça militar pesado",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "Obikadokey - F8C Lightning Executive",
+     "autor": "Obikadokey",
+     "v": "4.10.3",
+     "armas": "4× NDB-30 (S3) · 4× NDB-28 (S2)",
+     "misseis": "8× Ignite II",
+     "comp": "2× FR-76 · JS-400 · 2× Glacier · V801-11 · Atlas",
+     "nota": "Oito repetidores laser."
+    },
+    {
+     "t": "PvE",
+     "nome": "F8C - Railguns",
+     "autor": "[Marines] Commander Dante",
+     "v": "4.10.1",
+     "armas": "4× Sledge III Mass Driver (S3) · 4× Sledge II Mass Driver (S2)",
+     "misseis": "8× Tempest II",
+     "comp": "2× 5MA 'Chimalli' · JS-400 · IcePlunge · SnowBlind · SNSR7 · Atlas",
+     "nota": "Mass drivers; precisa de usina 750Q."
+    }
+   ]
+  },
+  {
+   "id": "harbinger",
+   "cat": "bomb",
+   "n": "Vanguard Harbinger",
+   "classe": [
+    "vanguard_harbinger",
+    "harbinger"
+   ],
+   "m": "Aegis · Vanguard com mísseis S5",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "Harbinger Max",
+     "autor": "stratrat5070",
+     "v": "4.10.2",
+     "armas": "1× Deadbolt V (S5) · 4× CVSA (S2)",
+     "misseis": "8× Dominator II · 4× Thunderbolt III · 3× Reaper V",
+     "comp": "2× 7MA 'Lorica' · Genoa · 2× Permafrost · V801-12 · Hemera",
+     "nota": "Mísseis S5 para alvos grandes."
+    }
+   ]
+  },
+  {
+   "id": "sentinel",
+   "cat": "pesado",
+   "n": "Vanguard Sentinel",
+   "classe": [
+    "vanguard_sentinel",
+    "sentinel"
+   ],
+   "m": "Aegis · Vanguard de guerra eletrônica",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "AEGIS Sentinel all-rounder 4.10",
+     "autor": "Shauni",
+     "v": "4.10.3",
+     "armas": "1× AD5B Ballistic (S5) · 2× Ardor-3 (S3) · 4× GVSR (S2)",
+     "misseis": "8× Dominator II · 4× Thunderbolt III",
+     "comp": "2× 7MA 'Lorica' · Genoa · Breton · 2× IceBox · SNS-R7x · SunFire",
+     "nota": "Escudo, usina e quantum compráveis."
+    }
+   ]
+  },
+  {
+   "id": "eclipse",
+   "cat": "bomb",
+   "n": "Eclipse",
+   "classe": [
+    "eclipse"
+   ],
+   "m": "Aegis · 3 torpedos S9, furtivo",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Aegis Eclipse",
+     "autor": "Tychus",
+     "v": "4.10.1",
+     "armas": "2× Tarantula GT-870 Mk2 (S2)",
+     "misseis": "3× Argos IX (torpedo)",
+     "comp": "2× Mirage · DeltaMax · 2× SnowBlind · Prophet · Spectre",
+     "nota": "Chegue sem ser visto, solte os torpedos e saia."
+    }
+   ]
+  },
+  {
+   "id": "retaliator",
+   "cat": "bomb",
+   "n": "Retaliator",
+   "classe": [
+    "retaliator"
+   ],
+   "m": "Aegis · bombardeiro com torretas",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Torpedos",
+     "autor": "Explorer",
+     "v": "4.10.3",
+     "armas": "10× CF-337 Panther (S3)",
+     "misseis": "—",
+     "comp": "6× FR-76 · 2× JS-400 · 2× Blizzard · SNS-R7x · SunFire",
+     "nota": "Torretas com repetidores laser; módulos de torpedo à parte."
+    }
+   ]
+  },
+  {
+   "id": "spirit",
+   "cat": "bomb",
+   "n": "A1 Spirit",
+   "classe": [
+    "a1_spirit",
+    "spirit_a1"
+   ],
+   "m": "Crusader · bombardeiro leve",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Stealth Bomber",
+     "autor": "Merchantus",
+     "v": "4.10.2",
+     "armas": "4× Deadbolt III (S3) · 2× Deadbolt II (S2)",
+     "misseis": "4× Arrester III · 10× Stormburst (bomba)",
+     "comp": "Umbra · GammaMax · HeatSink · Surveyor · Hemera",
+     "nota": "Mantenha o radar de fábrica para assinatura baixa."
+    }
+   ]
+  },
+  {
+   "id": "redeemer",
+   "cat": "multi",
+   "n": "Redeemer",
+   "classe": [
+    "redeemer"
+   ],
+   "m": "Aegis · gunship de 5 tripulantes",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "TSG Trench Runner Redeemer",
+     "autor": "oxygenxx",
+     "v": "4.10.3",
+     "armas": "4× M6A (S4) · 2× Breakneck (S4) · 2× NDB-30 (S3) · 2× Mantis GT-220 (S3)",
+     "misseis": "16× Rattler II",
+     "comp": "2× FR-76 · 4× CoverAll · 2× JS-500 · Blizzard · V801-12 · XL-1",
+     "nota": "Precisa de artilheiros nas torretas."
+    }
+   ]
+  },
+  {
+   "id": "andromeda",
+   "cat": "multi",
+   "n": "Constellation Andromeda",
+   "classe": [
+    "andromeda"
+   ],
+   "m": "RSI · Connie de combate",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Andromeda Combat/Patrol",
+     "autor": "Ragnar_Tyrson",
+     "v": "4.10.3",
+     "armas": "4× M7A (S5) · 4× M5A (S3)",
+     "misseis": "24× Dominator II · 28× Pioneer I",
+     "comp": "7CA 'Nargun' · 2× Bolide · 2× Aufeis · SNS-R7x · Huracan",
+     "nota": "Laser no piloto e nas torretas."
+    },
+    {
+     "t": "PvE",
+     "nome": "Andromeda M7A",
+     "autor": "Swam144",
+     "v": "4.10.0",
+     "armas": "4× M7A (S5) · 4× SW16BR3 Shredder (S3)",
+     "misseis": "24× Dominator II · 28× Pioneer I",
+     "comp": "SureStop · 2× Maelstrom · 2× HeatSink · SNS-R7x · Hemera",
+     "nota": "Muito míssil; boa solo."
+    }
+   ]
+  },
+  {
+   "id": "phoenix",
+   "cat": "multi",
+   "n": "Constellation Phoenix",
+   "classe": [
+    "phoenix"
+   ],
+   "m": "RSI · Connie de luxo",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Luxury Connie",
+     "autor": "Vev",
+     "v": "4.10.3",
+     "armas": "4× M7A (S5) · 4× SW16BR3 Shredder (S3) · 1× M2C Swarm (S1)",
+     "misseis": "28× TaskForce I",
+     "comp": "7CA 'Nargun' · 2× Genoa · 2× IceBox · SNS-R7x · Hemera",
+     "nota": "Barata e com bom dano."
+    }
+   ]
+  },
+  {
+   "id": "taurus",
+   "cat": "multi",
+   "n": "Constellation Taurus",
+   "classe": [
+    "taurus"
+   ],
+   "m": "RSI · Connie de carga armada",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Constellation Taurus",
+     "autor": "nihilegus",
+     "v": "4.10.2",
+     "armas": "2× Attrition-5 (S5) · 2× M7A (S5) · 2× Mantis GT-220 (S3)",
+     "misseis": "24× Tempest II",
+     "comp": "7CA 'Nargun' · 2× Diligence · 2× Aufeis · SNS-R7x · Huracan",
+     "nota": "M7A para dano alto, Attrition para alvos ágeis."
+    }
+   ]
+  },
+  {
+   "id": "valkyrie",
+   "cat": "multi",
+   "n": "Valkyrie",
+   "classe": [
+    "valkyrie"
+   ],
+   "m": "Anvil · transporte de tropas armado",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "daily runner",
+     "autor": "5cr4tch",
+     "v": "4.10.3",
+     "armas": "6× Tarantula GT-870 Mk3 (S3) · 2× C-788 (S4)",
+     "misseis": "—",
+     "comp": "4× 7MA 'Lorica' · 2× Lotus · 2× IceBox · V801-12 · Odyssey",
+     "nota": "Para desembarque de tropas e apoio."
+    }
+   ]
+  },
+  {
+   "id": "cutlass-steel",
+   "cat": "multi",
+   "n": "Cutlass Steel",
+   "classe": [
+    "cutlass_steel"
+   ],
+   "m": "Drake · Cutlass de abordagem",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Sugestão por analogia",
+     "autor": "",
+     "v": "4.10.3",
+     "armas": "2× CF-337 Panther (S3) · 2× DR Model-XJ3 (S3) · 2× M5A (S3)",
+     "misseis": "8× Arrester III",
+     "comp": "7MA 'Lorica' · LuxCore · 2× HeatSink · SNS-R6x · Spicule",
+     "nota": "Sem build atual; a Steel leva tropas, então use para apoiar a abordagem.",
+     "derivado": true,
+     "base": "Cutlass Black (mesmos tamanhos de arma)"
+    }
+   ]
+  },
+  {
+   "id": "paladin",
+   "cat": "multi",
+   "n": "Paladin",
+   "classe": [
+    "paladin"
+   ],
+   "m": "Anvil · gunship pesada",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Paladin 4.10.2 v1",
+     "autor": "XFY小肥羊",
+     "v": "4.10.2",
+     "armas": "4× AD5B Ballistic (S5) · 4× Deadbolt IV (S4)",
+     "misseis": "6× Raptor IV",
+     "comp": "7CA 'Nargun' · 3× Genoa · 2× Snowpack · V801-12 · Hemera",
+     "nota": "Build meta."
+    },
+    {
+     "t": "PvP",
+     "nome": "Loadout Paladin 1",
+     "autor": "HannibalX1981X",
+     "v": "4.10.3",
+     "armas": "4× M7A (S5) · 4× Salvation Distortion Scattergun (S4)",
+     "misseis": "6× Assailant IV",
+     "comp": "FR-86 · 2× JS-400 · Bolide · 2× Avalanche · V801-12 · Hemera",
+     "nota": "Distorção para desligar o alvo."
+    }
+   ]
+  },
+  {
+   "id": "asgard",
+   "cat": "multi",
+   "n": "Asgard",
+   "classe": [
+    "asgard"
+   ],
+   "m": "Anvil · transporte armado",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Asgard Max",
+     "autor": "stratrat5070",
+     "v": "4.10.2",
+     "armas": "6× Deadbolt III (S3) · 2× C-788 (S4)",
+     "misseis": "16× Thunderbolt III",
+     "comp": "4× 7MA 'Lorica' · 2× Maelstrom · 3× Arctic · V801-12 · Hemera",
+     "nota": "Mercenário e bounty em Pyro."
+    }
+   ]
+  },
+  {
+   "id": "starlancer-tac",
+   "cat": "multi",
+   "n": "Starlancer TAC",
+   "classe": [
+    "starlancer_tac"
+   ],
+   "m": "MISC · gunship com hangar",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Starlancer TAC 4.10",
+     "autor": "Matthias76",
+     "v": "4.10.3",
+     "armas": "4× Deadbolt V (S5) · 4× Deadbolt IV (S4) · 4× AD4B Ballistic (S4)",
+     "misseis": "16× Thunderbolt III · 12× Dominator II",
+     "comp": "2× 5CA 'Akura' · Centurion · Blizzard · FullSpec · Hemera",
+     "nota": "Leva uma Fury no hangar."
+    }
+   ]
+  },
+  {
+   "id": "hammerhead",
+   "cat": "grande",
+   "n": "Hammerhead",
+   "classe": [
+    "hammerhead"
+   ],
+   "m": "Aegis · corveta anti-caça",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Aegis Hammerhead PvE",
+     "autor": "Talyrion",
+     "v": "4.10.3",
+     "armas": "24× Breakneck (S4)",
+     "misseis": "16× Arrester III · 16× Viper III",
+     "comp": "2× 7CA 'Nargun' · 2× SuperDrive · Chill-Max · V880 · Erebos",
+     "nota": "Precisa de tripulação nas seis torretas."
+    },
+    {
+     "t": "PvE",
+     "nome": "Hammerhead",
+     "autor": "[Marines] Commander Dante",
+     "v": "4.10.2",
+     "armas": "24× Deadbolt IV (S4)",
+     "misseis": "32× Arrester III",
+     "comp": "2× FR-86 · 2× JS-500 · 2× Cryo-Star XL · FullSpec-Max · Agni",
+     "nota": "Canhões laser, munição infinita."
+    }
+   ]
+  },
+  {
+   "id": "perseus",
+   "cat": "grande",
+   "n": "Perseus",
+   "classe": [
+    "perseus"
+   ],
+   "m": "RSI · canhoneira S8",
+   "fits": [
+    {
+     "t": "PvP e PvE",
+     "nome": "Perseus - Machine Gun Edition",
+     "autor": "Arkantyk",
+     "v": "4.10.3",
+     "armas": "4× RSI Medusa (S8) · 8× SW16BR3 Shredder (S3) · 6× MRX Torrent (S1)",
+     "misseis": "20× Reaper V",
+     "comp": "2× FR-86 · 2× QuadraCell MX · 2× Blizzard · V880 · TS-2",
+     "nota": "Canhões S8 contra naves grandes."
+    }
+   ]
+  },
+  {
+   "id": "polaris",
+   "cat": "grande",
+   "n": "Polaris",
+   "classe": [
+    "polaris"
+   ],
+   "m": "RSI · corveta com torpedos",
+   "fits": [
+    {
+     "t": "PvE",
+     "nome": "Aquiles",
+     "autor": "Jefferson Bonini",
+     "v": "4.10.3",
+     "armas": "2× Maris (S6) · 8× Deadbolt IV (S4) · 12× Mantis GT-220 (S3) · 7× M2C Swarm (S1)",
+     "misseis": "28× VT-T10 Veritas (torpedo) (S10) · 16× Arrester III · 12× Dominator II",
+     "comp": "Deterrent · Stellate · Serac · Erebos",
+     "nota": "Precisa de tripulação grande; leva caças no hangar."
+    }
+   ]
+  }
+ ],
+ "armas": [
+  [
+   "Mantis GT-220 Gatling",
+   "Balística",
+   "S3",
+   "A mais usada nos builds do patch. Ótima contra caças; o autor dos builds mais votados avisa que perde contra a blindagem de naves grandes."
+  ],
+  [
+   "Deadbolt (III, IV, V)",
+   "Balística",
+   "S3–S5",
+   "Canhão de dano alto por tiro. A escolha para naves médias e grandes."
+  ],
+  [
+   "Tarantula GT-870",
+   "Balística",
+   "S1–S3",
+   "Penetra mais blindagem que as gatlings pequenas."
+  ],
+  [
+   "NDB-30 / NDB-26 Repeater",
+   "Laser",
+   "S3 / S1",
+   "O laser mais usado para bounty: munição infinita."
+  ],
+  [
+   "M5A / M7A Cannon",
+   "Laser",
+   "S3 / S5",
+   "Canhão de laser, dano alto por tiro para PvE."
+  ],
+  [
+   "Attrition-3 / CF-337 Panther",
+   "Laser",
+   "S3",
+   "Repetidoras de laser para fogo contínuo."
+  ],
+  [
+   "DR Model-XJ3",
+   "Distorção",
+   "S3",
+   "Desliga componentes do alvo em vez de destruir: para captura e pirataria."
+  ]
+ ],
+ "dicas": [
+  [
+   "PvE e bounty",
+   "Lasers (NDB, M5A, Attrition) não acabam a munição: melhores para sessões longas de contratos."
+  ],
+  [
+   "PvP",
+   "A maioria dos builds PvP do patch é balística (GT-220, Deadbolt). Leve munição em mente e volte para rearmar."
+  ],
+  [
+   "Naves grandes",
+   "Contra blindagem pesada, prefira canhões (Deadbolt, Tarantula GT-870) às gatlings S3."
+  ],
+  [
+   "Componentes",
+   "Escudos militares (7SA Concord, 7MA Lorica, 7CA Nargun) aparecem em quase todo build. Sem eles, use as versões civis ou industriais A, que são compráveis."
+  ],
+  [
+   "Energia",
+   "Builds com muita arma podem passar do limite de energia: abra no Erkul e confira os pips antes de comprar."
+  ],
+  [
+   "Mísseis",
+   "Dominator II e Rattler II são os mais comuns. Thunderbolt III para quem tem slot S3."
+  ]
+ ],
+ "nota_derivados": "Fits marcados como sugestão foram montados pelo SC Verse Guide por analogia com builds atuais de naves com armas e componentes do mesmo tamanho. Hardpoints conferidos na Star Citizen Wiki (4.10.3)."
+}

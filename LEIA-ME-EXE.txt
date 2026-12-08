@@ -1,0 +1,82 @@
+SC VERSE GUIDE - guias de Star Citizen + painel ao vivo do jogo (v2.1)
+=====================================================================
+Patch do conteudo: LIVE 4.10.3. Tudo e sugestao da comunidade.
+
+O QUE TEM
+  Abas de guia: Inicio (noticias), Mineracao, Salvage, Combate, Transporte,
+  FPS e Missoes. Itens e naves tem o botao "Onde comprar/alugar" (precos do
+  UEX Corp, lojas mais perto primeiro).
+  Aba Ao vivo (com o jogo aberto): sua nave e seu personagem, botoes que
+  apertam as teclas do jogo, mapa de onde voce esteve, consulta de jogadores
+  na pagina publica da RSI e leitores de tela (assinatura de mineracao e
+  nomes de jogadores) que usam o OCR do proprio Windows.
+  Funciona no PC, no celular e no tablet (mesma rede Wi-Fi).
+  Usa so a telemetria oficial do jogo, o Game.log e prints da tela. Nao le
+  memoria, nao injeta nada e nao mexe no Easy Anti-Cheat.
+
+INSTALAR
+  Ja tinha a Ponte SC instalada? Rode o SCVerseGuide-Setup.exe por cima: ele
+  atualiza no mesmo lugar e mantem a senha local e os atalhos do stream deck
+  (o PonteSC-acao.exe continua com o mesmo nome).
+  Rode o SCVerseGuide-Setup.exe e clique em Instalar. Nao pede administrador.
+  - O Windows pode mostrar "O Windows protegeu o computador" (o instalador nao
+    e assinado): clique em "Mais informacoes" -> "Executar assim mesmo".
+  - Fica instalado em %LOCALAPPDATA%\Programs\SCVerseGuide, com atalhos no menu
+    Iniciar (SC Verse Guide, leitor do Game.log, configurar o jogo) e, se quiser,
+    na Area de Trabalho. Para remover: Configuracoes -> Aplicativos.
+  - Opcional no instalador: criar os atalhos do stream deck em
+    Documentos\PonteSC atalhos.
+
+ARQUIVOS (dentro da pasta instalada)
+  SCVerseGuide.exe      o app (abre uma janela de terminal com os links)
+  PonteSC-acao.exe   envia UM comando ao jogo, sem janela (para stream deck)
+
+PRIMEIRO USO
+  1. Abra o SC Verse Guide pelo atalho.
+     - Na primeira vez ele configura o jogo sozinho. Se o jogo estiver em
+       C:\Program Files, o Windows pede permissao de administrador: aceite.
+     - O Firewall pode perguntar sobre rede: permita em REDE PRIVADA
+       (necessario so para usar no celular).
+  2. Feche o jogo E o RSI Launcher (icone da bandeja -> Quit), ou reinicie o PC.
+  3. Abra o jogo, entre no universo e abra o SC Verse Guide de novo.
+     O navegador abre o app; o painel do jogo fica na aba "Ao vivo". O terminal mostra tambem o link do celular.
+
+SESSAO (lida do Game.log, mesmo sem a telemetria ligada)
+  O painel mostra o que o r_displayinfo do jogo mostra e que fica no log:
+  versao, build, branch, handle, shard, regiao, IP do servidor, local atual,
+  nave, saltos de quantum, missoes encerradas, avisos do HUD e compras.
+  So o leitor, no terminal: atalho "SC Verse Guide - leitor do Game.log"
+  (ou SCVerseGuide.exe log). FPS e coordenadas nao ficam no log.
+  Obs.: desde a 4.6 o jogo nao grava mais mortes (nao ha killfeed).
+
+CELULAR
+  Use o link "Painel no celular" (mesma rede Wi-Fi). No iPhone: Safari ->
+  Compartilhar -> Adicionar a Tela de Inicio, para usar como app.
+  O "?t=..." no link e a sua senha local. Nao compartilhe.
+
+STREAM DECK (Ulanzi, Elgato etc.)
+  Configure a tecla com a acao "Abrir/Open programa":
+    programa:  caminho do PonteSC-acao.exe
+    argumento: o nome da acao, ex.: v_toggle_landing_system
+  Lista de acoes: aba "Acoes" do painel (passe o mouse no botao) ou rode
+  "SCVerseGuide.exe atalhos", que cria um .bat por acao numa pasta.
+  Algumas: v_toggle_landing_system, v_vtol_toggle, v_flightready,
+  v_master_mode_cycle, v_ifcs_vector_decoupling_toggle, v_power_toggle_shields,
+  v_lights, v_set_mining_mode, v_set_salvage_mode, v_toggle_qdrive_engagement,
+  v_atc_request, emote_salute, emote_wave.
+
+PROBLEMAS
+  - "aguardando o jogo (UNAVAILABLE)": o jogo nao ligou a telemetria. Feche o
+    jogo e o RSI Launcher pelo Quit da bandeja (ou reinicie o PC) e entre no
+    universo antes de olhar o painel.
+  - O jogo escolhe a porta sozinho (ex.: 2942); o SC Verse Guide le no Game.log.
+    Para forcar: SCVerseGuide.exe --porta-jogo 2942
+  - Jogo instalado em lugar diferente:
+    SCVerseGuide.exe --exe "D:\Jogos\StarCitizen\LIVE\Bin64\StarCitizen.exe"
+  - Antivirus apagou o exe: e falso positivo comum de programas feitos com
+    PyInstaller; restaure da quarentena ou adicione excecao.
+
+DESFAZER
+  Apague as 4 linhas "grpc.../server.game.telemetry..." do arquivo
+  ...\StarCitizen\LIVE\user.cfg (ou restaure user.cfg.bak-ponte) e rode no
+  Prompt:  reg delete HKCU\Environment /v GRPC_CLIENT_SERVER_ENABLED /f

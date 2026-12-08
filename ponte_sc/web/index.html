@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SC Verse Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="logo">SC Verse<b>Guide</b></div>
+    <a class="live" id="live" href="#aovivo" hidden><i></i><span id="livetxt">jogo desconectado</span></a>
+    <button class="celbtn" id="celbtn" hidden title="Abrir no celular ou tablet">📱 No celular</button>
+    <div class="patch">Dados do patch <span id="patch">LIVE 4.10.3</span></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Seções"></nav>
+</header>
+<div class="celmodal" id="ljmodal" hidden role="dialog" aria-modal="true" aria-label="Onde comprar ou alugar">
+  <div class="celcaixa ljcaixa">
+    <button class="celfechar" id="ljfechar" aria-label="Fechar">✕</button>
+    <div id="ljcorpo"></div>
+  </div>
+</div>
+<div class="celmodal" id="celmodal" hidden role="dialog" aria-modal="true" aria-labelledby="celtit">
+  <div class="celcaixa">
+    <button class="celfechar" id="celfechar" aria-label="Fechar">✕</button>
+    <h3 id="celtit">Abrir no celular ou tablet</h3>
+    <p>Aponte a câmera do celular para o código (mesma rede Wi-Fi do PC):</p>
+    <div id="celqr" class="celqr"></div>
+    <p>Ou copie o link e mande para você mesmo (WhatsApp, e-mail…):</p>
+    <div class="cellink"><input id="cellink" readonly><button id="celcopiar">Copiar</button></div>
+    <p class="note">O link leva a sua senha local: não compartilhe com outras pessoas.</p>
+  </div>
+</div>
+<main>
+  <div class="scene" id="scene" aria-hidden="true"></div>
+  <div class="wrap" id="view"><p class="note">Carregando…</p></div>
+</main>
+<footer>App feito por fã, sem vínculo com a Cloud Imperium Games. Tudo aqui é sugestão da comunidade para o patch indicado; confira no jogo antes de investir. Novo jogador? Use o código de indicação <a href="https://robertsspaceindustries.com/enlist?referral=STAR-WG2Y-KGMD" target="_blank" rel="noopener">STAR-WG2Y-KGMD</a>. Fontes: notas de patch da RSI, Star Citizen Wiki, SCMINER, SCMDB, Erkul, SPViewer, UEX Corp. Telemetria ao vivo pelo servidor oficial do jogo (Ponte SC), sem ler memória nem mexer no anti-cheat.</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+{
+ "patch": "4.10.3",
+ "revisado": "06/12/2026",
+ "fonte": "SCMDB (scmdb.net), notas de patch oficiais, guias da comunidade",
+ "build": "4.10.3-live.13220821",
+ "evento": {
+  "n": "Ship Battles V3",
+  "p": "Evento ativo no LIVE segundo o SCMDB. Também há o RSI Discovery Month com missões da Northrock."
+ },
+ "novas": {
+  "n": [
+   [
+    "4.10.3",
+    12
+   ],
+   [
+    "4.10.2",
+    32
+   ],
+   [
+    "4.10.0",
+    74
+   ]
+  ],
+  "destaque": "Missões da InterSec Defense Solutions contra os Vanduul (sistema Nyx), chegaram no 4.10.3:",
+  "l": [
+   "Counterstrike Against Vanduul Raiders",
+   "Vanduul Strike Group Detected",
+   "Intercept Vanduul Fleet",
+   "Seek and Destroy Super Stingers",
+   "Retake Boarded Vessel",
+   "Living Vanduul Sample"
+  ]
+ },
+ "carreiras": [
+  [
+   "Caça-recompensas",
+   "Bounty Hunters Guild, Eckhart Security, Foxwell Enforcement (Pyro)",
+   "Comece pelos alvos de baixo risco; a reputação libera alvos maiores"
+  ],
+  [
+   "Mercenário / segurança",
+   "Eckhart Security, InterSec (Nyx), Citizens For Prosperity",
+   "Bunkers, defesa de posto e agora os Vanduul do InterSec"
+  ],
+  [
+   "Ilegal",
+   "Headhunters (Pyro), Dead Saints",
+   "Recompensas ilegais em Pyro; atenção ao CrimeStat"
+  ],
+  [
+   "Transporte",
+   "Red Wind Linehaul, Covalex",
+   "Entregas e carga; reputação libera contratos maiores"
+  ],
+  [
+   "Mineração",
+   "Shubin Interstellar, Recco Battaglia",
+   "Recco Battaglia (Levski) dá os módulos Deluge, Overrun e Clearcut"
+  ],
+  [
+   "Investigação / outros",
+   "Hockrow Agency, Vaughn, Adagio Holdings, Bit Zeros",
+   "Cadeias de missão com história e reputação própria"
+  ],
+  [
+   "Exploração",
+   "United Wayfarers Club, Highpoint Wilderness Specialists, Northrock",
+   "Coleta, exploração e o evento Discovery Month"
+  ]
+ ],
+ "fontes": [
+  {
+   "n": "SCMDB · contratos",
+   "u": "https://scmdb.net",
+   "d": "Todas as missões do patch, com recompensa, reputação e requisitos",
+   "tipo": "Comunidade"
+  },
+  {
+   "n": "SCMDB · Patch Delta",
+   "u": "https://scmdb.net",
+   "d": "O que entrou e saiu de missão em cada build",
+   "tipo": "Comunidade"
+  },
+  {
+   "n": "SCMDB · Rank Path Planner",
+   "u": "https://scmdb.net",
+   "d": "Planeja a subida de reputação por facção",
+   "tipo": "Comunidade"
+  },
+  {
+   "n": "Notas de patch (Spectrum)",
+   "u": "https://robertsspaceindustries.com/spectrum/community/SC/forum/190048",
+   "d": "Notas oficiais de cada versão LIVE e PTU",
+   "tipo": "Oficial"
+  },
+  {
+   "n": "Comm-Link",
+   "u": "https://robertsspaceindustries.com/comm-link",
+   "d": "Anúncios, eventos e This Week in Star Citizen",
+   "tipo": "Oficial"
+  },
+  {
+   "n": "Guia de bunker (Beacon Mag)",
+   "u": "https://beacon-mag.com",
+   "d": "Passo a passo de bunker com imagens",
+   "tipo": "Guia"
+  },
+  {
+   "n": "UEX Corp",
+   "u": "https://uexcorp.space",
+   "d": "Preços e onde comprar o equipamento das missões",
+   "tipo": "Comunidade"
+  }
+ ],
+ "videos": [
+  [
+   "Missões 4.10 (este mês)",
+   "star citizen 4.10 missions guide"
+  ],
+  [
+   "Vanduul InterSec (este mês)",
+   "star citizen 4.10.3 vanduul intersec"
+  ],
+  [
+   "Bunker (este mês)",
+   "star citizen 4.10 bunker guide"
+  ],
+  [
+   "Caça-recompensas (este mês)",
+   "star citizen 4.10 bounty hunting"
+  ],
+  [
+   "Ship Battles (este mês)",
+   "star citizen ship battles"
+  ]
+ ],
+ "dicas": [
+  [
+   "Reputação",
+   "Cada facção tem trilha própria; fazer missões dela libera contratos maiores e mais bem pagos"
+  ],
+  [
+   "Grupo",
+   "Missões de grupo dividem o pagamento; compartilhe o contrato pelo mobiGlas"
+  ],
+  [
+   "Pyro",
+   "Lá não há segurança da UEE; espere PvP e leve kit médico"
+  ],
+  [
+   "Patch novo",
+   "Missões mudam a cada versão: confira o Patch Delta do SCMDB depois de cada atualização"
+  ]
+ ]
+}

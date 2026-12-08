@@ -1,0 +1,44 @@
+# Gera SCVerseGuide.exe, PonteSC-acao.exe e o instalador SCVerseGuide-Setup.exe no Windows.
+# - Em todo push: artefato "SCVerseGuide-Setup" na aba Actions (para testar).
+# - Ao criar uma tag v* (ex.: v2.1.0): publica o instalador em Releases, para download.
+name: build-exe
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt pyinstaller
+      - shell: cmd
+        run: |
+          set COMUM=--noconfirm --onefile --icon build_exe\ponte.ico --add-data ponte_sc\web;ponte_sc\web --exclude-module pkg_resources --exclude-module setuptools --paths .
+          python -m PyInstaller %COMUM% --console --name SCVerseGuide --hidden-import psutil --hidden-import segno --hidden-import ponte_sc.gamelog --hidden-import ponte_sc.ocr --hidden-import ponte_sc.teclado --hidden-import ponte_sc.lojas --hidden-import ponte_sc.jogadores --hidden-import ponte_sc.catalogo --hidden-import ponte_sc.noticias --hidden-import PIL.ImageOps --hidden-import PIL.ImageChops --hidden-import zstandard --hidden-import mss --collect-submodules winrt build_exe\entrada_painel.py
+          python -m PyInstaller %COMUM% --windowed --name PonteSC-acao --hidden-import psutil --hidden-import ponte_sc.teclado --hidden-import zstandard build_exe\entrada_acao.py
+          copy LEIA-ME-EXE.txt dist\
+      - name: Instalador (Inno Setup)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          $versao = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "" }
+          if ($versao) { & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DAppVersao=$versao" instalador\SCVerseGuide.iss }
+          else { & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q instalador\SCVerseGuide.iss }
+      - uses: actions/upload-artifact@v4
+        with: { name: SCVerseGuide-Setup, path: distribuir/SCVerseGuide-Setup.exe }
+      - name: Publicar em Releases
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: SC Verse Guide ${{ github.ref_name }}
+          files: distribuir/SCVerseGuide-Setup.exe
+          body: |
+            Baixe o **SCVerseGuide-Setup.exe** abaixo (em Assets), dê dois cliques e clique em Instalar.
+            O Windows pode avisar "O Windows protegeu o computador" (o instalador não é assinado): clique em "Mais informações" e depois em "Executar assim mesmo".
+            Conteúdo para o patch LIVE 4.10.3. Tudo é sugestão da comunidade.

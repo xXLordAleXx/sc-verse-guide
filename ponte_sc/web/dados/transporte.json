@@ -1,0 +1,1614 @@
+{
+"patch": "LIVE 4.10.3",
+"revisado": "06/12/2026",
+"fonte": "Grids oficiais do Cargo Grid Viewer (sc-cargo.space), conferidos em 06/12/2026",
+"_grids": "[x, z, largura, comprimento, altura, maior caixa, nível]; unidades em SCU (1 SCU = cubo de 1,25 m)",
+"categorias": [
+{
+"id": "pequena",
+"n": "Até 100 SCU"
+},
+{
+"id": "media",
+"n": "100 a 300 SCU"
+},
+{
+"id": "grande",
+"n": "300 a 1.000 SCU"
+},
+{
+"id": "gigante",
+"n": "Mais de 1.000 SCU"
+}
+],
+"caixas": [
+[
+"1 SCU",
+"1 × 1 × 1"
+],
+[
+"2 SCU",
+"1 × 1 × 2"
+],
+[
+"4 SCU",
+"2 × 1 × 2"
+],
+[
+"8 SCU",
+"2 × 2 × 2"
+],
+[
+"16 SCU",
+"2 × 2 × 4"
+],
+[
+"24 SCU",
+"2 × 2 × 6"
+],
+[
+"32 SCU",
+"2 × 2 × 8"
+]
+],
+"dicas": [
+[
+"Maior caixa",
+"Caixa grande paga o mesmo contrato com menos viagens de elevador. A coluna \"maior caixa\" diz até onde a nave aceita sem desmontar a carga."
+],
+[
+"Altura do grid",
+"Caixas de 8 SCU ou mais têm 2 de altura: grid com 1 de altura só leva até 4 SCU."
+],
+[
+"Rotas e preços",
+"Os preços mudam com o estoque dos terminais: confira as rotas do momento no UEX Corp antes de comprar a carga."
+],
+[
+"Risco",
+"Em Pyro não há segurança da UEE. Carga cara lá pede escolta ou rota curta."
+],
+[
+"Seguro",
+"Carga não tem seguro: se a nave explodir, a carga vai junto."
+]
+],
+"naves": [
+{
+"id": "cutlass-black",
+"n": "Cutlass Black",
+"f": "Drake",
+"scu": 46,
+"maior": 16,
+"cat": "pequena",
+"classe": [
+"cutlass_black"
+],
+"grids": [
+[
+1.5,
+0.0,
+1,
+3,
+2,
+2,
+0
+],
+[
+0.0,
+4.0,
+4,
+5,
+2,
+16,
+0
+]
+]
+},
+{
+"id": "c1-spirit",
+"n": "C1 Spirit",
+"f": "Crusader",
+"scu": 64,
+"maior": 32,
+"cat": "pequena",
+"classe": [
+"spirit_c1",
+"c1"
+],
+"grids": [
+[
+0.0,
+0.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+4.0,
+0.0,
+2,
+8,
+2,
+32,
+0
+]
+]
+},
+{
+"id": "golem-ox",
+"n": "Golem Ox",
+"f": "Drake",
+"scu": 64,
+"maior": 32,
+"cat": "pequena",
+"classe": [
+"golem"
+],
+"grids": [
+[
+0.0,
+0.0,
+4,
+8,
+2,
+32,
+0
+]
+]
+},
+{
+"id": "hull-a",
+"n": "Hull-A",
+"f": "MISC",
+"scu": 64,
+"maior": 16,
+"cat": "pequena",
+"classe": [
+"hull_a"
+],
+"grids": [
+[
+0.0,
+0.0,
+2,
+4,
+4,
+16,
+0
+],
+[
+4.0,
+0.0,
+2,
+4,
+4,
+16,
+0
+]
+]
+},
+{
+"id": "freelancer",
+"n": "Freelancer",
+"f": "MISC",
+"scu": 66,
+"maior": 32,
+"cat": "pequena",
+"classe": [
+"freelancer"
+],
+"grids": [
+[
+0.0,
+0.0,
+1,
+2,
+3,
+2,
+0
+],
+[
+3.0,
+0.0,
+1,
+2,
+3,
+2,
+0
+],
+[
+1.0,
+5.0,
+2,
+9,
+3,
+32,
+0
+]
+]
+},
+{
+"id": "corsair",
+"n": "Corsair",
+"f": "Drake",
+"scu": 72,
+"maior": 32,
+"cat": "pequena",
+"classe": [
+"corsair"
+],
+"grids": [
+[
+0.0,
+0.0,
+4,
+9,
+2,
+32,
+0
+]
+]
+},
+{
+"id": "mercury-star-runner",
+"n": "Mercury Star Runner",
+"f": "Crusader",
+"scu": 114,
+"maior": 24,
+"cat": "media",
+"classe": [
+"star_runner",
+"mercury"
+],
+"grids": [
+[
+2.0,
+0.0,
+6,
+6,
+3,
+24,
+0
+],
+[
+0.0,
+0.0,
+1,
+3,
+2,
+2,
+0
+]
+]
+},
+{
+"id": "freelancer-max",
+"n": "Freelancer MAX",
+"f": "MISC",
+"scu": 120,
+"maior": 32,
+"cat": "media",
+"classe": [
+"freelancer_max"
+],
+"grids": [
+[
+0.0,
+12.0,
+1,
+2,
+3,
+2,
+0
+],
+[
+3.0,
+12.0,
+1,
+2,
+3,
+2,
+0
+],
+[
+0.0,
+0.0,
+4,
+9,
+3,
+32,
+0
+]
+]
+},
+{
+"id": "zeus-mk-ii-cl",
+"n": "Zeus Mk II CL",
+"f": "RSI",
+"scu": 128,
+"maior": 32,
+"cat": "media",
+"classe": [
+"zeus"
+],
+"grids": [
+[
+1.0,
+0.0,
+5,
+8,
+3,
+32,
+0
+],
+[
+0.0,
+2.0,
+1,
+2,
+2,
+2,
+0
+],
+[
+6.0,
+2.0,
+1,
+2,
+2,
+2,
+0
+]
+]
+},
+{
+"id": "constellation-mk-iv-taurus",
+"n": "Constellation Mk IV Taurus",
+"f": "RSI",
+"scu": 174,
+"maior": 32,
+"cat": "media",
+"classe": [
+"taurus"
+],
+"grids": [
+[
+0.0,
+0.0,
+4,
+14,
+3,
+32,
+0
+],
+[
+1.0,
+17.0,
+2,
+3,
+1,
+2,
+0
+]
+]
+},
+{
+"id": "asgard",
+"n": "Asgard",
+"f": "Anvil",
+"scu": 180,
+"maior": 32,
+"cat": "media",
+"classe": [
+"asgard"
+],
+"grids": [
+[
+0.0,
+0.0,
+5,
+9,
+4,
+32,
+0
+]
+]
+},
+{
+"id": "raft",
+"n": "Raft",
+"f": "Argo",
+"scu": 192,
+"maior": 32,
+"cat": "media",
+"classe": [
+"raft"
+],
+"grids": [
+[
+0.0,
+0.0,
+8,
+12,
+2,
+32,
+0
+]
+]
+},
+{
+"id": "starlancer-max",
+"n": "Starlancer MAX",
+"f": "MISC",
+"scu": 224,
+"maior": 32,
+"cat": "media",
+"classe": [
+"starlancer"
+],
+"grids": [
+[
+0.0,
+19.0,
+2,
+8,
+3,
+32,
+0
+],
+[
+7.0,
+19.0,
+2,
+8,
+3,
+32,
+0
+],
+[
+2.0,
+0.0,
+2,
+16,
+2,
+32,
+0
+],
+[
+5.0,
+0.0,
+2,
+16,
+2,
+32,
+0
+]
+]
+},
+{
+"id": "constellation-mk-v-centaurus",
+"n": "Constellation Mk V Centaurus",
+"f": "RSI",
+"scu": 240,
+"maior": 32,
+"cat": "media",
+"classe": [
+"centaurus"
+],
+"grids": [
+[
+0.0,
+0.0,
+6,
+10,
+4,
+32,
+0
+]
+]
+},
+{
+"id": "hermes",
+"n": "Hermes",
+"f": "RSI",
+"scu": 288,
+"maior": 32,
+"cat": "media",
+"classe": [
+"hermes"
+],
+"grids": [
+[
+0.0,
+0.0,
+4,
+18,
+2,
+32,
+0
+],
+[
+6.0,
+0.0,
+4,
+18,
+2,
+32,
+0
+]
+]
+},
+{
+"id": "liberator",
+"n": "Liberator",
+"f": "Anvil",
+"scu": 400,
+"maior": 32,
+"cat": "grande",
+"classe": [
+"liberator"
+],
+"grids": [
+[
+0.0,
+0.0,
+8,
+4,
+4,
+32,
+0
+],
+[
+0.0,
+6.0,
+8,
+6,
+4,
+32,
+0
+],
+[
+0.0,
+15.0,
+4,
+5,
+4,
+16,
+0
+]
+]
+},
+{
+"id": "carrack",
+"n": "Carrack",
+"f": "Anvil",
+"scu": 456,
+"maior": 16,
+"cat": "grande",
+"classe": [
+"carrack"
+],
+"grids": [
+[
+0.0,
+0.0,
+4,
+4,
+4,
+16,
+0
+],
+[
+5.0,
+0.0,
+4,
+3,
+2,
+8,
+0
+],
+[
+10.0,
+0.0,
+4,
+4,
+4,
+16,
+0
+],
+[
+0.0,
+7.0,
+4,
+4,
+4,
+16,
+0
+],
+[
+5.0,
+7.0,
+4,
+3,
+2,
+8,
+0
+],
+[
+10.0,
+7.0,
+4,
+4,
+4,
+16,
+0
+],
+[
+0.0,
+14.0,
+4,
+4,
+4,
+16,
+0
+],
+[
+5.0,
+14.0,
+4,
+3,
+2,
+8,
+0
+],
+[
+10.0,
+14.0,
+4,
+4,
+4,
+16,
+0
+]
+]
+},
+{
+"id": "hull-b",
+"n": "Hull-B",
+"f": "MISC",
+"scu": 512,
+"maior": 32,
+"cat": "grande",
+"classe": [
+"hull_b"
+],
+"grids": [
+[
+0.0,
+0.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+2.0,
+0.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+6.0,
+0.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+8.0,
+0.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+12.0,
+0.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+14.0,
+0.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+18.0,
+0.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+20.0,
+0.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+0.0,
+11.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+2.0,
+11.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+6.0,
+11.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+8.0,
+11.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+12.0,
+11.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+14.0,
+11.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+18.0,
+11.0,
+2,
+8,
+2,
+32,
+0
+],
+[
+20.0,
+11.0,
+2,
+8,
+2,
+32,
+0
+]
+]
+},
+{
+"id": "m2-hercules",
+"n": "M2 Hercules",
+"f": "Crusader",
+"scu": 522,
+"maior": 32,
+"cat": "grande",
+"classe": [
+"m2"
+],
+"grids": [
+[
+0.0,
+0.0,
+8,
+15,
+3,
+32,
+0
+],
+[
+1.0,
+16.0,
+6,
+9,
+3,
+32,
+0
+]
+]
+},
+{
+"id": "caterpillar",
+"n": "Caterpillar",
+"f": "Drake",
+"scu": 576,
+"maior": 24,
+"cat": "grande",
+"classe": [
+"caterpillar"
+],
+"grids": [
+[
+1.0,
+0.0,
+5,
+6,
+2,
+24,
+0
+],
+[
+1.0,
+0.0,
+5,
+4,
+1,
+4,
+2
+],
+[
+0.0,
+9.0,
+1,
+4,
+2,
+2,
+0
+],
+[
+1.0,
+9.0,
+6,
+4,
+4,
+24,
+0
+],
+[
+2.0,
+13.0,
+5,
+1,
+4,
+2,
+0
+],
+[
+0.0,
+18.0,
+1,
+4,
+2,
+2,
+0
+],
+[
+1.0,
+18.0,
+6,
+4,
+4,
+24,
+0
+],
+[
+2.0,
+22.0,
+5,
+1,
+4,
+2,
+0
+],
+[
+0.0,
+27.0,
+1,
+4,
+2,
+2,
+0
+],
+[
+1.0,
+27.0,
+6,
+4,
+4,
+24,
+0
+],
+[
+2.0,
+31.0,
+5,
+1,
+4,
+2,
+0
+],
+[
+0.0,
+36.0,
+1,
+4,
+2,
+2,
+0
+],
+[
+1.0,
+36.0,
+6,
+4,
+4,
+24,
+0
+],
+[
+2.0,
+40.0,
+5,
+1,
+4,
+2,
+0
+]
+]
+},
+{
+"id": "railen",
+"n": "Railen",
+"f": "Gatac",
+"scu": 640,
+"maior": 32,
+"cat": "grande",
+"classe": [
+"railen"
+],
+"grids": [
+[
+4.0,
+0.0,
+4,
+8,
+4,
+32,
+0
+],
+[
+10.0,
+0.0,
+4,
+8,
+4,
+32,
+0
+],
+[
+4.0,
+10.0,
+4,
+8,
+4,
+32,
+0
+],
+[
+10.0,
+10.0,
+4,
+8,
+4,
+32,
+0
+],
+[
+0.0,
+0.0,
+2,
+8,
+4,
+32,
+0
+],
+[
+16.0,
+0.0,
+2,
+8,
+4,
+32,
+0
+]
+]
+},
+{
+"id": "c2-hercules",
+"n": "C2 Hercules",
+"f": "Crusader",
+"scu": 696,
+"maior": 32,
+"cat": "grande",
+"classe": [
+"c2"
+],
+"grids": [
+[
+0.0,
+0.0,
+8,
+15,
+4,
+32,
+0
+],
+[
+1.0,
+16.0,
+6,
+9,
+4,
+32,
+0
+]
+]
+},
+{
+"id": "galaxy-cargo",
+"n": "Galaxy [Cargo]",
+"f": "RSI",
+"scu": 792,
+"maior": 32,
+"cat": "grande",
+"classe": [
+"galaxy"
+],
+"grids": [
+[
+2.0,
+0.0,
+2,
+4,
+4,
+16,
+0
+],
+[
+14.0,
+0.0,
+2,
+4,
+4,
+16,
+0
+],
+[
+0.0,
+8.0,
+4,
+16,
+4,
+32,
+0
+],
+[
+6.0,
+8.0,
+6,
+12,
+3,
+32,
+0
+],
+[
+14.0,
+8.0,
+4,
+16,
+4,
+32,
+0
+]
+]
+},
+{
+"id": "ironclad",
+"n": "Ironclad",
+"f": "Drake",
+"scu": 2216,
+"maior": 32,
+"cat": "gigante",
+"classe": [
+"ironclad"
+],
+"grids": [
+[
+0.0,
+0.0,
+2,
+2,
+2,
+8,
+0
+],
+[
+12.0,
+0.0,
+2,
+2,
+2,
+8,
+0
+],
+[
+0.0,
+3.0,
+6,
+20,
+6,
+32,
+0
+],
+[
+8.0,
+3.0,
+6,
+20,
+6,
+32,
+0
+],
+[
+0.0,
+24.0,
+6,
+10,
+6,
+32,
+0
+],
+[
+8.0,
+24.0,
+6,
+10,
+6,
+32,
+0
+],
+[
+17.0,
+0.0,
+2,
+2,
+2,
+2,
+0
+],
+[
+20.0,
+0.0,
+2,
+2,
+2,
+2,
+0
+],
+[
+23.0,
+0.0,
+2,
+2,
+2,
+2,
+0
+],
+[
+17.0,
+3.0,
+2,
+2,
+2,
+2,
+0
+],
+[
+23.0,
+3.0,
+2,
+2,
+2,
+2,
+0
+]
+]
+},
+{
+"id": "hull-c",
+"n": "Hull-C",
+"f": "MISC",
+"scu": 4608,
+"maior": 32,
+"cat": "gigante",
+"classe": [
+"hull_c"
+],
+"grids": [
+[
+0.0,
+0.0,
+12,
+8,
+6,
+32,
+0
+],
+[
+14.0,
+0.0,
+12,
+8,
+6,
+32,
+0
+],
+[
+28.0,
+0.0,
+12,
+8,
+6,
+32,
+0
+],
+[
+42.0,
+0.0,
+12,
+8,
+6,
+32,
+0
+],
+[
+0.0,
+11.0,
+12,
+8,
+6,
+32,
+0
+],
+[
+14.0,
+11.0,
+12,
+8,
+6,
+32,
+0
+],
+[
+28.0,
+11.0,
+12,
+8,
+6,
+32,
+0
+],
+[
+42.0,
+11.0,
+12,
+8,
+6,
+32,
+0
+]
+]
+}
+],
+"pequenas": [
+[
+"600i Touring",
+"Origin",
+20,
+2
+],
+[
+"Fortune",
+"MISC",
+16,
+1
+],
+[
+"MPUV-T",
+"Argo",
+16,
+16
+],
+[
+"Vulture",
+"Drake",
+13,
+1
+],
+[
+"315p",
+"Origin",
+12,
+4
+],
+[
+"Clipper",
+"Drake",
+12,
+2
+],
+[
+"Cutlass Blue",
+"Drake",
+12,
+2
+],
+[
+"Cutlass Red",
+"Drake",
+12,
+2
+],
+[
+"SRV",
+"Argo",
+12,
+4
+],
+[
+"300i",
+"Origin",
+8,
+4
+],
+[
+"Aurora (Mk II) [Cargo]",
+"RSI",
+8,
+2
+],
+[
+"Avenger Titan",
+"Aegis",
+8,
+4
+],
+[
+"Intrepid",
+"Crusader",
+8,
+2
+],
+[
+"135c",
+"Origin",
+6,
+2
+],
+[
+"Aurora CL (Mk I)",
+"RSI",
+6,
+2
+],
+[
+"Aurora SE (Mk I)",
+"RSI",
+6,
+2
+],
+[
+"Reliant Kore",
+"MISC",
+6,
+2
+],
+[
+"Salvation",
+"RSI",
+6,
+1
+],
+[
+"Syulen",
+"Gatac",
+6,
+1
+],
+[
+"325a",
+"Origin",
+4,
+4
+],
+[
+"350r",
+"Origin",
+4,
+4
+],
+[
+"C8 Pisces",
+"Anvil",
+4,
+2
+],
+[
+"C8X Pisces",
+"Anvil",
+4,
+2
+],
+[
+"CSV-SM",
+"Argo",
+4,
+4
+],
+[
+"Cutter",
+"Drake",
+4,
+2
+],
+[
+"Mustang Alpha",
+"Consolidated Outland",
+4,
+2
+],
+[
+"Paladin",
+"Anvil",
+4,
+2
+],
+[
+"Aurora ES (Mk I)",
+"RSI",
+3,
+2
+],
+[
+"Aurora LN (Mk I)",
+"RSI",
+3,
+2
+],
+[
+"Aurora LX (Mk I)",
+"RSI",
+3,
+2
+],
+[
+"Aurora MR (Mk I)",
+"RSI",
+3,
+2
+],
+[
+"100i",
+"Origin",
+2,
+2
+],
+[
+"125a",
+"Origin",
+2,
+2
+],
+[
+"Aurora (Mk II)",
+"RSI",
+2,
+1
+],
+[
+"Cutter Rambler",
+"Drake",
+2,
+1
+],
+[
+"Cutter Scout",
+"Drake",
+2,
+1
+],
+[
+"F7C Hornet (Mk I)",
+"Anvil",
+2,
+2
+],
+[
+"F7C Hornet (Mk II)",
+"Anvil",
+2,
+2
+],
+[
+"M80",
+"Origin",
+2,
+2
+],
+[
+"MPUV-C",
+"Argo",
+2,
+2
+],
+[
+"Redeemer",
+"Aegis",
+2,
+1
+],
+[
+"Reliant Tana",
+"MISC",
+1,
+1
+]
+],
+"_pequenas": "[nave, fabricante, SCU, maior caixa] — naves com menos de 24 SCU, sem mapa"
+}

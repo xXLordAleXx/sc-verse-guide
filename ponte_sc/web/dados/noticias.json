@@ -1,0 +1,253 @@
+{
+ "atualizado": "08/12/2026",
+ "status": [
+  [
+   "Patch LIVE",
+   "4.10.3",
+   "desde 12/11/2026"
+  ],
+  [
+   "Próximo patch",
+   "5.0 PTU",
+   "Todas as waves · build 13371922 · sem data de LIVE"
+  ],
+  [
+   "Esta semana",
+   "Luminalia 2956",
+   "08/12: pacote mensal · 10/12: começa o calendário de presentes"
+  ]
+ ],
+ "cores": {
+  "Patch": "#5fcf8f",
+  "PTU": "#e8b04a",
+  "Evento": "#c77ddb",
+  "Oficial": "#5ad1d6",
+  "Comunidade": "#6fa8f0"
+ },
+ "noticias": [
+  {
+   "date": "2026-12-08",
+   "cat": "Oficial",
+   "title": "Pacote mensal de dezembro publicado",
+   "summary": "Saiu o comm-link do pacote da loja de dezembro, com armadura, arma e pintura de nave num tom de verde de fim de ano. Segundo datamine, inclui a armadura Palatino com mochila, a metralhadora Verdict e uma pintura de Sabre.",
+   "source": "RSI Comm-Link",
+   "url": "https://robertsspaceindustries.com/comm-link/transmission/20943-Monthly-Store-Bundle-2026"
+  },
+  {
+   "date": "2026-12-07",
+   "cat": "PTU",
+   "title": "5.0 PTU: build 13371922 alivia mineração da Shubin",
+   "summary": "Missões de coleta de minério da Shubin pedem bem menos quantidade. Também corrige a temperatura da superfície de Genesis e Nyx I (NPCs de máscara em lugar respirável), devolve a zona de armistício aos prédios Starchitect, refaz a tela de spawn do Arena Commander e recalcula os minérios das rochas.",
+   "source": "RSI Spectrum",
+   "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-ptu-patch-notes-8"
+  },
+  {
+   "date": "2026-12-07",
+   "cat": "Oficial",
+   "title": "Luminalia começa em 10/12 com calendário de 13 presentes",
+   "summary": "O This Week in Star Citizen confirma o Calendário de Luminalia (um presente por dia às 13h de Brasília), concurso da comunidade, modo festivo no Arena Commander e Twitch Drops. Inscrições abertas para o Daymar Rally 2957, em 23/01.",
+   "source": "RSI Comm-Link",
+   "url": "https://robertsspaceindustries.com/comm-link/transmission/21481-This-Week-In-Star-Citizen"
+  },
+  {
+   "date": "2026-12-05",
+   "cat": "PTU",
+   "title": "5.0 PTU: IA por nível de experiência e reputação rebalanceada",
+   "summary": "A pontaria dos NPCs passa a depender do nível (de novato a forças especiais). Recompensas de reputação foram rebalanceadas e contratos Cornerstone dão plantas de fabricação. Corrige módulos de mineração que não encaixavam na Golem e fragmentos de rocha grandes demais. Evite os elevadores de hangar de Checkmate e de Pyro nessa build.",
+   "source": "Cavalera (resumo das notas)",
+   "url": "https://cavalera.news/articles/2026-12-05/alpha-5-0-ptu-l-ia-par-palier-d-experience-en-test-reputation-reequili"
+  },
+  {
+   "date": "2026-12-04",
+   "cat": "Oficial",
+   "title": "Behind the Ships: veículos terrestres no 5.0",
+   "summary": "A CIG admite que os veículos terrestres nem sempre renderam o que podiam e mostra os próximos passos previstos para o Alpha 5.0 para melhorar o deslocamento por terra.",
+   "source": "RSI Comm-Link",
+   "url": "https://robertsspaceindustries.com/comm-link/transmission/21478-Behind-The-Ships"
+  },
+  {
+   "date": "2026-12-03",
+   "cat": "Evento",
+   "title": "Twitch Drops de Luminalia 2956: 10/12 a 02/01",
+   "summary": "Assistir 2 h a streams com Drops libera o Piconalia Sweater; 4 h, o Good Gift Sweater. Assinar um streamer participante no período dá a faca Myondo, de fabricação Banu.",
+   "source": "RSI Comm-Link",
+   "url": "https://robertsspaceindustries.com/comm-link/transmission/21470-Twitch-Drops-Luminalia-2956"
+  },
+  {
+   "date": "2026-12-04",
+   "cat": "PTU",
+   "title": "5.0 PTU: nova build 13359551 para todas as waves",
+   "summary": "A CIG publicou a build 5.0.0-PTU.13359551 em 04/12, aberta a todas as waves. Ainda sem data de chegada ao LIVE; confira as notas para ver se há correções de mineração.",
+   "source": "RSI Spectrum",
+   "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-ptu-patch-notes-16/9282716"
+  },
+  {
+   "date": "2026-12-03",
+   "cat": "PTU",
+   "title": "5.0 PTU: build 13350365 corrige minérios de veículo em Nyx I",
+   "summary": "Mineração: tenta corrigir a falta de Glacosite e Feynmaline (minérios de veículo terrestre) na superfície de Nyx I e rochas com material errado, em que o laser não mostrava efeito de impacto. Também traz sinalização nova nos Guild Halls e correções de crash.",
+   "source": "RSI Spectrum",
+   "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-ptu-patch-notes15/9280684"
+  },
+  {
+   "date": "2026-12-03",
+   "cat": "Oficial",
+   "title": "Patch Watch do 5.0: HUD de mineração da MOLE reorganizado",
+   "summary": "A torreta da MOLE ganha cores mais claras para massa da rocha (em relação ao laser), resistência e instabilidade, além de zonas ótima e de sobrecarga mais visíveis. O post cobre ainda o rebalanceamento da IA por facção, armaduras que cabem em mochilas e o yield mais legível no Vulture.",
+   "source": "RSI Spectrum",
+   "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/3/thread/alpha-5-0-patch-watch-combat-gear-and-clarity/9245471"
+  },
+  {
+   "date": "2026-12-02",
+   "cat": "PTU",
+   "title": "5.0 PTU: nova build 13340069 para todas as waves",
+   "summary": "A CIG publicou a build 5.0.0-PTU.13340069 em 02/12, aberta a todos os backers. Ainda sem data de chegada ao LIVE.",
+   "source": "RSI Spectrum",
+   "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-ptu-patch-notes-7/9278411"
+  },
+  {
+   "date": "2026-12-02",
+   "cat": "Oficial",
+   "title": "Roadmap Roundup de 02/12 publicado",
+   "summary": "Saiu a atualização quinzenal do roadmap, com a nota da CIG explicando o que mudou e por quê. Vale conferir o que entrou ou saiu do 5.0.",
+   "source": "RSI Spectrum",
+   "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/3/thread/roadmap-roundup-december-2-2026/9275915"
+  },
+  {
+   "date": "2026-12-02",
+   "cat": "Comunidade",
+   "title": "Spectrum: fase 2 da reformulação no ar",
+   "summary": "A CIG liberou a segunda fase do novo Spectrum. Entre os ajustes, os títulos de tópicos não lidos voltaram a ter cores de alto contraste.",
+   "source": "RSI Spectrum",
+   "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/1/thread/spectrum-redesign-phase-2-now-live/9278646"
+  },
+  {
+   "date": "2026-12-01",
+   "cat": "PTU",
+   "title": "5.0 PTU: build 13329268 corrige cabeça da Golem",
+   "summary": "Nova build para todas as waves. Corrige a Golem usando uma cabeça de mineração genérica em vez da própria, alvos HVT da Eckhart que não apareciam e o mapa de Nyx I. Reputação segue em 50× no PTU.",
+   "source": "RSI Spectrum",
+   "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-ptu-patch-notes13"
+  },
+  {
+   "date": "2026-11-30",
+   "cat": "PTU",
+   "title": "5.0 PTU: mineração de solo reajustada nos locais Starchitect",
+   "summary": "A build 13320575 tenta corrigir rochas de solo que estouravam quase na hora, põe mais depósitos mineáveis e mais loot por local. O multiplicador de reputação do PTU subiu de 25× para 50×.",
+   "source": "RSI Spectrum",
+   "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-ptu-patch-notes11"
+  },
+  {
+   "date": "2026-11-30",
+   "cat": "Oficial",
+   "title": "Agenda da semana: roadmap e Patch Watch do 5.0",
+   "summary": "Atualização do roadmap e Roadmap Roundup em 02/12, novo Patch Watch do Alpha 5.0 em 03/12 e Behind the Ships em 04/12.",
+   "source": "RSI Comm-Link",
+   "url": "https://robertsspaceindustries.com/en/comm-link/transmission/21467-This-Week-In-Star-Citizen"
+  },
+  {
+   "date": "2026-11-30",
+   "cat": "Comunidade",
+   "title": "Spectrum novo recebe críticas de lentidão",
+   "summary": "Jogadores reclamaram do desempenho do Spectrum reformulado. A CIG respondeu que melhorar a velocidade é um dos objetivos principais da reformulação.",
+   "source": "RSI Spectrum",
+   "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/5/thread/average-2026-spectrum-experience"
+  },
+  {
+   "date": "2026-11-26",
+   "cat": "Oficial",
+   "title": "CIG confirma bugs de mineração em Nyx I",
+   "summary": "No Patch Watch do 5.0, a CIG registrou valores errados em nós de mineração, nós que não podem ser minerados e minérios faltando em Nyx I. Também reconheceu a falta de zona de armistício nos Guild Halls.",
+   "source": "RSI Spectrum",
+   "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/3/thread/alpha-5-0-patch-watch-new-horizons-new-opportuniti"
+  },
+  {
+   "date": "2026-11-27",
+   "cat": "Evento",
+   "title": "IAE 2956 chega ao fim",
+   "summary": "O Tobin Expo Center e o Free Fly (13 a 27/11) fecharam às 20:00 UTC de 27/11. Os quiosques do Finale em New Babbage reuniam quase toda a frota de aluguel, incluindo Marauder e Hyūn.",
+   "source": "The Impound",
+   "url": "https://theimpound.com/blogs/star-citizen-news/this-week-in-star-citizen-when-iae-ends-and-what-s-coming-on-friday-27-november"
+  },
+  {
+   "date": "2026-11-27",
+   "cat": "Evento",
+   "title": "Concurso de vídeo da Galaxy e Twitch Drops encerrados",
+   "summary": "O concurso 'All in a Day's Work' (vídeos de até 60 s) e os Twitch Drops da Galaxy terminaram em 27/11. Prêmios do concurso: Galaxy, M80 e Hyūn.",
+   "source": "The Impound",
+   "url": "https://theimpound.com/blogs/star-citizen-news/this-week-in-star-citizen-when-iae-ends-and-what-s-coming-on-friday-27-november"
+  },
+  {
+   "date": "2026-11-26",
+   "cat": "PTU",
+   "title": "Alpha 5.0 no PTU: Nyx I, Starchitect e Contract Boards",
+   "summary": "O PTU (Wave 3, só servidores dos EUA) traz o planeta Nyx I, locais gerados pelo Starchitect, quadros de contratos e reputação de guildas. A CIG diz não ter wipe planejado, sem garantia. Sem data de LIVE.",
+   "source": "Timesaver.gg",
+   "url": "https://timesaver.gg/blog/star-citizen-alpha-5-0-release-date-patch-notes-wipe"
+  },
+  {
+   "date": "2026-11-25",
+   "cat": "PTU",
+   "title": "Nova build do 5.0 PTU liberada para todas as waves",
+   "summary": "A build 5.0.0-PTU.13284307 saiu em 25/11, com notas atualizadas em 29/11.",
+   "source": "RSI Spectrum",
+   "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-ptu-patch-notes-6-1"
+  },
+  {
+   "date": "2026-11-23",
+   "cat": "Oficial",
+   "title": "Balanceamento de combate de naves confirmado para o 5.0",
+   "summary": "O ajuste de balanceamento de combate de veículos passou a 'Committed' no 5.0, e o roadmap ganhou cerca de uma dúzia de roupas das facções de Nyx. Na Wave 3, o display de engenharia passa a mostrar a condição da blindagem.",
+   "source": "The Impound",
+   "url": "https://theimpound.com/blogs/star-citizen-news/this-week-in-star-citizen-when-iae-ends-and-what-s-coming-on-friday-27-november"
+  },
+  {
+   "date": "2026-11-22",
+   "cat": "Evento",
+   "title": "Best in Show: Perseus, Ironclad Assault, M80 e Corsair",
+   "summary": "Quem tem o modelo exato no hangar ganha pintura e coin, com distribuição prevista a partir de 30/11.",
+   "source": "The Impound",
+   "url": "https://theimpound.com/blogs/star-citizen-news/this-week-in-star-citizen-when-iae-ends-and-what-s-coming-on-friday-27-november"
+  },
+  {
+   "date": "2026-11-22",
+   "cat": "PTU",
+   "title": "5.0 Wave 3 aberta a todos os backers",
+   "summary": "Mudanças incluem torretas com o dobro de HP e escudos tamanho 2 reduzidos em 20%, além de hubs de extração e assentamentos médios em Nyx I.",
+   "source": "The Impound",
+   "url": "https://theimpound.com/blogs/star-citizen-news/star-citizen-alpha-5-0-wave-3-ship-combat-loot-nyx-settlements"
+  },
+  {
+   "date": "2026-11-19",
+   "cat": "Comunidade",
+   "title": "Spectrum: feedback do tempo de abate das naves (5.0 PTU)",
+   "summary": "A CIG abriu a sexta rodada de feedback sobre o TTK das naves; combate contra jogadores e contra IA devem ser reportados separadamente.",
+   "source": "RSI Spectrum",
+   "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/4/thread/5-0-ptu-feedback-ship-ttk-balancing-update-6"
+  },
+  {
+   "date": "2026-11-18",
+   "cat": "Oficial",
+   "title": "Roadmap: refresh de loot no Alpha 5.0",
+   "summary": "O 5.0 vai trazer um refresh de loot, incluindo recompensas antes exclusivas da Wikelo. Itens e locais ainda não detalhados.",
+   "source": "RSI Spectrum",
+   "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/3/thread/roadmap-roundup-november-18-2026"
+  },
+  {
+   "date": "2026-11-13",
+   "cat": "Comunidade",
+   "title": "Testers do PTU relatam crashes e FPS baixo em Nyx I",
+   "summary": "Relatos de crashes a cada cerca de 15 min, FPS de um dígito em Nyx I e jogadores acampando perto dos Guild Halls. São relatos de testers, não confirmados pela CIG.",
+   "source": "Timesaver.gg",
+   "url": "https://timesaver.gg/blog/star-citizen-alpha-5-0-release-date-patch-notes-wipe"
+  },
+  {
+   "date": "2026-11-12",
+   "cat": "Patch",
+   "title": "Alpha 4.10.3 chega ao LIVE",
+   "summary": "Lançado na mesma semana em que o IAE 2956 começou, com Galaxy e Liberator voáveis e a Hyūn flight-ready.",
+   "source": "RSI Spectrum",
+   "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-4-10-3-live-release-notes"
+  }
+ ]
+}

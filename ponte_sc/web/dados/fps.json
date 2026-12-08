@@ -1,0 +1,257 @@
+{
+ "patch": "4.10.3",
+ "revisado": "06/12/2026",
+ "fonte": "Calculadora de DPS do Citizen Starter Guide (atualizada em 13/11/2026, 4.10.3) e wiki starcitizen.tools (conferida a data)",
+ "armas": [
+  [
+   "Pistola",
+   "Yubarev (Lightning Bolt)",
+   "Maior DPS da classe",
+   "Arma de apoio; vai no coldre de qualquer kit"
+  ],
+  [
+   "SMG",
+   "Lumin V (Klaus & Werner)",
+   "Maior DPS da classe",
+   "Bunker e corredor de nave; cadência alta"
+  ],
+  [
+   "Escopeta",
+   "Ravager-212 Twin (Kastak Arms)",
+   "Maior DPS da classe",
+   "Curtíssima distância: porta, elevador, abordagem"
+  ],
+  [
+   "Rifle",
+   "Skarnov (Lightning Bolt)",
+   "Maior DPS da classe e 1º no ranking a 1.000 m",
+   "Arma principal versátil; o P4-AR e o Karna seguem como opções baratas"
+  ],
+  [
+   "LMG",
+   "F55 (Gemini)",
+   "Maior DPS da classe",
+   "Segurar corredor e defender posição; pente grande"
+  ],
+  [
+   "Sniper",
+   "Scalpel (Kastak Arms)",
+   "Maior DPS da classe",
+   "Longa distância em superfície; o Arrowhead é a opção barata"
+  ],
+  [
+   "Lança-granadas",
+   "GP-33 MOD (Behring)",
+   "Maior dano em área",
+   "Limpar grupo atrás de cobertura"
+  ],
+  [
+   "Pesada",
+   "Vendetta HMG / Pulverizer",
+   "2º e 3º no ranking a 1.000 m",
+   "Exigem armadura pesada ou super pesada"
+  ]
+ ],
+ "armaduras": [
+  [
+   "Leve",
+   "Mais rápida e com mais fôlego",
+   "Pouca proteção; boa para coleta, transporte e entrega"
+  ],
+  [
+   "Média",
+   "Equilíbrio entre proteção e mobilidade",
+   "Padrão para bunker e missões de combate em geral"
+  ],
+  [
+   "Pesada",
+   "Mais proteção e mais espaço de inventário",
+   "Mais lenta; boa para segurar posição e abordagens"
+  ],
+  [
+   "Super pesada",
+   "Permite armas super pesadas",
+   "Não deixa usar itens médicos pessoais em si mesmo; precisa de um médico no grupo"
+  ]
+ ],
+ "loadouts": [
+  {
+   "n": "Bunker (PvE)",
+   "t": "Média",
+   "kit": [
+    [
+     "Principal",
+     "Rifle (Skarnov, P4-AR ou Karna)"
+    ],
+    [
+     "Secundária",
+     "SMG (Lumin V) para os corredores"
+    ],
+    [
+     "Pistola",
+     "Yubarev ou a que tiver"
+    ],
+    [
+     "Extras",
+     "Medgun + 4 a 6 canetas MedPen, 2 granadas, munição extra"
+    ]
+   ],
+   "nota": "Os guardas do bunker usam rifle; entre pelos cantos e use o elevador como funil."
+  },
+  {
+   "n": "Combate a curta distância",
+   "t": "Média ou pesada",
+   "kit": [
+    [
+     "Principal",
+     "Escopeta Ravager-212 ou SMG Lumin V"
+    ],
+    [
+     "Secundária",
+     "Rifle para quando a sala abrir"
+    ],
+    [
+     "Pistola",
+     "Yubarev"
+    ],
+    [
+     "Extras",
+     "Granadas, MedPens, munição extra"
+    ]
+   ],
+   "nota": "Abordagem de nave, estações e cavernas apertadas."
+  },
+  {
+   "n": "Média distância",
+   "t": "Média",
+   "kit": [
+    [
+     "Principal",
+     "Rifle Skarnov"
+    ],
+    [
+     "Secundária",
+     "LMG F55 se for segurar posição"
+    ],
+    [
+     "Pistola",
+     "Yubarev"
+    ],
+    [
+     "Extras",
+     "MedPens, mira 2x a 4x no rifle"
+    ]
+   ],
+   "nota": "O kit mais versátil para missões de mercenário em superfície."
+  },
+  {
+   "n": "Longa distância",
+   "t": "Leve ou média",
+   "kit": [
+    [
+     "Principal",
+     "Sniper Scalpel (ou Arrowhead)"
+    ],
+    [
+     "Secundária",
+     "Rifle Skarnov para defesa"
+    ],
+    [
+     "Pistola",
+     "Yubarev"
+    ],
+    [
+     "Extras",
+     "Mira de longo alcance, MedPens"
+    ]
+   ],
+   "nota": "Postos avançados e caçada a alvos em superfície aberta."
+  },
+  {
+   "n": "Caverna",
+   "t": "Média",
+   "kit": [
+    [
+     "Principal",
+     "SMG Lumin V ou escopeta"
+    ],
+    [
+     "Secundária",
+     "Rifle"
+    ],
+    [
+     "Pistola",
+     "Yubarev"
+    ],
+    [
+     "Extras",
+     "Lanterna, MedPens extras, multiferramenta com tração"
+    ]
+   ],
+   "nota": "Pouca luz e curvas fechadas: prefira dano alto de perto."
+  },
+  {
+   "n": "Defesa pesada (grupo)",
+   "t": "Super pesada",
+   "kit": [
+    [
+     "Principal",
+     "Arma pesada (Vendetta HMG ou Pulverizer)"
+    ],
+    [
+     "Secundária",
+     "Rifle"
+    ],
+    [
+     "Pistola",
+     "—"
+    ],
+    [
+     "Extras",
+     "Um colega com medgun para curar você"
+    ]
+   ],
+   "nota": "Só faz sentido com médico no grupo, já que a super pesada bloqueia a cura própria."
+  }
+ ],
+ "medicos": [
+  [
+   "MedPen (Hemozal)",
+   "Cura rápida de ferimentos leves; leve sempre 4 a 6"
+  ],
+  [
+   "Medgun",
+   "Cura mais forte; recarregue com frascos. Também cura colegas"
+  ],
+  [
+   "Canetas de status",
+   "Tratam efeitos específicos; confira o inventário antes de sair"
+  ],
+  [
+   "Cama médica",
+   "Na nave ou estação, cura ferimentos graves e define ponto de renascimento"
+  ]
+ ],
+ "dicas": [
+  [
+   "Morte",
+   "Itens guardados na armadura se perdem ao morrer; deixe o que for valioso na nave"
+  ],
+  [
+   "Munição",
+   "Leve pentes extras no corpo e na mochila; recarregar do chão é lento"
+  ],
+  [
+   "Teste antes",
+   "Experimente a arma no Arena Commander (modo FPS) antes de gastar aUEC"
+  ],
+  [
+   "Lojas",
+   "Onde comprar cada arma muda com o patch: confira no UEX Corp ou SPViewer"
+  ],
+  [
+   "Números",
+   "DPS, alcance e pente de cada arma na calculadora do Citizen Starter Guide"
+  ]
+ ]
+}

@@ -1,0 +1,16 @@
+grpcio>=1.60
+protobuf>=5.26
+psutil>=5.9
+segno>=1.5
+# leitor de assinatura (OCR do Windows); sem eles o app roda e só o leitor fica desligado
+mss>=9.0; sys_platform == "win32"
+Pillow>=10.0; sys_platform == "win32"
+# teclas padrão do jogo dentro do Data.p4k (compressão zstd)
+zstandard>=0.22
+winrt-runtime>=2.0; sys_platform == "win32"
+winrt-Windows.Media.Ocr>=2.0; sys_platform == "win32"
+winrt-Windows.Graphics.Imaging>=2.0; sys_platform == "win32"
+winrt-Windows.Storage.Streams>=2.0; sys_platform == "win32"
+winrt-Windows.Foundation>=2.0; sys_platform == "win32"
+winrt-Windows.Foundation.Collections>=2.0; sys_platform == "win32"
+winrt-Windows.Globalization>=2.0; sys_platform == "win32"

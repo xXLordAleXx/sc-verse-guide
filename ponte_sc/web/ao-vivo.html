@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04121a">
+<title>SC Verse Guide · Ao vivo</title>
+<style>
+  /* Visual holográfico inspirado em interfaces de pulso de ficção científica (sem arte do jogo) */
+  :root{--bg:#03101a;--holo:#5fe3ff;--holo2:#38b6d6;--fraco:rgba(95,227,255,.55);--linha:rgba(95,227,255,.28);--pn:rgba(28,120,160,.10);--tx:#d9f6ff;--mu:#7fb3c4;
+        --ok:#5ff0a8;--wa:#ffc35a;--er:#ff5f6d;--cut:14px;color-scheme:dark}
+  *{box-sizing:border-box}
+  html,body{min-height:100%}
+  body{margin:0;color:var(--tx);font:14px/1.4 "Exo 2","Segoe UI",Roboto,system-ui,sans-serif;
+       background:radial-gradient(1200px 700px at 50% -10%,rgba(60,190,230,.16),transparent 60%),radial-gradient(900px 600px at 100% 110%,rgba(40,120,200,.12),transparent 60%),var(--bg)}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;
+       background:repeating-linear-gradient(0deg,rgba(95,227,255,.035) 0 1px,transparent 1px 3px)}
+  .num{font-variant-numeric:tabular-nums}
+  header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 16px;background:linear-gradient(180deg,#04121cf2,#04121cc0);border-bottom:1px solid var(--linha);backdrop-filter:blur(6px)}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--er);box-shadow:0 0 10px var(--er)}
+  .dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  h1{font-size:13px;margin:0;letter-spacing:.25em;text-transform:uppercase;color:var(--holo)}
+  #nave{font-weight:700;color:var(--holo);text-shadow:0 0 12px rgba(95,227,255,.6);letter-spacing:.08em;flex:1;min-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+  #onde{color:var(--mu);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+  #fps{color:var(--mu);font-size:11px}
+  nav{display:flex;gap:6px;padding:10px 16px;overflow-x:auto}
+  nav button{background:#020a10;color:var(--mu);border:1px solid var(--linha);padding:6px 16px;cursor:pointer;white-space:nowrap;text-transform:uppercase;letter-spacing:.14em;font:600 11px inherit;font-family:inherit;
+       clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+  nav button.sel{color:#021018;background:var(--holo);border-color:var(--holo);box-shadow:0 0 14px rgba(95,227,255,.5)}
+  #alertas{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}
+  .alerta{padding:6px 12px;border:1px solid var(--wa);color:var(--wa);background:rgba(255,195,90,.08);font-size:12px;letter-spacing:.08em;text-transform:uppercase;animation:pisca 1.6s ease-in-out infinite}
+  .alerta.grave{border-color:var(--er);color:#ffd0d4;background:rgba(255,95,109,.16)}
+  @keyframes pisca{50%{opacity:.55}}
+  @media (prefers-reduced-motion:reduce){.alerta{animation:none}}
+  main{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;padding:12px 16px 30px;align-items:start}
+  /* painel holográfico: cantos cortados + colchetes */
+  .holo{position:relative;padding:14px 14px 12px;background:linear-gradient(160deg,rgba(95,227,255,.09),rgba(95,227,255,.03) 40%,rgba(10,40,60,.25));border:1px solid var(--linha);
+        clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));box-shadow:inset 0 0 30px rgba(95,227,255,.05)}
+  .holo::before,.holo::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--holo);opacity:.8;pointer-events:none}
+  .holo::before{top:4px;right:4px;border-left:0;border-bottom:0}
+  .holo::after{bottom:4px;left:4px;border-right:0;border-top:0}
+  .holo.largo{grid-column:span 2}
+  @media (max-width:700px){.holo.largo{grid-column:auto}}
+  .holo h2{margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--holo);display:flex;align-items:center;gap:8px}
+  .holo h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--linha),transparent)}
+  .holo h2 small{font-weight:400;letter-spacing:.1em;color:var(--mu)}
+  .linha{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid rgba(95,227,255,.08)}
+  .linha:last-child{border:0}
+  .linha span{color:var(--mu)}
+  .linha b{font-weight:600;text-align:right}
+  .vazio{color:var(--mu);font-style:italic}
+  .oculto{display:none!important}
+  /* mostradores */
+  .mostr{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:center}
+  .dial{position:relative;width:100%;max-width:200px;aspect-ratio:1;margin:auto}
+  .dial svg{width:100%;height:100%;overflow:visible}
+  .dial .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .dial .c b{font-size:30px;line-height:1;text-shadow:0 0 14px rgba(95,227,255,.7)}
+  .dial .c small{color:var(--mu);font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+  .mini{display:grid;gap:8px}
+  .mini div{border-left:2px solid var(--holo2);padding:2px 0 2px 10px}
+  .mini small{display:block;color:var(--mu);font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+  .mini span{font-size:20px;font-weight:700}
+  .bussola{position:relative;height:30px;margin:12px 0 8px;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);overflow:hidden;
+           mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+  .bussola .fita{position:absolute;top:0;height:100%;display:flex;transition:transform .2s linear}
+  .bussola .fita span{width:30px;flex:none;text-align:center;font-size:11px;color:var(--mu);line-height:30px;border-left:1px solid rgba(95,227,255,.15)}
+  .bussola .fita span.p{color:var(--holo);font-weight:700}
+  .bussola::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--holo);box-shadow:0 0 8px var(--holo)}
+  .barras{display:grid;gap:7px;margin-top:6px}
+  .barra{display:grid;grid-template-columns:110px 1fr 52px;gap:8px;align-items:center;font-size:12px}
+  .barra span{color:var(--mu);text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+  .barra i{display:block;height:8px;background:rgba(95,227,255,.08);border:1px solid rgba(95,227,255,.18);position:relative;overflow:hidden}
+  .barra i em{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--holo2),var(--holo));box-shadow:0 0 10px rgba(95,227,255,.6);transition:width .3s}
+  .barra i em.wa{background:var(--wa);box-shadow:0 0 10px var(--wa)}
+  .barra i em.er{background:var(--er);box-shadow:0 0 10px var(--er)}
+  .barra b{text-align:right;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{padding:3px 9px;border:1px solid rgba(95,227,255,.22);font-size:11px;color:var(--mu);letter-spacing:.06em;text-transform:uppercase}
+  .chip.on{color:var(--holo);border-color:var(--holo2);background:rgba(95,227,255,.08)}
+  .chip.minor{color:var(--wa);border-color:var(--wa)}
+  .chip.major{color:#fff;background:rgba(255,95,109,.35);border-color:var(--er)}
+  .ladrilhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+  .lad{border:1px solid rgba(95,227,255,.2);padding:6px 6px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);text-align:center}
+  .lad.on{color:var(--holo);border-color:var(--holo2);background:rgba(95,227,255,.07);box-shadow:inset 0 0 12px rgba(95,227,255,.12)}
+  .lad.minor{color:var(--wa);border-color:var(--wa)}
+  .lad.major{color:#fff;border-color:var(--er);background:rgba(255,95,109,.3)}
+  .sub{margin:12px 0 6px;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--mu)}
+  .aneis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+  .anel{position:relative}
+  .anel svg{width:100%;max-width:78px}
+  .anel b{position:absolute;left:0;right:0;top:calc(50% - 18px);font-size:15px}
+  .anel small{display:block;color:var(--mu);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-top:-2px}
+  .grandes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .grandes div{border:1px solid rgba(95,227,255,.18);padding:8px;text-align:center;background:rgba(95,227,255,.03)}
+  .grandes small{display:block;color:var(--mu);font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+  .grandes span{font-size:19px;font-weight:700}
+  .pos{color:var(--ok)} .neg{color:var(--er)}
+  .arma{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid rgba(95,227,255,.08);font-size:13px}
+  .arma i{width:8px;height:8px;border-radius:50%;background:#33505c;display:inline-block;margin-right:8px}
+  .arma i.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  .sig b{font-size:26px;text-shadow:0 0 14px rgba(95,227,255,.7)}
+  .sig .res{font-size:16px;margin-top:4px}
+  .log .linha span{white-space:nowrap}
+  /* ações e dados brutos */
+  .acoes{grid-column:1/-1}
+  .grupo{margin-bottom:12px}
+  .grupo h3{font-size:11px;color:var(--mu);margin:6px 0;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+  .bts{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+  .bts button{min-height:46px;background:#020a10;color:#fff;border:1px solid rgba(95,227,255,.45);cursor:pointer;font:13px inherit;font-family:inherit;padding:6px}
+  .bts button:active{transform:scale(.97);background:rgba(95,227,255,.35)!important;border-color:var(--holo)}
+  @media (hover:hover){.bts button:not(:disabled):hover{background:#06202c}}
+  .bts button.ok{border-color:var(--ok)}
+  .bts button.falha{border-color:var(--er)}
+  .bts button.perigo{border-color:#7a2a2a;color:#ffb3b3}
+  .bts button.armado{background:#7a1f1f;color:#fff}
+  .bts button:disabled{opacity:.35}
+  .bts button small.tk{display:block;margin-top:3px;font-size:10px;letter-spacing:.08em;color:var(--holo);opacity:.85}
+  /* modo Ações: botões grandes, cabe na tela do celular */
+  body.modo-acoes main#acoes{padding:6px 10px 20px}
+  body.modo-acoes .bts{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  body.modo-acoes .bts button{min-height:78px;font-size:16px;font-weight:600}
+  body.modo-acoes .bts button small.tk{font-size:12px}
+  body.modo-acoes .grupo h3{font-size:13px;margin:14px 0 8px}
+  @media (max-width:600px){body.modo-acoes .bts{grid-template-columns:repeat(2,1fr)} body.modo-acoes header #onde, body.modo-acoes header #fps{display:none}}
+  .bts button.ativo{background:rgba(95,227,255,.22);border-color:var(--holo);color:#fff;box-shadow:0 0 16px rgba(95,227,255,.45),inset 0 0 18px rgba(95,227,255,.2)}
+  .bts button.inativo{background:#010508;color:var(--mu)}
+  .bts button.transito{border-color:var(--wa);box-shadow:0 0 14px rgba(255,195,90,.5);animation:pisca 1s ease-in-out infinite}
+  .bts button.repetindo{background:rgba(95,240,168,.18);border-color:var(--ok);box-shadow:0 0 16px rgba(95,240,168,.45);animation:pisca 2s ease-in-out infinite}
+  .bts button.repetindo small.st{color:var(--ok)}
+  .bts button small.st{display:block;margin-top:2px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
+  .bts button.ativo small.st{color:var(--ok)}
+  .bts button.transito small.st{color:var(--wa)}
+  .ctxbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .ctxbar button{background:#020a10;color:var(--mu);border:1px solid var(--linha);padding:10px 16px;font:600 13px inherit;font-family:inherit;text-transform:uppercase;letter-spacing:.1em;cursor:pointer}
+  nav button:active,.ctxbar button:active{background:rgba(95,227,255,.35)}
+  .ctxbar button.sel{background:var(--holo);color:#021018;border-color:var(--holo)}
+  .ctxbar #ctxinfo{color:var(--ok);font-size:13px;flex:1;min-width:140px}
+  .ctxbar #semtecla{margin-left:auto}
+  .nota{color:var(--mu);font-size:13px;margin:0 0 10px;border-left:2px solid var(--holo2);padding-left:10px}
+  #msg{position:fixed;top:10px;z-index:30;left:50%;transform:translateX(-50%);background:#06202c;border:1px solid var(--holo2);padding:8px 14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  #msg.vis{opacity:1}
+  .ultacao{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;margin:0 0 8px;font-size:14px;color:#cfe;border-bottom:1px solid var(--linha)}
+  pre{white-space:pre-wrap;word-break:break-all;font-size:11px;color:var(--mu);max-height:70vh;overflow:auto;margin:0}
+  body.embed header h1{display:none}
+  body.embed header{position:static;background:transparent;backdrop-filter:none}
+  /* mapa */
+  #mapa{grid-template-columns:minmax(0,1fr)}
+  #mapa .holo{min-width:0}
+  .mapasis{display:flex;gap:6px;margin-bottom:8px}
+  .mapasis button,.abrirmapa{background:#020a10;color:var(--mu);border:1px solid var(--linha);padding:6px 14px;cursor:pointer;font:600 12px inherit;font-family:inherit;letter-spacing:.1em}
+  .mapasis button.sel{color:#021018;background:var(--holo);border-color:var(--holo)}
+  .abrirmapa{margin-top:8px;width:100%}
+  .mapaagora{color:var(--tx);margin:4px 0 8px}
+  .mapasvg{overflow-x:auto;max-width:100%}
+  .mapasvg svg{width:100%;height:auto;max-height:62vh;display:block}
+  @media (max-width:700px){.mapasvg svg{width:780px;max-height:none}}
+  .mrot{fill:var(--tx);font-size:13px;font-family:inherit}
+  .mrot.fraco{fill:var(--mu);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+  .mrot.voce{fill:var(--ok);font-weight:700;letter-spacing:.08em}
+  .pulso{animation:pulso 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes pulso{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.8);opacity:0}}
+  .mpin{cursor:pointer}.mpin.sel circle{stroke:var(--ok);stroke-width:3}
+  .mnota{color:var(--mu);font-size:12px;margin:8px 0 0}
+  .mapalista{display:flex;flex-direction:column;gap:4px}
+  .mitem{display:flex;gap:10px;align-items:center;text-align:left;width:100%;background:#020a10;border:1px solid var(--linha);color:var(--tx);padding:8px 10px;cursor:pointer;font:inherit}
+  .mitem.sel,.mitem:active{border-color:var(--ok);background:rgba(95,240,168,.08)}
+  .mic{font-size:18px}.mtx{flex:1;min-width:0}.mtx small{display:block;color:var(--mu)}
+  .mh{color:var(--mu);font-size:12px;text-align:right;white-space:nowrap}
+  .outro{display:block;font-style:normal;color:var(--wa);font-size:11px}
+  /* jogadores */
+  #jogadores{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+  #jogadores .holo{min-width:0}
+  .jbusca{display:flex;gap:8px}
+  .jbusca input{flex:1;min-width:0;background:#020a10;border:1px solid var(--linha);color:var(--tx);padding:10px 12px;font:15px inherit;font-family:inherit}
+  .jbusca button,.jacoes button,.jacoes a{background:#020a10;color:var(--holo);border:1px solid var(--holo2);padding:8px 14px;cursor:pointer;font:600 13px inherit;font-family:inherit;text-decoration:none}
+  #jperfil{margin-top:12px}
+  .jcard{display:flex;gap:14px;align-items:flex-start}
+  .javatar{width:84px;height:84px;object-fit:cover;border:1px solid var(--linha)}
+  .jcard h3{margin:0;font-size:18px;color:var(--holo)}.jcard h3 small{color:var(--mu);font-size:13px;font-weight:400}
+  .jsel{color:var(--wa);font-size:12px;margin-top:2px}
+  .jdados{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 12px;margin:10px 0}
+  .jdados small{display:block;color:var(--mu);font-size:11px}
+  .jorgbox{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--linha);background:rgba(95,227,255,.04)}
+  .jorgbox img{width:40px;height:40px;object-fit:cover}
+  .jorgbox small{color:var(--mu)}
+  .javiso{margin-top:8px;color:var(--wa);font-size:13px}
+  .jacoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .jacoes button.sel.suspeito,.jmarcas button.sel.suspeito{background:rgba(255,95,109,.2);border-color:var(--er);color:var(--er)}
+  .jacoes button.sel.confiavel,.jmarcas button.sel.confiavel{background:rgba(95,240,168,.15);border-color:var(--ok);color:var(--ok)}
+  .jfonte{display:block;color:var(--mu);margin-top:8px}
+  .jlista{display:flex;flex-direction:column;gap:4px}
+  .jitem{display:flex;gap:8px;align-items:center;border:1px solid var(--linha);background:#020a10;padding:6px 8px}
+  @media(max-width:560px){.jitem{flex-wrap:wrap}.jitem .jnome{flex:1 1 100%;min-width:0}.jitem .jh{margin-left:auto}}
+  @media(max-width:560px){nav{flex-wrap:wrap;gap:4px;padding:8px 10px}nav button{padding:6px 10px;letter-spacing:.08em}}
+  .jitem.suspeito{border-color:var(--er)}.jitem.confiavel{border-color:rgba(95,240,168,.6)}
+  .jnome{flex:1;min-width:0;display:flex;gap:10px;align-items:center;background:none;border:0;color:var(--tx);text-align:left;cursor:pointer;font:inherit;padding:0}
+  .jnome img,.jav{width:34px;height:34px;object-fit:cover;flex:none;display:grid;place-items:center}
+  .jnome small{display:block;color:var(--mu);font-size:12px}.jnome .jorg{display:inline;color:var(--holo2)}
+  .jh{color:var(--mu);font-size:12px;text-align:right;white-space:nowrap}.jh small{display:block}
+  .jmarcas{display:flex;gap:4px}
+  .jmarcas button{background:#020a10;border:1px solid var(--linha);color:var(--mu);width:34px;height:34px;cursor:pointer}
+  .onpainel{margin-top:14px;padding-top:12px;border-top:1px solid var(--linha)}
+  .onpainel h3{margin:0 0 8px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--holo)}
+  .onestado button,.onpre button,#onajuste>button{background:#020a10;color:var(--holo);border:1px solid var(--holo2);padding:8px 14px;cursor:pointer;font:600 13px inherit;font-family:inherit;margin:2px 4px 2px 0}
+  .onestado button.sel{background:rgba(95,240,168,.15);border-color:var(--ok);color:var(--ok)}
+  .onestado small{display:block;color:var(--mu);margin-top:4px}.onestado .err{color:var(--er)}
+  .onrecentes{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .onchip{background:#020a10;border:1px solid var(--linha);color:var(--tx);padding:4px 10px;cursor:pointer;font:inherit}.onchip small{color:var(--mu)}
+  .ocrpick{position:relative;margin-top:8px;user-select:none;touch-action:none;border:1px solid var(--linha);min-height:60px}
+  .ocrpick img{display:block;width:100%}
+  .ocrbox{position:absolute;border:2px solid var(--ok);background:rgba(95,240,168,.12);pointer-events:none}
+  .onprev{max-width:100%;border:1px solid var(--linha);background:#000;min-height:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="dot" id="dot"></div>
+  <h1>SC Verse Guide</h1>
+  <div id="nave">aguardando o jogo…</div>
+  <div id="onde"></div>
+  <div id="fps" class="num"></div>
+</header>
+<nav id="abas">
+  <button data-aba="painel" class="sel">Painel</button>
+  <button data-aba="acoes">Ações</button>
+  <button data-aba="mapa">Mapa</button>
+  <button data-aba="jogadores">Jogadores</button>
+  <button data-aba="bruto">Dados brutos</button>
+</nav>
+<div id="alertas" aria-live="polite"></div>
+<main id="painel">
+  <section class="holo largo"><h2>Voo</h2>
+    <div class="mostr">
+      <div class="dial"><svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(95,227,255,.12)" stroke-width="6" stroke-dasharray="245 82" transform="rotate(135 60 60)"/>
+        <circle id="dial_arco" cx="60" cy="60" r="52" fill="none" stroke="var(--holo)" stroke-width="6" stroke-dasharray="0 327" transform="rotate(135 60 60)" style="filter:drop-shadow(0 0 4px var(--holo));transition:stroke-dasharray .25s"/>
+        <circle cx="60" cy="60" r="43" fill="none" stroke="rgba(95,227,255,.18)" stroke-width="1" stroke-dasharray="2 4"/>
+      </svg><div class="c"><b id="v_vel" class="num">–</b><small>m/s</small></div></div>
+      <div class="mini">
+        <div><small>Altitude</small><span id="v_alt" class="num">–</span></div>
+        <div><small>Vel. vertical</small><span id="v_vs" class="num">–</span></div>
+        <div><small>Força G</small><span id="v_g" class="num">–</span></div>
+      </div>
+    </div>
+    <div class="bussola" title="Rumo"><div class="fita" id="fita"></div></div>
+    <div class="barras" id="voo_barras"></div>
+    <div class="chips" id="voo_chips"></div>
+  </section>
+  <section class="holo"><h2>Sistemas</h2>
+    <div class="sub" style="margin-top:0">Energia</div><div class="ladrilhos" id="energia"></div>
+    <div class="sub">Alertas do cockpit</div><div class="ladrilhos" id="anunc"></div>
+    <div id="naveinfo" style="margin-top:8px"></div>
+  </section>
+  <section class="holo"><h2>Armas</h2><div id="armas"></div></section>
+  <section class="holo"><h2>Personagem</h2>
+    <div class="aneis" id="aneis"></div>
+    <div id="jogador" style="margin-top:8px"></div>
+    <div class="sub">Ambiente</div><div id="ambiente"></div>
+  </section>
+  <section class="holo"><h2>Sessão <small>desde que o app viu o jogo</small></h2>
+    <div class="grandes" id="sessao_g"></div><div id="sessao_l" style="margin-top:8px"></div>
+  </section>
+  <section class="holo sig"><h2>Mineração <small>leitor de assinatura</small></h2><div id="assin" class="vazio">carregando…</div></section>
+  <section class="holo"><h2>Local e viagem <small>Game.log</small></h2><div id="viagem"></div></section>
+  <section class="holo log"><h2>Onde estive <small>Game.log</small></h2><div id="ondeestive" class="vazio">nenhum local ainda</div></section>
+  <section class="holo log"><h2>Missões e avisos <small>Game.log</small></h2><div id="missoes" class="vazio">nenhuma</div></section>
+  <section class="holo"><h2>Servidor <small>Game.log</small></h2><div id="servidor" class="vazio">lendo o Game.log…</div></section>
+  <section class="holo log"><h2>Eventos</h2><div id="eventos" class="vazio">nenhum</div></section>
+</main>
+<main id="acoes" class="oculto"><section class="holo acoes"><div id="listaacoes" class="vazio">carregando…</div></section></main>
+<main id="mapa" class="oculto"><section class="holo mapa"><h2>Mapa <small>esquema fora de escala</small></h2>
+  <div id="mapasis" class="mapasis"></div><div id="mapaagora" class="mapaagora"></div><div id="mapasvg" class="mapasvg"></div>
+  <p class="mnota">O jogo não informa coordenadas: o mapa marca o lugar pelo nome que aparece no Game.log (cidade, estação, lua ou planeta). 📍 esteve · ⚡ chegou por salto · 🚀 deixou a nave · 🛒 comprou. Itens deixados no chão podem sumir ao trocar de servidor.</p></section>
+  <section class="holo mapa"><h2>Onde estive <small>do mais novo ao mais antigo</small></h2><div id="mapalista" class="mapalista"></div></section></main>
+<main id="jogadores" class="oculto"><section class="holo"><h2>Consultar jogador <small>perfil público da RSI</small></h2>
+  <div class="jbusca"><input id="jbusca" placeholder="Nome no jogo (handle)" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"><button id="jbuscar">Consultar</button></div>
+  <div id="jperfil" hidden></div>
+  <div class="onpainel"><h3>Ler nomes na tela</h3>
+   <div id="onestado" class="onestado">carregando…</div>
+   <div id="onrecentes" class="onrecentes"></div>
+      <details id="ondiag" style="margin-top:8px"><summary style="cursor:pointer;color:var(--mu)">Diagnóstico (o que o leitor está vendo)</summary><div id="ondiagc" style="font-size:12px;margin-top:6px"></div></details>
+   <div id="onajuste" hidden>
+     <div class="onpre"><button data-onpre="mira">Em volta da mira (padrão)</button><button data-onpre="acima">Acima da mira</button><button data-onpre="largo">Centro largo</button><button data-onpre="toda">Tela toda</button></div>
+     <p class="mnota">Com o jogo aberto, mire num jogador, toque em "Tirar print" e arraste sobre a imagem marcando onde o nome aparece. Área menor = leitura mais certeira.</p>
+     <button data-onprint="1">Tirar print da tela</button> <button data-onmon="1">Trocar monitor</button> <span id="onmsg" class="mnota"></span>
+     <div class="ocrpick" id="onpick"></div>
+     <p class="mnota">O que o leitor enxerga agora:</p><img id="onprev" class="onprev" alt="Prévia da área lida">
+   </div>
+   <p class="mnota">Usa o mesmo leitor da mineração: só tira print de um pedaço da tela e passa no OCR do Windows, sem mexer no jogo. Só conta como jogador o nome com a distância logo embaixo (ex.: "Nome_123" e "2.3km"). Textos do painel, UNKNOWN, torretas e códigos de nave vazia (ex.: GJ-2792-UM) são ignorados. O nome precisa aparecer em duas leituras seguidas e é conferido na RSI uma única vez (no máximo 6 consultas por minuto); o resultado fica guardado no seu PC e o mesmo nome nunca é consultado de novo.</p></div>
+  <p class="mnota">O jogo não informa quantos jogadores estão na instância nem quem está perto ou no seu campo de visão. Para isso seria preciso ler a memória ou a rede do jogo, o que é contra os termos de uso e pode dar banimento, então o app não faz. Dá para consultar qualquer nome que você vir no jogo (chat, scanner, marcador) e marcar como suspeito ou confiável: a marcação fica só no seu PC.</p></section>
+  <section class="holo"><h2>Jogadores vistos <small>Game.log e consultas</small></h2><div id="jlista" class="jlista"></div></section></main>
+<main id="bruto" class="oculto"><section class="holo acoes"><pre id="json">–</pre></section></main>
+<div id="msg"></div>
+<script>
+const P = new URLSearchParams(location.search);
+const T = P.get('t') || (()=>{try{return localStorage.getItem('vg-token')||''}catch(e){return ''}})();
+if (P.get('embed')) document.body.classList.add('embed');
+const $ = id => document.getElementById(id);
+const FLT_MAX = 1e37;
+// ---------- utilidades
+const num = x => typeof x === 'number' ? x : (x && typeof x === 'object' ? (x.value ?? x.current ?? null) : (x === undefined || x === null || x === '' ? null : Number(x)));
+function frac(x){ // 0..1 a partir de {current,max}, 0..1 ou 0..100
+  if (x && typeof x === 'object' && 'current' in x) { const m = num(x.max); return m ? num(x.current)/m : null; }
+  const n = num(x); if (n === null || isNaN(n)) return null; return n > 1.0001 ? n/100 : n;
+}
+const fmt = (n, d=0) => (n === null || n === undefined || isNaN(n)) ? '–' : Number(n).toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const limpa = (s, ...pref) => { s = String(s ?? ''); for (const p of pref) s = s.replace(p,''); return s.replace(/_/g,' ').toLowerCase(); };
+const get = (o, path) => path.split('.').reduce((a,k)=> a == null ? undefined : a[k], o);
+const esc = t => String(t??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+function linhas(el, pares){ el.innerHTML = pares.filter(p => p[1] !== undefined && p[1] !== null && p[1] !== '' && p[1] !== '–').map(([k,v]) => `<div class="linha"><span>${k}</span><b>${v}</b></div>`).join('') || '<div class="vazio">sem dados</div>'; }
+const corF = (f, inverso) => { if (f===null) return ''; const r = inverso ? 1-f : f; return r<.2?'er':r<.4?'wa':''; };
+const barra = (rot, f, txt, inverso) => f===null ? '' : `<div class="barra"><span>${rot}</span><i><em class="${corF(f,inverso)}" style="width:${Math.max(0,Math.min(1,f))*100}%"></em></i><b class="num">${txt ?? fmt(f*100)+'%'}</b></div>`;
+function anel(rot, f, txt, inverso){
+  const c = 2*Math.PI*30, v = f===null ? 0 : Math.max(0,Math.min(1,f)), cor = f===null ? 'rgba(95,227,255,.2)' : ({er:'var(--er)',wa:'var(--wa)'})[corF(f,inverso)] || 'var(--holo)';
+  return `<div class="anel"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="rgba(95,227,255,.12)" stroke-width="5"/>
+    <circle cx="36" cy="36" r="30" fill="none" stroke="${cor}" stroke-width="5" stroke-dasharray="${c*v} ${c}" transform="rotate(-90 36 36)" style="filter:drop-shadow(0 0 3px ${cor})"/></svg>
+    <b class="num">${txt ?? (f===null?'–':fmt(v*100))}</b><small>${rot}</small></div>`;
+}
+function ultimo(a,t){ const e=$('ultacao'); if(e) e.textContent='Última ação: '+a+' → '+t; }
+function toast(t){ const m=$('msg'); m.textContent=t; m.classList.add('vis'); clearTimeout(toast._t); toast._t=setTimeout(()=>m.classList.remove('vis'),1800); }
+function dur(s){ s=Math.max(0,Math.round(s||0)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h? `${h} h ${String(m).padStart(2,'0')} min` : `${m} min`; }
+function hhmm(ts){ if(!ts) return null; const d = typeof ts==='number' ? new Date(ts*1000) : new Date(ts); return isNaN(d)? ts : d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+const nomeLocal = n => n ? esc(String(n).replace(/_/g,' ')) : null;
+const DEP = s => /UNKNOWN|UNSPECIFIED/.test(String(s||'')) || !s ? null : ({DEPLOYED:'baixado',RETRACTED:'recolhido',DEPLOYING:'baixando…',RETRACTING:'recolhendo…'})[String(s||'').replace('VEHICLE_COMPONENT_DEPLOYMENT_STATE_','')] || limpa(s,'VEHICLE_COMPONENT_DEPLOYMENT_STATE_');
+const NOMES_ENERGIA = {powerplants:'Reator',engines:'Motores',weapons:'Armas',coolers:'Resfriad.',life_support:'Suporte vital',sensors:'Sensores',shield_generators:'Ger. escudo',shield_emitters:'Emiss. escudo',gravity_generators:'Gravidade'};
+const NOMES_ALERTA = {pwr:'Energia',wpn:'Armas',thr:'Propuls.',shld:'Escudos',cool:'Resfriam.',qdrv:'Quantum',radr:'Radar',prox:'Proximid.',hit:'Impacto',misl:'Míssil'};
+const FABRICANTES = {AEGS:'Aegis',ANVL:'Anvil',ARGO:'Argo',BANU:'Banu',CNOU:'C.O.',CRUS:'Crusader',DRAK:'Drake',ESPR:'Esperia',GAMA:'Gatac',GRIN:'Greycat',KRIG:'Kruger',MISC:'MISC',MRAI:'Mirai',ORIG:'Origin',RSI:'RSI',TMBL:'Tumbril',VNCL:'Vanduul',XIAN:'Aopoa',XNAA:'Aopoa'};
+const fabricante = vs => vs.manufacturer || FABRICANTES[String(vs.class_name||'').split('_')[0]] || '';
+const nomeNave = c => String(c||'').split('_').slice(1).join(' ') || String(c||'');
+const nomeArma = n => String(n||'arma').replace(/^NONE_/,'').replace(/_\d{6,}$/,'').replace(/_/g,' ');
+const LOCOMOCAO = {SEATED:'sentado',ON_FOOT:'a pé',EVA:'EVA (no espaço)'};
+const FUNCAO = {PILOT:'piloto',GUNNER:'artilheiro',CREW:'tripulante'};
+const IFCS = [['ifcs_coupled','Acoplado','Desacoplado'],['ifcs_speed_limiter','Limitador'],['ifcs_cruise_mode','Cruzeiro'],['ifcs_g_safe','G-Safe'],['ifcs_esp','ESP'],
+  ['ifcs_proximity_assist','Assist. proximidade'],['ifcs_proximity_assist_landing','Assist. pouso'],['ifcs_gravity_compensation','Comp. gravidade'],['ifcs_wind_compensation','Comp. vento'],
+  ['ifcs_stability','Estabilidade'],['ifcs_command_behaviour','Comando']];
+const EXTRAS = [['advanced_hud_enabled_scm','HUD avançado (SCM)'],['advanced_hud_enabled_nav','HUD avançado (NAV)'],['course_prediction','Previsão de rota'],['flight_light_amplification','Amplif. luz']];
+const ARMA_CFG = [['gimbals_locked','Gimbal travado'],['staggered_fire','Tiro alternado'],['precision_lines','Linhas de precisão'],['use_lag_pips','Pips de atraso'],['use_single_pips','Pip único'],['magnified_ui','Mira ampliada']];
+const EVENTOS = {ACTOR_SPAWN:'Apareceu no mundo',ACTOR_DEAD:'Morreu',ACTOR_ENTER_SEAT:'Sentou no assento',ACTOR_LEAVE_SEAT:'Saiu do assento',ACTOR_RESPAWN:'Renasceu',ACTOR_DOWNED:'Derrubado (incapacitado)'};
+// fita da bússola (0..360 repetida)
+(function(){ const f=$('fita'); let h=''; for (let k=0;k<3;k++) for (let d=0; d<360; d+=15){ const p=({0:'N',90:'L',180:'S',270:'O'})[d]; h+=`<span class="${p?'p':''}">${p||d}</span>`; } f.innerHTML=h; })();
+function rumo(deg){ const f=$('fita'), box=f.parentElement; if(deg===null){ f.style.transform=''; return; } const px = (360+deg)/15*30 + 15; f.style.transform=`translateX(${box.clientWidth/2 - px}px)`; }
+// ---------- render
+let ultimoQ = {}, assinatura = null, qtViu = false;
+function render(e){
+  $('dot').classList.toggle('on', e.conectado);
+  $('fps').textContent = e.conectado ? `${fmt(e.fps,1)} q/s` : (e.erro ? 'jogo: '+e.erro : '');
+  const q = ultimoQ = e.quadro || {};
+  pintarAcoes(q);
+  if (JSON.stringify(e.repetindo||{}) !== JSON.stringify(repetindo)){ repetindo = e.repetindo||{}; pintarRepeticao(); }
+  const nc = e.conectado ? ctxDoQuadro(q) : null; if (nc !== ctxJogo){ ctxJogo = nc; aplicarCtx(); }
+  const ator = q.actor || {}, st = ator.state || {}, vit = ator.vitals || {}, amb = ator.environment || {};
+  const vs = get(q,'vehicle.state') || {};
+  const temNave = !!vs.class_name;
+  $('nave').textContent = !e.conectado ? 'aguardando o jogo…' : temNave ? `${nomeNave(vs.class_name).toUpperCase()}${fabricante(vs)? ' · '+fabricante(vs):''}` : 'a pé';
+  $('json').textContent = JSON.stringify(q, null, 1);
+  // ----- voo
+  const ins = get(vs,'flight.instruments') || {}, fst = get(vs,'flight.state') || {}, cfgv = get(vs,'flight.settings') || {};
+  if (temNave && num(ins.quantum_fuel) > 0) qtViu = true;  // o jogo (4.10.3) manda 0 fixo em várias naves
+  const vel = temNave ? num(ins.speed) : null;
+  $('v_vel').textContent = vel===null ? '–' : fmt(vel);
+  const escala = vel > 1500 ? Math.max(vel, 100000) : 1300;  // escala do mostrador (SCM/NAV ~1.300 m/s)
+  $('dial_arco').setAttribute('stroke-dasharray', `${vel===null?0:Math.min(1,vel/escala)*245} 327`);
+  const alt = num(ins.altitude);
+  $('v_alt').textContent = !temNave || alt===null ? '–' : alt > FLT_MAX || alt <= 0 && !fst.is_landed ? 'espaço' : (alt>=10000? fmt(alt/1000,1)+' km' : fmt(alt)+' m');
+  $('v_vs').textContent = temNave && ins.vertical_speed_indicator!==undefined ? fmt(num(ins.vertical_speed_indicator),1)+' m/s' : '–';
+  const g = ins.g_meter ? num(ins.g_meter.current ?? ins.g_meter) : null;
+  $('v_g').textContent = temNave && g!==null ? fmt(g,1)+' g' : '–';
+  rumo(temNave && ins.heading!==undefined ? num(ins.heading) : null);
+  const boost = ins.boost || {}, gm = ins.g_meter && ins.g_meter.max ? frac(ins.g_meter) : null;
+  $('voo_barras').innerHTML = temNave ? [
+    barra('Hidrogênio', frac(ins.hydrogen_fuel)),
+    (qtViu ? barra('Quantum', frac(ins.quantum_fuel)) : '<div class="barra"><span>Quantum</span><i></i><b style="font-size:10px;color:var(--mu)">o jogo não informa</b></div>'),
+    barra('Boost', boost.reserves===undefined?null:frac(boost.reserves), boost.engaged?'ATIVO':null),
+    barra('Carga G', gm, null, true),
+  ].join('') : '<div class="vazio">sente-se em uma nave para ver o voo</div>';
+  const chips = [];
+  if (temNave){
+    for (const [k,on,off] of IFCS){ const a=cfgv[k]; if(!a||!a.enabled&&!a.active) continue; const ativo=!!a.active; chips.push(`<span class="chip ${ativo?'on':(off?'minor':'')}">${ativo||!off?on:off}</span>`); }
+    for (const [k,rot] of EXTRAS) if (cfgv[k]) chips.push(`<span class="chip on">${rot}</span>`);
+    const tg=DEP(fst.gear), tv=DEP(fst.vtol), tt=DEP(fst.transformation);
+    if (fst.is_landed) chips.push('<span class="chip on">Pousado</span>');
+    if (tg) chips.push(`<span class="chip ${/baixado/.test(tg)?'on':''}">Trem ${tg}</span>`);
+    if (tv) chips.push(`<span class="chip">VTOL ${tv}</span>`);
+    if (tt) chips.push(`<span class="chip">Modo ${tt}</span>`);
+    if (boost.critical) chips.push('<span class="chip major">Boost crítico</span>');
+    const dens = num(ins.atmospheric_density); if (dens) chips.push(`<span class="chip">Atmosfera ${fmt(dens,2)}</span>`);
+    const ra = num(ins.radar_altitude); if (ra!==null && ra>0 && ra<FLT_MAX && ra<5000) chips.push(`<span class="chip">Radar ${fmt(ra)} m</span>`);
+  }
+  $('voo_chips').innerHTML = chips.join('');
+  // ----- sistemas
+  const pw = vs.power || {};
+  $('energia').innerHTML = temNave ? Object.keys(NOMES_ENERGIA).filter(k=>k in pw).map(k => `<div class="lad ${pw[k]?'on':''}">${NOMES_ENERGIA[k]}</div>`).join('') || '<span class="vazio">sem dados</span>' : '<span class="vazio">–</span>';
+  const an = vs.annunciators || {};
+  $('anunc').innerHTML = temNave ? Object.keys(NOMES_ALERTA).filter(k=>k in an).map(k => { const v=String(an[k]).toLowerCase(); const c = v.includes('major')?'major':v.includes('minor')?'minor':v.includes('nominal')?'on':''; return `<div class="lad ${c}">${NOMES_ALERTA[k]}</div>`; }).join('') || '<span class="vazio">sem dados</span>' : '<span class="vazio">–</span>';
+  const portas = vs.doors || {}, po = String(portas.open_state||''), pl = String(portas.lock_state||'');
+  linhas($('naveinfo'), temNave ? [
+    ['Portas', /OPENED/.test(po)?'abertas':/CLOSED/.test(po)?'fechadas':null], ['Trava', /UNLOCKED/.test(pl)?'destravadas':/LOCKED/.test(pl)?'travadas':null],
+    ['Luzes', vs.lights_enabled?'ligadas':'desligadas'],
+    ['Tipo', vs.type && !/UNSPECIFIED/.test(vs.type) ? (({SPACESHIP:'nave espacial',GROUND:'veículo terrestre',GRAVLEV:'gravlev',BOAT:'barco'})[String(vs.type).replace('VEHICLE_TYPE_','')] || limpa(vs.type,'VEHICLE_TYPE_')) : null],
+    ['Visão noturna (torreta)', get(q,'turret.light_amplification') ? 'ligada' : null],
+  ] : []);
+  // ----- armas
+  const w = q.weapons || {};
+  const lista = (w.weapons||[]).map(x => `<div class="arma"><span><i class="${x.ready_to_fire?'on':''}"></i>${esc(nomeArma(x.name))}</span><small style="color:var(--mu)">${x.is_powered===false?'desligada':x.ready_to_fire?'pronta':'carregando'}${x.contained_in_preset?' · no grupo':''}</small></div>`).join('');
+  const cm = (w.countermeasures||[]).map(c => `<span class="chip on">${({DECOY:'Iscas',NOISE:'Ruído'})[String(c.type||'').replace('COUNTERMEASURE_TYPE_','')] || limpa(c.type,'COUNTERMEASURE_TYPE_')}: ${c.amount ?? '?'}</span>`).join('');
+  const cfgA = ARMA_CFG.filter(([k])=>get(w,'settings.'+k)).map(([,r])=>`<span class="chip">${r}</span>`).join('');
+  $('armas').innerHTML = (lista||cm) ? `${w.preset_name?`<div class="linha"><span>Grupo de armas</span><b>${esc(w.preset_name)}</b></div>`:''}${lista}
+    ${cm?`<div class="sub">Contramedidas</div><div class="chips" style="margin-top:0">${cm}</div>`:''}${cfgA?`<div class="chips">${cfgA}</div>`:''}` : `<div class="vazio">${temNave?'sem armas nesta posição':'–'}</div>`;
+  // ----- personagem
+  const temp = vit.body_temperature ? num(vit.body_temperature.current) : null;
+  $('aneis').innerHTML = e.conectado ? [anel('Saúde', frac(vit.health)), anel('Oxigênio', frac(vit.oxygen)), anel('Fome', frac(vit.hunger)), anel('Sede', frac(vit.thirst))].join('') : '';
+  linhas($('jogador'), e.conectado ? [
+    ['Estado', st.locomotion && !/UNSPECIFIED/.test(st.locomotion) ? (LOCOMOCAO[String(st.locomotion).replace('ACTOR_LOCOMOTION_STATE_','')] || limpa(st.locomotion,'ACTOR_LOCOMOTION_STATE_')) : null],
+    ['Função', st.crew_role && !/UNSPECIFIED/.test(st.crew_role) ? (FUNCAO[String(st.crew_role).replace(/^.*ROLE_/,'')] || limpa(st.crew_role,/^.*ROLE_/)) : null],
+    ['Assento', st.seat_name ? esc(limpa(st.seat_name)) : null],
+    ['Saldo', num(st.uec_balance) ? fmt(num(st.uec_balance))+' aUEC' : null],
+    ['Batimentos', num(vit.heart_rate) ? fmt(num(vit.heart_rate))+' bpm' : null],
+    ['Temp. corporal', temp ? fmt(temp,1)+' °C' : null],
+    ['Intoxicação', num(vit.intoxication_level) ? fmt(num(vit.intoxication_level)) : null],
+  ] : []);
+  linhas($('ambiente'), e.conectado ? [
+    ['Temp. externa', amb.external_temperature===undefined?null:fmt(num(amb.external_temperature),1)+' °C'],
+    ['Ar respirável', amb.breathable_atmosphere===undefined?null:(amb.breathable_atmosphere?'sim':'<span class="neg">não</span>')],
+    ['Radiação', num(amb.ambient_radiation_rate) ? fmt(num(amb.ambient_radiation_rate),2) : 'nenhuma'],
+    ['Gravidade', vit.gravity===undefined?null:fmt(num(vit.gravity),2)+' g'],
+    ['Pressão', vit.pressure===undefined?null:fmt(num(vit.pressure),2)+' atm'],
+  ] : []);
+  // ----- sessão
+  const s = e.sessao || {};
+  const saldo = s.saldo_sessao;
+  $('sessao_g').innerHTML = `<div><small>Tempo</small><span class="num">${s.inicio?dur(s.duracao_s):'–'}</span></div>
+    <div><small>aUEC na sessão</small><span class="num ${saldo>0?'pos':saldo<0?'neg':''}">${saldo==null?'–':(saldo>0?'+':'')+fmt(saldo)}</span></div>
+    <div><small>Distância</small><span class="num">${s.distancia_m? (s.distancia_m>=1000? fmt(s.distancia_m/1000,1)+' km' : fmt(s.distancia_m)+' m') : '–'}</span></div>`;
+  const g2 = e.log || {};
+  linhas($('sessao_l'), [
+    ['Velocidade máx.', s.vel_max ? fmt(s.vel_max)+' m/s' : null], ['G máx.', s.g_max ? fmt(s.g_max,1)+' g' : null],
+    ['Saltos quantum', get(g2,'quantum.saltos') || null], ['Mortes', s.mortes || null], ['Derrubado', s.derrubado || null],
+    ['Por hora', saldo && s.duracao_s > 600 ? fmt(saldo/(s.duracao_s/3600))+' aUEC/h' : null],
+  ]);
+  // ----- eventos
+  const evs = e.eventos_t || (e.eventos||[]).map(x=>[null,x]);
+  $('eventos').innerHTML = evs.slice().reverse().map(([t,x])=>{ const k=String(x).replace(/^.*EVENT_TYPE_/,''); return `<div class="linha"><span>${t?hhmm(t):''}</span><b style="font-weight:400">${EVENTOS[k]||limpa(k)}</b></div>`; }).join('') || 'nenhum';
+  $('eventos').classList.toggle('vazio', !evs.length);
+  renderLog(e.log);
+  atualizarTrilha(e.log);
+  alertas(e, temNave, ins, vit, amb, an);
+}
+// ---------- avisos no topo
+function alertas(e, temNave, ins, vit, amb, an){
+  const a = [];
+  if (e.conectado){
+    const o2 = frac(vit.oxygen), hp = frac(vit.health);
+    if (o2!==null && o2 < .25) a.push(['grave','Oxigênio baixo: '+fmt(o2*100)+'%']);
+    if (hp!==null && hp < .5) a.push([hp<.25?'grave':'', 'Saúde em '+fmt(hp*100)+'%']);
+    if (amb.breathable_atmosphere===false && /ON_FOOT|EVA/.test(String(get(ultimoQ,'actor.state.locomotion')||''))) a.push(['','Ar não respirável: capacete fechado!']);
+    if (num(amb.ambient_radiation_rate) > 0) a.push(['','Radiação no ambiente']);
+    if (temNave){
+      const qf = frac(ins.quantum_fuel), hf = frac(ins.hydrogen_fuel);
+      if (qtViu && qf!==null && qf < .2) a.push(['','Combustível quantum: '+fmt(qf*100)+'%']);
+      if (hf!==null && hf < .15) a.push(['grave','Hidrogênio: '+fmt(hf*100)+'%']);
+      for (const k of Object.keys(NOMES_ALERTA)) if (String(an[k]||'').includes('MAJOR')) a.push(['grave','Alerta: '+NOMES_ALERTA[k]]);
+    }
+  }
+  $('alertas').innerHTML = a.map(([c,t])=>`<div class="alerta ${c}">${esc(t)}</div>`).join('');
+}
+// ---------- Game.log (sessão, servidor, local, quantum, missões)
+const RESULT_CLS = {'Concluída':'on','Abandonada':'minor','Falhou':'major'};
+function renderLog(g){
+  if (!g){ $('servidor').innerHTML='<div class="vazio">Game.log não encontrado</div>'; return; }
+  $('servidor').classList.remove('vazio');
+  const s=g.sessao||{}, c=g.conta||{}, sv=g.servidor||{}, l=g.local||{}, n=g.nave||{}, q=g.quantum||{};
+  $('onde').textContent = [l.nome ? String(l.nome).replace(/_/g,' ') : '', sv.shard||''].filter(Boolean).join(' · ');
+  linhas($('servidor'), [
+    ['Versão', s.versao], ['Build', s.build], ['Branch', s.branch],
+    ['Handle', c.handle && esc(c.handle)], ['Shard', sv.shard && esc(sv.shard)],
+    ['Região', sv.regiao ? sv.regiao + (sv.regiao_nome? ' · '+sv.regiao_nome:'') : null],
+    ['Trocas de servidor', sv.trocas_servidor || null],
+    ['Sessão desde', hhmm(s.inicio)],
+    ['Saída', g.saida ? esc(g.saida.motivo) : null],
+  ]);
+  linhas($('viagem'), [
+    ['Local', nomeLocal(l.nome) || (l.id? 'id '+l.id : null)],
+    ['Desde', hhmm(l.desde)],
+    ['Nave (log)', n.atual ? esc(n.atual) : (n.ultima? esc(n.ultima)+' (última)' : null)],
+    ['Quantum', q.em_viagem ? 'EM VIAGEM → '+(nomeLocal(q.destino)||'?') : (q.ultimo_destino ? 'último: '+nomeLocal(q.ultimo_destino)+(q.ultimo_salto_s!=null? ' · '+fmt(q.ultimo_salto_s,1)+' s':'') : null)],
+    ['Saltos na sessão', q.saltos || null],
+    ['Pedidos de seguro', (g.seguro||{}).pedidos || null],
+  ]);
+  const ms = (g.missoes||[]).slice(0,5).map(m=>`<div class="linha"><span>${hhmm(m.hora)} ${esc(m.motivo)}</span><b><span class="chip ${RESULT_CLS[m.resultado]||''}">${m.resultado}</span></b></div>`).join('');
+  const hs = (g.notificacoes||[]).slice(0,5).map(x=>`<div class="linha"><span>${hhmm(x.hora)}</span><b style="font-weight:400;text-align:right">${esc(x.texto)}</b></div>`).join('');
+  const cs = (g.compras||[]).slice(0,3).map(x=>`<div class="linha"><span>${hhmm(x.hora)} ${x.qtd}× ${esc(x.item)}</span><b>${fmt(x.preco)} aUEC</b></div>`).join('');
+  $('missoes').innerHTML = (ms+hs+cs) || 'nenhuma';
+  $('missoes').classList.toggle('vazio', !(ms+hs+cs));
+}
+// ---------- mapa: onde estou e onde estive (pelo Game.log; o jogo não informa coordenadas)
+const MAPA = {
+  Stanton:{cor:'#5fe3ff',nos:{
+    hurston:{n:'Hurston',r:95,a:205,t:9},crusader:{n:'Crusader',r:165,a:320,t:13},arccorp:{n:'ArcCorp',r:235,a:75,t:9},microtech:{n:'microTech',r:300,a:160,t:9},
+    'gw-pyro':{n:'Portal para Pyro',r:340,a:250,t:5,gw:1},'gw-nyx':{n:'Portal para Nyx',r:340,a:20,t:5,gw:1}},
+    luas:{hurston:['Arial','Aberdeen','Magda','Ita'],crusader:['Cellin','Daymar','Yela'],arccorp:['Lyria','Wala'],microtech:['Calliope','Clio','Euterpe']},
+    anel:{r:200,n:'Aaron Halo'}},
+  Pyro:{cor:'#ffb35a',nos:{
+    pyro1:{n:'Pyro I',r:70,a:40,t:6},monox:{n:'Monox (Pyro II)',r:120,a:150,t:7},bloom:{n:'Bloom (Pyro III)',r:170,a:250,t:8},pyro4:{n:'Pyro IV',r:215,a:330,t:7},
+    pyro5:{n:'Pyro V',r:265,a:110,t:11},terminus:{n:'Terminus (Pyro VI)',r:310,a:205,t:8},
+    'gw-stanton':{n:'Portal para Stanton',r:340,a:290,t:5,gw:1},'gw-nyx':{n:'Portal para Nyx',r:340,a:60,t:5,gw:1}},
+    luas:{pyro5:['Ignis','Vatra','Adir','Fairo','Fuego','Vuur']}},
+  Nyx:{cor:'#b58cff',nos:{
+    nyx1:{n:'Nyx I',r:80,a:120,t:6},nyx2:{n:'Nyx II',r:140,a:300,t:7},nyx3:{n:'Nyx III',r:270,a:200,t:9},
+    levski:{n:'Levski (Delamar)',r:205,a:30,t:7},
+    'gw-stanton':{n:'Portal para Stanton',r:340,a:250,t:5,gw:1},'gw-pyro':{n:'Portal para Pyro',r:340,a:330,t:5,gw:1},'gw-castra':{n:'Portal para Castra',r:340,a:150,t:5,gw:1}},
+    anel:{r:205,n:'Glaciem Ring'},anel2:{r:240,n:'Keeger Belt'}}
+};
+const PLAN_ST=['','hurston','crusader','arccorp','microtech'];
+const RR={HUR:'hurston',CRU:'crusader',ARC:'arccorp',MIC:'microtech'};
+const LEO={HUR:'Everus Harbor',CRU:'Seraphim Station',ARC:'Baijini Point',MIC:'Port Tressler'};
+const PYRO_P=['','pyro1','monox','bloom','pyro4','pyro5','terminus'];
+const CIDADES={lorville:['Stanton','hurston'],area18:['Stanton','arccorp'],orison:['Stanton','crusader'],newbabbage:['Stanton','microtech'],levski:['Nyx','levski'],
+  everus:['Stanton','hurston'],seraphim:['Stanton','crusader'],baijini:['Stanton','arccorp'],tressler:['Stanton','microtech'],ruin:['Pyro','terminus'],checkmate:['Pyro','pyro5'],orbituary:['Pyro','bloom']};
+const bonito = s => String(s||'').replace(/_/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/\s+/g,' ').trim();
+// "Stanton1_Lorville", "OOC_Stanton_2b_Daymar", "RR_HUR_LEO", "RR_JP_StantonPyro", "Nyx_Levski" -> {sis, no, lua, nome}
+function lugar(cod){
+  if (!cod) return null;
+  const c = String(cod).replace(/^OOC_/,''); let m;
+  if ((m = c.match(/^RR_JP_(Stanton|Pyro|Nyx)(\w+)/i))){ const s=cap(m[1]), d=m[2].toLowerCase(); return {sis:s,no:'gw-'+d,nome:(MAPA[s].nos['gw-'+d]||{n:'Portal '+bonito(m[2])}).n}; }
+  if ((m = c.match(/^RR_(HUR|CRU|ARC|MIC)_(\w+)/))) return {sis:'Stanton',no:RR[m[1]],nome:m[2]==='LEO'?LEO[m[1]]:m[1]+'-'+m[2].replace(/^L(\d).*/,'L$1')+' (estação)'};
+  if ((m = c.match(/^RR_P(\d)_(\w+)/))) return {sis:'Pyro',no:PYRO_P[+m[1]],nome:'Estação em órbita de '+MAPA.Pyro.nos[PYRO_P[+m[1]]].n};
+  if ((m = c.match(/^([Ss]tanton|[Pp]yro|[Nn]yx)_?(\d)?([a-f])?(?:_(.+))?$/))){
+    const s=cap(m[1]); let no=null, lua=null;
+    if (m[2]) no = s==='Stanton' ? PLAN_ST[+m[2]] : s==='Pyro' ? PYRO_P[+m[2]] : 'nyx'+m[2];
+    const resto = m[4]||'';
+    if (!no){ const k=resto.toLowerCase().replace(/[^a-z0-9]/g,''); for (const [ck,v] of Object.entries(CIDADES)) if (k.startsWith(ck)&&v[0]===s) no=v[1]; }
+    const L = no && (MAPA[s].luas||{})[no];
+    if (m[3] && L) lua = L[m[3].charCodeAt(0)-97] || null;
+    let nome = bonito(resto) || lua || (no && MAPA[s].nos[no] ? MAPA[s].nos[no].n : s);
+    if (resto && lua && !nome.toLowerCase().includes(lua.toLowerCase())) nome += ' · '+lua;
+    return {sis:s,no,lua,nome};
+  }
+  const k=c.toLowerCase().replace(/[^a-z0-9]/g,'');
+  for (const [ck,v] of Object.entries(CIDADES)) if (k.includes(ck)) return {sis:v[0],no:v[1],nome:bonito(c)};
+  return {sis:null,no:null,nome:bonito(c)};
+}
+function cap(s){ s=String(s).toLowerCase(); return s[0].toUpperCase()+s.slice(1); }
+function ondeNo(sis,no,lua){
+  const N=MAPA[sis].nos[no]; if(!N) return [500,300];
+  const a=N.a*Math.PI/180; let x=500+N.r*Math.cos(a)*1.35, y=300+N.r*Math.sin(a)*.82;
+  if (lua){ const L=MAPA[sis].luas[no]; const i=L.indexOf(lua), b=(i/L.length)*2*Math.PI-1; x+=Math.cos(b)*(N.t+16); y+=Math.sin(b)*(N.t+16); }
+  return [x,y];
+}
+let mapaSis = null, mapaSel = -1, TRILHA = [], LOG_ATUAL = null;
+const ICONE = {local:'📍',quantum:'⚡',nave:'🚀',compra:'🛒'};
+const TIPO_TXT = {local:'Esteve em',quantum:'Chegou por salto quântico em',nave:'Deixou a nave',compra:'Comprou'};
+function quando(h){ try{ const d=new Date(h), hoje=new Date(); const hm=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  return d.toDateString()===hoje.toDateString() ? hm : d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+hm; }catch(e){ return ''; } }
+function desenharMapa(){
+  const g = LOG_ATUAL||{}, atual = lugar((g.local||{}).nome) || (TRILHA[0] && lugar(TRILHA[0].cod));
+  const sisAuto = (atual&&atual.sis) || 'Stanton', sis = mapaSis || sisAuto, S = MAPA[sis];
+  $('mapasis').innerHTML = Object.keys(MAPA).map(s=>`<button data-msis="${s}" class="${s===sis?'sel':''}">${s}${s===sisAuto&&atual&&atual.sis?' ●':''}</button>`).join('');
+  let svg = `<svg viewBox="0 0 1000 600" role="img" aria-label="Mapa esquemático de ${sis}"><defs><radialGradient id="estrela"><stop offset="0" stop-color="#fff6d0"/><stop offset=".4" stop-color="${S.cor}" stop-opacity=".7"/><stop offset="1" stop-color="${S.cor}" stop-opacity="0"/></radialGradient></defs>`;
+  const elip = r => `<ellipse cx="500" cy="300" rx="${r*1.35}" ry="${r*.82}" fill="none" stroke="var(--linha)" stroke-dasharray="2 6"/>`;
+  for (const k of Object.keys(S.nos)) if (!S.nos[k].gw) svg += elip(S.nos[k].r);
+  [S.anel,S.anel2].forEach((an,j)=>{ if (an) svg += `<ellipse cx="500" cy="300" rx="${an.r*1.35}" ry="${an.r*.82}" fill="none" stroke="${S.cor}" stroke-opacity=".14" stroke-width="6"/><text x="500" y="${j? 300+an.r*.82+16 : 300-an.r*.82-8}" text-anchor="middle" class="mrot fraco">${an.n}</text>`; });
+  svg += `<circle cx="500" cy="300" r="34" fill="url(#estrela)"/><text x="500" y="350" text-anchor="middle" class="mrot fraco">${sis}</text>`;
+  for (const [k,N] of Object.entries(S.nos)){ const [x,y]=ondeNo(sis,k);
+    svg += N.gw ? `<path d="M${x} ${y-9} L${x+9} ${y} L${x} ${y+9} L${x-9} ${y}Z" fill="none" stroke="${S.cor}"/><text x="${x}" y="${y+24}" text-anchor="middle" class="mrot">${N.n}</text>`
+                : `<circle cx="${x}" cy="${y}" r="${N.t}" fill="#0a2a3a" stroke="${S.cor}"/><text x="${x}" y="${y+N.t+16}" text-anchor="middle" class="mrot">${N.n}</text>`;
+    for (const lu of ((S.luas||{})[k]||[])){ const [lx,ly]=ondeNo(sis,k,lu); svg += `<circle cx="${lx}" cy="${ly}" r="3" fill="${S.cor}" opacity=".55"><title>${lu}</title></circle>`; } }
+  // marcas da trilha neste sistema (do mais antigo ao mais novo)
+  const pontos = TRILHA.map((t,i)=>({t,i,L:lugar(t.cod)})).filter(p=>p.L&&p.L.sis===sis&&p.L.no);
+  const vistos = {};
+  const unicos = pontos.filter(p=>{ if (p.i===mapaSel) return true; const k=p.L.no+'|'+(p.L.lua||'')+'|'+p.t.tipo; if (vistos[k]) return false; vistos[k]=1; return true; }); // um ícone por lugar e tipo (o mais recente)
+  const conta = {};
+  for (const p of unicos.slice(0,24)){ let [x,y]=ondeNo(sis,p.L.no,p.L.lua); const k=Math.round(x)+','+Math.round(y); const n=conta[k]=(conta[k]||0)+1;
+    const ang=(-90+(n-1)*55)*Math.PI/180, R=(p.L.lua?14:(MAPA[sis].nos[p.L.no]||{t:8}).t+16); x+=Math.cos(ang)*R; y+=Math.sin(ang)*R;
+    svg += `<g class="mpin${p.i===mapaSel?' sel':''}" data-mi="${p.i}"><circle cx="${x}" cy="${y}" r="10" fill="#03101a" stroke="${p.t.tipo==='nave'?'var(--wa)':'var(--holo2)'}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11">${ICONE[p.t.tipo]||'•'}</text><title>${esc(quando(p.t.h)+' · '+lugar(p.t.cod).nome)}</title></g>`; }
+  if (atual && atual.sis===sis && atual.no){ const [x,y]=ondeNo(sis,atual.no,atual.lua);
+    svg += `<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="var(--ok)" stroke-width="2" class="pulso"/><circle cx="${x}" cy="${y}" r="5" fill="var(--ok)"/><text x="${x}" y="${y+((MAPA[sis].nos[atual.no]||{t:8}).t)+34}" text-anchor="middle" class="mrot voce">VOCÊ · ${esc(atual.nome)}</text>`; }
+  const caixa=$('mapasvg'), primeira=!caixa.firstChild; caixa.innerHTML = svg + '</svg>'; if (primeira) caixa.scrollLeft=(caixa.scrollWidth-caixa.clientWidth)/2;
+  $('mapaagora').innerHTML = atual ? `Você está em <b>${esc(atual.nome)}</b>${atual.sis?' · '+esc([atual.no&&MAPA[atual.sis]&&MAPA[atual.sis].nos[atual.no]?MAPA[atual.sis].nos[atual.no].n:'',atual.sis].filter(Boolean).join(', ')):''}` : 'Local atual ainda não apareceu no Game.log (entre numa estação, cidade ou faça um salto).';
+  const shard = (g.servidor||{}).shard;
+  $('mapalista').innerHTML = TRILHA.length ? TRILHA.map((t,i)=>{ const L=lugar(t.cod)||{nome:t.cod};
+    const onde=[L.no&&L.sis&&MAPA[L.sis].nos[L.no]?MAPA[L.sis].nos[L.no].n:'',L.sis].filter(Boolean).join(', ');
+    return `<button class="mitem${i===mapaSel?' sel':''}" data-mi="${i}"><span class="mic">${ICONE[t.tipo]||'•'}</span><span class="mtx"><b>${esc(TIPO_TXT[t.tipo]||'')} ${t.tipo==='nave'||t.tipo==='compra'?esc(t.txt||''):''}${t.tipo==='nave'?' em':''}${t.tipo==='compra'?' em':''} ${esc(L.nome)}</b><small>${esc(onde)}</small></span><span class="mh num">${quando(t.h)}${shard&&t.shard&&t.shard!==shard?'<i class="outro">outro servidor</i>':''}</span></button>`; }).join('')
+    : '<div class="vazio">Ainda não há locais registrados. Eles aparecem conforme você entra em estações, cidades, faz saltos quânticos ou sai da nave.</div>';
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-msis]'); if (s){ mapaSis = s.dataset.msis; desenharMapa(); return; }
+  const it = e.target.closest('[data-mi]'); if (it){ const i=+it.dataset.mi; mapaSel = mapaSel===i?-1:i; const L=lugar(TRILHA[i].cod); if (L&&L.sis) mapaSis=L.sis; desenharMapa();
+    if (it.tagName==='BUTTON') $('mapasvg').scrollIntoView({behavior:'smooth',block:'nearest'}); }
+});
+function atualizarTrilha(g){
+  LOG_ATUAL = g; TRILHA = (g && g.trilha) || [];
+  const ult = TRILHA.slice(0,4).map((t,i)=>{ const L=lugar(t.cod)||{nome:t.cod}; return `<div class="linha"><span>${ICONE[t.tipo]||'•'} ${esc(t.tipo==='nave'?'Nave: '+(t.txt||''):L.nome)}</span><b class="num">${quando(t.h)}</b></div>`; }).join('');
+  $('ondeestive').innerHTML = ult ? ult+'<button class="abrirmapa" data-abrirmapa="1">Abrir mapa</button>' : 'nenhum local ainda';
+  $('ondeestive').classList.toggle('vazio', !ult);
+  if (!$('mapa').classList.contains('oculto')) desenharMapa();
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-abrirmapa]')) document.querySelector('#abas button[data-aba=mapa]').click(); });
+// ---------- jogadores (só o que o Game.log cita + perfil público da RSI)
+let JOG = [], jogTimer = null, jogAberto = '';
+async function jogApi(caminho, corpo){
+  const r = await fetch(caminho+(caminho.includes('?')?'&':'?')+'t='+encodeURIComponent(T), corpo?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)}:{cache:'no-store'});
+  return r.json();
+}
+async function jogCarregar(){ try { const d = await jogApi('/api/jogadores'); JOG = d.vistos||[]; jogLista(); } catch(e){} }
+const MARCA = {suspeito:['⚠ suspeito','er'], confiavel:['✓ confiável','ok']};
+function jogLista(){
+  $('jlista').innerHTML = JOG.length ? JOG.map(j=>`<div class="jitem ${j.marca||''}">
+    <button class="jnome" data-jver="${esc(j.handle)}">${j.avatar?`<img src="${esc(j.avatar)}" alt="">`:'<span class="jav">👤</span>'}<span><b>${esc(j.handle)}</b>${j.org?` <small class="jorg">[${esc(j.org)}]</small>`:''}<small>${esc(j.motivo||'')}${j.onde?' · '+esc(lugar(j.onde)?lugar(j.onde).nome:j.onde):''}</small></span></button>
+    <span class="jh num">${j.ultimo?quando(j.ultimo):''}${j.vezes>1?`<small>${j.vezes}×</small>`:''}</span>
+    <span class="jmarcas">${Object.entries(MARCA).map(([k,[t]])=>`<button data-jmarca="${k}" data-jh="${esc(j.handle)}" class="${j.marca===k?'sel '+k:''}" title="${t}">${t.split(' ')[0]}</button>`).join('')}<button data-jrem="${esc(j.handle)}" title="Tirar da lista">✕</button></span></div>`).join('')
+    : '<div class="vazio">Ninguém ainda. Os nomes entram aqui quando o Game.log cita outro jogador (ex.: você entrou na tripulação da nave dele) ou quando você consulta alguém acima.</div>';
+}
+async function jogPerfil(h, forcar){
+  jogAberto = h; const box = $('jperfil'); box.hidden = false; box.innerHTML = '<div class="vazio">Consultando a página pública da RSI…</div>';
+  try {
+    const r = await jogApi('/api/rsi?handle='+encodeURIComponent(h)+'&guardar=1'+(forcar?'&forcar=1':''));
+    if (!r.ok){ box.innerHTML = `<div class="vazio">${esc(r.erro||'não encontrado')}</div>`; return; }
+    const p = r.dados, o = p.org||{}, j = JOG.find(x=>x.handle.toLowerCase()===(p.handle||h).toLowerCase())||{};
+    box.innerHTML = `<div class="jcard">${p.avatar?`<img class="javatar" src="${esc(p.avatar)}" alt="">`:''}<div>
+      <h3>${esc(p.nome||p.handle)} <small>${esc(p.handle||h)}</small></h3>
+      ${p.selo?`<div class="jsel">${esc(p.selo)}</div>`:''}
+      <div class="jdados">${[['Alistado desde',p.alistado],['País/estado',p.local],['Idiomas',p.idiomas],['Registro',p.registro]].filter(x=>x[1]).map(x=>`<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join('')}</div>
+      <div class="jorgbox">${o.oculta?'<b>Organização principal oculta</b> pelo próprio jogador.':o.sid?`${o.logo?`<img src="${esc(o.logo)}" alt="">`:''}<div><b>${esc(o.nome||o.sid)}</b> <small>[${esc(o.sid)}]</small><br><small>${[o.rank&&('cargo: '+o.rank),o.membros&&(o.membros.toLocaleString('pt-BR')+' membros'),o.compromisso,o.foco&&o.foco.length&&('foco: '+o.foco.join(' e '))].filter(Boolean).map(esc).join(' · ')}</small></div>`:'Sem organização principal.'}</div>
+      ${o.foco&&o.foco.some(f=>/pira|bounty|mercen|security/i.test(f))?`<div class="javiso">Foco da organização: ${esc(o.foco.join(' e '))}. ${o.foco.some(f=>/pira/i.test(f))?'Piratas costumam atacar cargueiros e mineradores.':'Pode ser caçador de recompensas ou segurança.'}</div>`:''}
+      <div class="jacoes">${Object.entries(MARCA).map(([k,[t]])=>`<button data-jmarca="${k}" data-jh="${esc(p.handle||h)}" class="${j.marca===k?'sel '+k:''}">${t}</button>`).join('')}
+        <a href="https://robertsspaceindustries.com/citizens/${encodeURIComponent(p.handle||h)}" target="_blank" rel="noopener">Ver na RSI ↗</a>${o.sid?` <a href="https://robertsspaceindustries.com/orgs/${encodeURIComponent(o.sid)}" target="_blank" rel="noopener">Organização ↗</a>`:''}
+        <button data-jatual="${esc(p.handle||h)}">Atualizar</button></div>
+      <small class="jfonte">Página pública da RSI · lida em ${esc(r.quando||'')}</small></div></div>`;
+    jogCarregar();
+  } catch(e){ box.innerHTML = '<div class="vazio">Não consegui consultar agora.</div>'; }
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-jver],[data-jmarca],[data-jrem],[data-jatual],#jbuscar'); if (!b) return;
+  if (b.id==='jbuscar'){ const h=$('jbusca').value.trim(); if (h) jogPerfil(h); return; }
+  if (b.dataset.jver){ jogPerfil(b.dataset.jver); $('jperfil').scrollIntoView({behavior:'smooth',block:'nearest'}); return; }
+  if (b.dataset.jatual){ jogPerfil(b.dataset.jatual, true); return; }
+  if (b.dataset.jrem){ const d = await jogApi('/api/jogadores', {handle:b.dataset.jrem, remover:true}); JOG=d.vistos||[]; jogLista(); return; }
+  if (b.dataset.jmarca){ const j = JOG.find(x=>x.handle.toLowerCase()===b.dataset.jh.toLowerCase())||{};
+    const d = await jogApi('/api/jogadores', {handle:b.dataset.jh, marca: j.marca===b.dataset.jmarca?'':b.dataset.jmarca}); JOG=d.vistos||[]; jogLista();
+    if (jogAberto && jogAberto.toLowerCase()===b.dataset.jh.toLowerCase()) document.querySelectorAll('#jperfil [data-jmarca]').forEach(x=>{ const jj=JOG.find(y=>y.handle.toLowerCase()===b.dataset.jh.toLowerCase())||{}; x.className = jj.marca===x.dataset.jmarca?'sel '+x.dataset.jmarca:''; }); }
+});
+document.addEventListener('keydown', e => { if (e.key==='Enter' && e.target.id==='jbusca') $('jbuscar').click(); });
+// ---------- leitor de nomes na tela (OCR do Windows, igual ao da mineração)
+let ON = null, onTela = null, onArr = null, onUltimo = null, onAjuste = false;
+async function onGet(){ try { ON = await jogApi('/api/ocr-nomes'); onPintar(); } catch(e){} }
+async function onPost(c){ try { ON = await jogApi('/api/ocr-nomes', c); onPintar(); if (c.regiao) onPrevia(); } catch(e){} }
+async function onImg(nome){ const r = await fetch('/api/ocr-nomes/'+nome+'?t='+encodeURIComponent(T),{cache:'no-store'}); if(!r.ok){ const j=await r.json().catch(()=>({})); throw new Error(j.erro||r.status); } return URL.createObjectURL(await r.blob()); }
+async function onPrint(){ $('onmsg').textContent='tirando print…'; try { onTela = await onImg('tela.jpg'); $('onmsg').textContent=''; onPintar(); } catch(e){ $('onmsg').textContent='não deu: '+e.message; } }
+async function onPrevia(){ try { $('onprev').src = await onImg('previa.png'); } catch(e){} }
+function onPintar(){
+  const o = ON; if (!o) return;
+  $('onestado').innerHTML = !o.disponivel ? `Leitor indisponível: faltam ${esc(o.falta)}. Abra o app pelo iniciar.bat.`
+    : `<button data-on="${o.ativo?'off':'on'}" class="${o.ativo?'sel':''}">${o.ativo?'Ligado · desligar':'Ligar leitor de nomes'}</button> <button data-onajuste="1">${onAjuste?'Fechar ajustes':'Ajustar área'}</button>
+       <small>${o.ativo?`lendo a cada 1 s · ${o.leituras} leituras${o.candidatos&&o.candidatos.length?' · vendo: '+o.candidatos.map(esc).join(', '):''}${o.fila&&o.fila.length?' · consultando: '+o.fila.map(esc).join(', '):''}`:''}${o.erro?' · <span class="err">'+esc(o.erro)+'</span>':''}</small>`;
+  $('onrecentes').innerHTML = (o.recentes||[]).map(x=>`<button class="onchip" data-jver="${esc(x.handle)}">${esc(x.handle)} <small>${quando(x.quando)}</small></button>`).join('');
+  if ($('ondiag') && $('ondiag').open) $('ondiagc').innerHTML =
+    `<div><b>Descartados</b> ${(o.descartes||[]).length?'':'<small>nenhum</small>'}</div>`+(o.descartes||[]).map(d=>`<div>• ${esc(d.texto)} <small style="color:var(--mu)">${esc(d.motivo)}${d.quando?' · '+esc(d.quando):''}</small></div>`).join('')+
+    `<div style="margin-top:6px"><b>Texto lido na área</b> <small style="color:var(--mu)">(se um nome não aparece aqui, aumente a área ou mire mais perto)</small></div><pre style="white-space:pre-wrap;margin:4px 0;max-height:180px;overflow:auto">${esc((o.linhas_ocr||[]).join('\n'))||'—'}</pre>`;
+  $('onajuste').hidden = !onAjuste;
+  const chave = onTela+'|'+JSON.stringify(o.regiao);
+  if (onAjuste && !onArr && $('onpick').dataset.k !== chave){ $('onpick').dataset.k = chave; const r=o.regiao; $('onpick').innerHTML = (onTela?`<img src="${onTela}" alt="Print da tela" draggable="false">`:'<div class="vazio">Sem print ainda</div>')+`<div class="ocrbox" id="onbox" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%"></div>`; }
+  // nome novo lido na tela: preenche a busca e abre o perfil
+  const q = o.ultimo && o.ultimo.quando || '';
+  if (onUltimo === null) onUltimo = q;   // o que já estava lido ao abrir a aba não abre sozinho
+  else if (q && q !== onUltimo){ onUltimo = q; $('jbusca').value = o.ultimo.handle; jogPerfil(o.ultimo.handle); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-on],[data-onajuste],[data-onpre],[data-onprint],[data-onmon]'); if (!b) return;
+  if (b.dataset.on) onPost({ativo: b.dataset.on==='on'});
+  else if (b.dataset.onajuste){ onAjuste = !onAjuste; $('onpick').dataset.k=''; onPintar(); if (onAjuste) onPrevia(); }
+  else if (b.dataset.onprint) onPrint();
+  else if (b.dataset.onmon) onPost({monitor: (ON.monitor%3)+1});
+  else if (b.dataset.onpre){ const P={mira:{x:30,y:20,w:40,h:45},acima:{x:38,y:10,w:24,h:30},largo:{x:20,y:10,w:60,h:55},toda:{x:0,y:0,w:100,h:100}}; onPost({regiao:P[b.dataset.onpre]}); }
+});
+document.addEventListener('pointerdown', e => { const p=e.target.closest('#onpick'); if(!p||!onTela) return; e.preventDefault();
+  const r=p.getBoundingClientRect(), pt=ev=>[(ev.clientX-r.left)/r.width*100,(ev.clientY-r.top)/r.height*100].map(v=>Math.max(0,Math.min(100,v)));
+  onArr={a:pt(e),pt}; try{p.setPointerCapture(e.pointerId)}catch(err){} });
+const onCaixa=(a,b)=>({x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.abs(a[0]-b[0]),h:Math.abs(a[1]-b[1])});
+document.addEventListener('pointermove', e => { if(!onArr) return; const c=onCaixa(onArr.a,onArr.pt(e)), bx=$('onbox'); if(bx) Object.assign(bx.style,{left:c.x+'%',top:c.y+'%',width:c.w+'%',height:c.h+'%'}); });
+document.addEventListener('pointerup', e => { if(!onArr) return; const c=onCaixa(onArr.a,onArr.pt(e)); onArr=null; if(c.w>=2&&c.h>=2) onPost({regiao:c}); else onPintar(); });
+// ---------- leitor de assinatura (mineração)
+let TAB = null;
+fetch('dados/assinaturas.json').then(r=>r.json()).then(d=>{TAB=d}).catch(()=>{});
+function minerio(v){ if(!TAB||!v) return ''; const out=[];
+  for (const t of ['nave','roc','mao','salvage']) { const c=TAB[t]; if(!c) continue;
+    for (const g of c.grupos) if (v % g.base === 0){ const k=v/g.base; if (k>=c.min && k<=c.max)
+      out.push(t==='nave'?((TAB.pt||{})[g.minerios[0]]||g.minerios[0])+' ×'+k : t==='salvage'?'Salvage: '+k+' peça'+(k>1?'s':'') : (t==='roc'?'Gema de ROC':'Gema de mão')+' ×'+k); } }
+  for (const d of (TAB.destrocos||[])) if (d.v===v) out.push(d.nome);
+  return out.join(' ou ') || 'nada conhecido com esse número'; }
+async function lerAssinatura(){
+  try { const r = await fetch('/api/ocr?t='+encodeURIComponent(T),{cache:'no-store'}); if(!r.ok) throw 0; const o = await r.json();
+    const el=$('assin'); el.classList.toggle('vazio', !o.valor);
+    el.innerHTML = !o.disponivel ? 'Leitor indisponível (faltam bibliotecas). Abra pelo iniciar.bat.' : !o.ativo ? 'Leitor desligado. Ligue em Mineração › Leitor de assinatura.'
+      : o.valor ? `<b class="num">${fmt(o.valor)}</b><div class="res">${esc(minerio(o.valor))}</div><small style="color:var(--mu)">lido há ${fmt(o.idade)} s</small>` : 'Lendo a tela… aperte TAB e mire na rocha.';
+  } catch(err){ $('assin').textContent = 'Leitor indisponível.'; }
+}
+// ---------- fluxo
+function conectar(){
+  const es = new EventSource('/api/fluxo?t='+encodeURIComponent(T));
+  es.onmessage = ev => { try { render(JSON.parse(ev.data)); } catch(err){ console.log(err); } };
+  es.onerror = () => { $('dot').classList.remove('on'); $('nave').textContent='painel desconectado — tentando…'; };
+}
+// ---------- ações
+let aceitas = new Set();
+async function carregarAcoes(){
+  const r = await fetch('/api/acoes?t='+encodeURIComponent(T)); if (r.status===401){ $('listaacoes').textContent='Link sem token válido. Use o link exibido no terminal.'; return; }
+  const d = await r.json();
+  aceitas = new Set((d.jogo||[]).map(a=>a.action_name));
+  const teclas = d.teclas || {}, temTeclas = Object.keys(teclas).length > 0;
+  const perig = new Set(d.catalogo.perigosas);
+  const conhecidas = new Set();
+  let html = '';
+  for (const g of d.catalogo.grupos){
+    html += `<div class="grupo" data-ctx="${/a pé|emote/i.test(g.nome)?'pe':'nave'}"><h3>${g.nome}</h3><div class="bts">`;
+    for (const [a, rot] of Object.entries(g.acoes)){
+      conhecidas.add(a);
+      const tk = teclas[a], semTecla = temTeclas && !tk && !aceitas.size;
+      const off = (aceitas.size && !aceitas.has(a)) || semTecla;
+      const rep = (d.catalogo.repetir||{})[a];
+      html += `<button data-a="${a}" ${rep?`data-rep="${rep}"`:''} class="${perig.has(a)?'perigo':''}" ${off?`disabled title="${semTecla?'sem tecla no seu perfil do jogo':'não disponível nesta versão'}"`:''}>${rot}<small class="tk">${tk?esc(tk):semTecla?'sem tecla':''}</small></button>`;
+    }
+    html += '</div></div>';
+  }
+  const extras = [...aceitas].filter(a=>!conhecidas.has(a));
+  if (extras.length){ html += `<div class="grupo"><h3>Outras (novas no jogo)</h3><div class="bts">${extras.map(a=>`<button data-a="${a}">${a}</button>`).join('')}</div></div>`; }
+  if (!aceitas.size) html = (temTeclas
+      ? '<p class="nota">Os botões apertam no PC as teclas do seu perfil do jogo. Deixe o Star Citizen em primeiro plano.</p>'
+      + (d.erro_teclas ? `<p class="nota">Só li as teclas que você personalizou; as teclas padrão do jogo falharam (${esc(d.erro_teclas)}).</p>` : '')
+      : `<p class="vazio">Não consegui ler as teclas do jogo${d.erro_teclas?' ('+esc(d.erro_teclas)+')':''}. Abra o jogo uma vez e reabra o app.</p>`) + html;
+  const barra = `<div class="ctxbar" role="group" aria-label="Quais comandos mostrar">
+      ${[['auto','Automático'],['nave','Nave'],['pe','A pé'],['todos','Todos']].map(([k,r])=>`<button data-ctx="${k}" class="${ctxEscolha===k?'sel':''}">${r}</button>`).join('')}
+      <span id="ctxinfo"></span><button id="semtecla">${mostrarSem?'Esconder sem tecla':'Mostrar sem tecla'}</button><button id="telacheia" title="Tela cheia">⛶ Tela cheia</button></div>`;
+  $('listaacoes').innerHTML = barra + '<p id="ultacao" class="ultacao">Toque num botão: a resposta do jogo aparece aqui.</p>' + html; $('listaacoes').classList.remove('vazio');
+  aplicarCtx(); pintarAcoes(ultimoQ); pintarRepeticao();
+}
+// ---------- estado atual nos botões (o que a telemetria informa)
+function estadoAcoes(q){
+  const vs=get(q,'vehicle.state')||{}, fs=get(vs,'flight.state')||{}, cf=get(vs,'flight.settings')||{}, pw=vs.power||{}, pt=vs.doors||{};
+  if (!vs.class_name) return {};
+  const dep = v => { v=String(v||''); return /DEPLOYING|RETRACTING/.test(v) ? {t:true,txt:/DEPLOYING/.test(v)?'baixando…':'recolhendo…'} : /DEPLOYED/.test(v) ? {on:true,txt:'baixado'} : /RETRACTED/.test(v) ? {on:false,txt:'recolhido'} : null; };
+  const lig = (v, sim='ligado', nao='desligado') => v===undefined||v===null ? null : {on:!!v, txt:v?sim:nao};
+  const at = k => cf[k] ? !!cf[k].active : undefined;
+  const par = (base, v, sim, nao) => { const e=lig(v,sim,nao); if(!e) return {}; return {[base]:e, [base+'_on']:{on:e.on,txt:e.txt}, [base+'_off']:{on:!e.on,txt:e.txt}}; };
+  const r = {};
+  const g = dep(fs.gear); if (g){ r.v_toggle_landing_system=g; r.v_deploy_landing_system={...g,on:g.t?null:g.on}; r.v_retract_landing_system={...g,on:g.t?null:!g.on}; }
+  const vt = dep(fs.vtol); if (vt){ r.v_vtol_toggle=vt; r.v_vtol_on={...vt,on:vt.t?null:vt.on}; r.v_vtol_off={...vt,on:vt.t?null:!vt.on}; }
+  const tr = dep(fs.transformation); if (tr){ r.v_transform_cycle=tr; r.v_transform_deploy={...tr,on:tr.t?null:tr.on}; r.v_transform_retract={...tr,on:tr.t?null:!tr.on}; }
+  Object.assign(r, par('v_lights', vs.lights_enabled, 'acesas', 'apagadas'));
+  r.v_lights_on = r.v_lights_on; r.v_lights_off = r.v_lights_off;
+  const dc = at('ifcs_coupled'); if (dc!==undefined){ const e={on:!dc,txt:dc?'acoplado':'desacoplado'}; r.v_ifcs_vector_decoupling_toggle=e; r.v_ifcs_vector_decoupling_on={on:!dc,txt:e.txt}; r.v_ifcs_vector_decoupling_off={on:dc,txt:e.txt}; }
+  const gs = at('ifcs_g_safe'); if (gs!==undefined){ r.v_ifcs_toggle_gforce_safety=lig(gs); r.v_ifcs_gsafe_on={on:gs,txt:gs?'ligado':'desligado'}; r.v_ifcs_gsafe_off={on:!gs,txt:gs?'ligado':'desligado'}; }
+  if (at('ifcs_proximity_assist')!==undefined) r.v_ifcs_proximity_assist_toggle=lig(at('ifcs_proximity_assist'));
+  if (at('ifcs_esp')!==undefined) r.v_ifcs_toggle_esp=lig(at('ifcs_esp'));
+  r.v_flight_advanced_hud_toggle = lig(cf.advanced_hud_enabled_scm || cf.advanced_hud_enabled_nav);
+  r.v_light_amplification_toggle = lig(cf.flight_light_amplification || get(q,'turret.light_amplification'));
+  // energia
+  const e = (base, v) => { const x=lig(v); if(!x) return; r['v_power_toggle'+base]=x; r['v_power_set'+base+'_on']={on:x.on,txt:x.txt}; r['v_power_set'+base+'_off']={on:!x.on,txt:x.txt}; };
+  if ('powerplants' in pw){ const x=lig(pw.powerplants); r.v_power_toggle=x; r.v_power_set_on={on:x.on,txt:x.txt}; r.v_power_set_off={on:!x.on,txt:x.txt}; }
+  if ('shield_generators' in pw) e('_shields', pw.shield_generators);
+  if ('engines' in pw) e('_thrusters', pw.engines);
+  if ('weapons' in pw) e('_weapons', pw.weapons);
+  // portas
+  const po=String(pt.open_state||''), pl=String(pt.lock_state||'');
+  if (/OPENED|CLOSED/.test(po)){ const ab=/OPENED/.test(po); const t=ab?'abertas':'fechadas'; r.v_toggle_all_doors={on:ab,txt:t}; r.v_open_all_doors={on:ab,txt:t}; r.v_close_all_doors={on:!ab,txt:t}; }
+  if (/LOCKED/.test(pl)){ const tv=!/UNLOCKED/.test(pl); const t=tv?'trancadas':'destrancadas'; r.v_lock_all_doors={on:tv,txt:t}; r.v_unlock_all_doors={on:!tv,txt:t}; }
+  return r;
+}
+let repetindo = {};
+function pintarRepeticao(){
+  document.querySelectorAll('#listaacoes button[data-rep]').forEach(b=>{
+    const on = !!repetindo[b.dataset.a]; b.classList.toggle('repetindo', on);
+    let s=b.querySelector('small.st'); if(!s){ s=document.createElement('small'); s.className='st'; b.appendChild(s); }
+    const seg = String(b.dataset.rep).replace('.',',');
+    s.textContent = on ? `repetindo a cada ${seg} s` : `toque: repetir a cada ${seg} s`;
+  });
+}
+function pintarAcoes(q){
+  if ($('acoes').classList.contains('oculto')) return;
+  const st = estadoAcoes(q);
+  document.querySelectorAll('#listaacoes button[data-a]:not([data-rep])').forEach(b=>{
+    const e = st[b.dataset.a]; let s = b.querySelector('small.st');
+    b.classList.toggle('ativo', !!(e && e.on===true)); b.classList.toggle('transito', !!(e && e.t)); b.classList.toggle('inativo', !!(e && e.on===false));
+    if (!e){ if (s) s.remove(); return; }
+    if (!s){ s=document.createElement('small'); s.className='st'; b.appendChild(s); }
+    s.textContent = e.txt || '';
+  });
+}
+// ---------- comandos por situação (a pé / na nave), automático pela telemetria
+let ctxEscolha = (()=>{try{return localStorage.getItem('vg-ctx')||'auto'}catch(e){return 'auto'}})(), ctxJogo = null;
+function ctxDoQuadro(q){ const l=String(get(q,'actor.state.locomotion')||''); if(/SEATED/.test(l)||get(q,'vehicle.state.class_name')) return 'nave'; if(/ON_FOOT|EVA/.test(l)) return 'pe'; return null; }
+let mostrarSem = false;
+function aplicarCtx(){
+  const ef = ctxEscolha==='auto' ? (ctxJogo||'todos') : ctxEscolha;
+  document.querySelectorAll('#listaacoes .grupo[data-ctx]').forEach(g=>{
+    g.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('oculto', !mostrarSem && b.disabled));
+    const vazio = !g.querySelector('button[data-a]:not(.oculto)');
+    g.classList.toggle('oculto', (ef!=='todos' && g.dataset.ctx!==ef) || vazio);
+  });
+  document.querySelectorAll('#listaacoes .ctxbar button[data-ctx]').forEach(b=>b.classList.toggle('sel', b.dataset.ctx===ctxEscolha));
+  const i=$('ctxinfo'); if(i) i.textContent = ctxEscolha==='auto' ? (ctxJogo==='nave'?'● você está na nave':ctxJogo==='pe'?'● você está a pé':'sem leitura do jogo: mostrando todos') : '';
+}
+// tela cheia: usa a do navegador quando existe; no iPhone (sem essa função) amplia dentro do app
+let cheia = false;
+const EMBED = !!P.get('embed') && window.parent !== window;
+function marcarCheia(on){
+  cheia = on;
+  document.body.classList.toggle('pseudo-cheia', on && !document.fullscreenElement);
+  if (EMBED) window.parent.postMessage({vg:'telacheia', on}, '*');
+  const b=$('telacheia'); if(b) b.textContent = on ? '✕ Sair da tela cheia' : '⛶ Tela cheia';
+}
+async function telaCheia(){
+  if (cheia){ try{ if(document.fullscreenElement) await document.exitFullscreen(); }catch(e){} marcarCheia(false); return; }
+  if (document.fullscreenEnabled){
+    try{ await document.documentElement.requestFullscreen({navigationUI:'hide'}); marcarCheia(true); return; }catch(e){}
+  }
+  marcarCheia(true);   // iPhone/iPad: ocupa a tela toda dentro do app
+}
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && cheia && !document.body.classList.contains('pseudo-cheia')) marcarCheia(false); });
+$('listaacoes').addEventListener('click', ev => {
+  const c = ev.target.closest('.ctxbar button[data-ctx]'); if (c){ ctxEscolha=c.dataset.ctx; try{localStorage.setItem('vg-ctx',ctxEscolha)}catch(e){} aplicarCtx(); return; }
+  if (ev.target.closest('#telacheia')) telaCheia();
+  const m = ev.target.closest('#semtecla'); if (m){ mostrarSem=!mostrarSem; m.textContent = mostrarSem?'Esconder sem tecla':'Mostrar sem tecla'; aplicarCtx(); }
+});
+const armados = {};
+$('listaacoes').addEventListener('click', async ev => {
+  const b = ev.target.closest('button[data-a]'); if (!b) return;
+  const a = b.dataset.a;
+  if (b.dataset.rep){  // liga/desliga a repetição automática
+    const ligar = !repetindo[a];
+    try { const r = await fetch('/api/repetir',{method:'POST',headers:{'Content-Type':'application/json','X-Token':T},body:JSON.stringify({acao:a,ativo:ligar})}); const d = await r.json();
+      if (d.status==='OK'){ for (const k of Object.keys(repetindo)) if (k.split('@')[0]===a.split('@')[0]) delete repetindo[k]; if (d.repetindo) repetindo[a]=+b.dataset.rep; pintarRepeticao();
+        ultimo(b.firstChild.textContent.trim(), d.repetindo ? `repetindo a cada ${String(b.dataset.rep).replace('.',',')} s (toque de novo para parar)` : 'repetição desligada'); toast(d.repetindo?'repetição ligada':'repetição desligada'); }
+      else ultimo(a, d.status); } catch(err){ ultimo(a,'sem resposta do app'); }
+    return;
+  }
+  let confirmar = false;
+  if (b.classList.contains('perigo')){
+    if (!armados[a]){ armados[a]=true; b.classList.add('armado'); b.dataset.orig=b.innerHTML; b.textContent='TOQUE DE NOVO'; setTimeout(()=>{armados[a]=false;b.classList.remove('armado');b.innerHTML=b.dataset.orig;},3000); return; }
+    confirmar = true; armados[a]=false; b.classList.remove('armado'); b.innerHTML=b.dataset.orig;
+  }
+  let r, d={};
+  try { r = await fetch('/api/acao',{method:'POST',headers:{'Content-Type':'application/json','X-Token':T},body:JSON.stringify({acao:a,confirmar})}); d = await r.json().catch(()=>({})); }
+  catch(err){ ultimo(a,'sem resposta do app ('+err.message+')'); b.classList.add('falha'); setTimeout(()=>b.classList.remove('falha'),900); return; }
+  ultimo(a, d.status==='OK' && d.via==='teclado' ? `apertou ${d.tecla}${d.segurou_s>=0.3?' (segurou '+fmt(d.segurou_s,1)+' s)':''}` : (d.status||('HTTP '+r.status)) + (d.detalhe?' · '+d.detalhe:''));
+  const s = String(d.status||r.status).replace(/^.*STATUS_/,'');
+  const ok = s==='OK';
+  b.classList.add(ok?'ok':'falha'); setTimeout(()=>b.classList.remove('ok','falha'),900);
+  toast(({OK:'✓ ok',FILTERED:'bloqueado agora',MAP_INACTIVE:'indisponível nesta posição (sentado/a pé)',FAILED:'falhou',JOGO_DESCONECTADO:'jogo desconectado',JOGO_FORA_DE_FOCO:'deixe o jogo em primeiro plano no PC',SEM_TECLA:'ação sem tecla no seu perfil',SEM_SUPORTE:'o jogo não aceita comandos externos nesta versão'})[s] || s);
+});
+// ---------- abas
+document.querySelectorAll('#abas button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#abas button').forEach(x=>x.classList.toggle('sel', x===b));
+  for (const id of ['painel','acoes','mapa','jogadores','bruto']) $(id).classList.toggle('oculto', id!==b.dataset.aba);
+  $('alertas').classList.toggle('oculto', b.dataset.aba!=='painel');
+  document.body.classList.toggle('modo-acoes', b.dataset.aba==='acoes');
+  if (b.dataset.aba!=='acoes' && cheia) telaCheia();
+  if (b.dataset.aba==='acoes') carregarAcoes();
+  if (b.dataset.aba==='mapa') desenharMapa();
+  clearInterval(jogTimer); if (b.dataset.aba==='jogadores'){ jogCarregar(); onGet(); let n=0; jogTimer=setInterval(()=>{ onGet(); if(++n%7===0) jogCarregar(); },1500); }
+});
+if (['acoes','mapa','jogadores'].includes(P.get('aba'))) document.querySelector(`#abas button[data-aba=${P.get('aba')}]`).click();
+conectar();
+lerAssinatura(); setInterval(lerAssinatura, 1500);
+</script>
+</body>
+</html>

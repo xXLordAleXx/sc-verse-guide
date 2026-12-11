@@ -1735,7 +1735,8 @@
 "pyro_extra": 6,
 "carga_base": 4,
 "carga_por_scu": 0.02,
-"carga_max": 25
+"carga_max": 25,
+"ate_origem": 8
 },
 "perda": {
 "baixo": 0.02,

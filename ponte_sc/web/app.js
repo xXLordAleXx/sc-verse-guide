@@ -23,6 +23,7 @@ const fmt=n=>n==null?"—":n.toLocaleString("pt-BR");
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 let ship=ls("vg-ship")||"prospector", svShip=ls("vg-sv")||"vulture", cbShip=ls("vg-cb")||"gladius", cbModo="Todos", cbSub="naves", trShip=ls("vg-tr")||"c2-hercules", trSub="mapa", trSort=[2,-1], fpSub="loadouts", msSub="todas", cbCat="";
 let CAT=null, catErro="", msF={q:"",tipo:"",sis:"",leg:"",cx:false};
+let UPD=null; // aviso de versão nova (catalogo/atualizacao.json)
 let newsCat="Tudo", sortK=2, sortD=-1, mSub="naves", svSub="naves", pingVal="6340";
 
 // ---------- estado ao vivo (Ponte SC)
@@ -402,13 +403,20 @@ function missoes(){
   <section ${msSub!=="videos"?"hidden":""}><h2>Vídeos recentes</h2><p class="meta">Cada link abre o YouTube filtrado para vídeos publicados este mês, para não cair em conteúdo de patch antigo.</p>
    <div class="ships">${M2.videos.map(v=>`<article class="panel ship"><h3><a href="${yt(v[1])}" target="_blank" rel="noopener">▶ ${esc(v[0])}</a></h3><p class="meta">Busca: ${esc(v[1])}</p></article>`).join("")}</div></section>`}
 
+// ---------- aviso de atualização (o app no PC confere o GitHub Releases; sem ele não aparece)
+function updHTML(){const u=UPD;if(!u||!u.disponivel||ls("vg-upd-ok")===u.versao)return"";
+  return `<div class="upd" role="status"><span class="upd-i" aria-hidden="true">⬆</span><p><b>Atualização disponível: versão ${esc(u.versao)}</b><small>Você está na ${esc(u.instalada)}. O instalador roda por cima e mantém suas configurações. · <a href="${esc(u.pagina)}" target="_blank" rel="noopener">O que mudou</a></small></p>
+  <a class="upd-b" href="${esc(u.baixar)}" target="_blank" rel="noopener">Baixar</a><button class="upd-x" id="updok" title="Esconder até a próxima versão" aria-label="Esconder aviso">✕</button></div>`}
+function updCarregar(){if(location.protocol==="file:")return;
+  fetch("catalogo/atualizacao.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const antes=JSON.stringify(UPD);UPD=j;if(atual==="inicio"&&antes!==JSON.stringify(UPD))render()}).catch(()=>{})}
+
 // ---------- início (notícias)
 function home(){
   const N=D.noticias,CATC=N.cores;
   const cats=["Tudo",...Object.keys(CATC).filter(c=>N.noticias.some(n=>n.cat===c))];
   const list=N.noticias.filter(n=>newsCat==="Tudo"||n.cat===newsCat).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const d=s=>{const[y,m,dd]=String(s).split("-");return dd&&m?`${dd}/${m}`:esc(s)};
-  return `<div class="hero"><div><h1>O que está acontecendo no verso</h1><p>Resumo das notícias, patches e discussões da comunidade, sem enrolação.</p><div class="note">Atualizado em ${esc(N.atualizado)} · fontes oficiais e comunidade</div></div>
+  return updHTML()+`<div class="hero"><div><h1>O que está acontecendo no verso</h1><p>Resumo das notícias, patches e discussões da comunidade, sem enrolação.</p><div class="note">Atualizado em ${esc(N.atualizado)} · fontes oficiais e comunidade</div></div>
   <div class="panel"><h3 style="font-size:18px;color:var(--hud)">Status do jogo</h3><div class="status">${N.status.map(x=>`<div><small>${esc(x[0])}</small><b>${esc(x[1])}</b><small>${esc(x[2])}</small></div>`).join("")}</div></div></div>
   <div class="panel ref"><div><h3>Novo no Star Citizen?</h3><p>Crie a conta com o código de indicação e ganhe <b>50.000 UEC</b> de bônus ao comprar um pacote do jogo. Se esquecer, dá para adicionar o código até 24 h depois de criar a conta.</p></div>
   <div class="refbox"><code id="refc">${REF}</code><button class="go" id="copyref">Copiar</button><a class="cta" href="https://robertsspaceindustries.com/enlist?referral=${REF}" target="_blank" rel="noopener">Criar conta com o código</a></div></div>
@@ -508,6 +516,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.ship){ship=b.dataset.ship;ls("vg-ship",ship);render();return}
   if(b.dataset.ore){goFit(b.dataset.ore);return}
   if(b.dataset.catretry){carregarCatalogo(true);render();return}
+  if(b.id==="updok"){if(UPD)ls("vg-upd-ok",UPD.versao);render();return}
   if(b.id==="copyref"){try{navigator.clipboard.writeText(REF).then(()=>{b.textContent="Copiado"},()=>{b.textContent="Selecione e copie"})}catch(err){b.textContent="Selecione e copie"}return}
   if(b.dataset.cat){newsCat=b.dataset.cat;render();return}
   if(b.tagName==="TH"&&b.dataset.k&&b.dataset.k!=="9"){const k=+b.dataset.k;sortD=sortK===k?-sortD:(k===0?1:-1);sortK=k;render()}});
@@ -532,6 +541,6 @@ const carregar=n=>n!=="noticias"||location.protocol==="file:"?carregar0(n):fetch
 Promise.all(["mineracao","salvage","noticias","em-breve","combate","transporte","fps","missoes","missoes-tipos","assinaturas"].map(carregar)).then(([m,s,n,eb,cb,tr,fp,ms,mt,as])=>{
   D.assin=as;D.mineracao=m;D.salvage=s;D.noticias=n;D.embreve=eb;D.combate=cb;D.transporte=tr;D.fps=fp;D.missoes=ms;D.mtipos=mt;
   document.getElementById("patch").textContent=m.patch;
-  render();sondar();setInterval(sondar,3000);ljCarregar();
+  render();sondar();setInterval(sondar,3000);ljCarregar();updCarregar();setInterval(updCarregar,3*3600e3);
 }).catch(err=>{document.getElementById("view").innerHTML=`<div class="panel alert"><h3>Não consegui carregar os dados do guia</h3>Arquivo: ${esc(err.message)}. Abra o SC Verse Guide pelo atalho (ele serve os arquivos) em vez de abrir o index.html direto.</div>`});
 })();

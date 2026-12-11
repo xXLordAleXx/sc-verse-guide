@@ -217,3 +217,14 @@ em button.lj{font-style:italic}
 .ljvars{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .ljvars .ljnave{margin:0}
 a.go{text-decoration:none;display:inline-block}
+/* aviso de atualização (página Início) */
+.upd{display:flex;align-items:center;gap:12px;margin-top:14px;padding:8px 10px 8px 14px;border:1px solid color-mix(in srgb,var(--hud) 55%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--hud) 10%,transparent)}
+.upd-i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--hud) 22%,transparent);color:var(--hud);font-size:14px}
+.upd p{flex:1;min-width:0;margin:0;display:flex;flex-direction:column;gap:2px}
+.upd p b{color:var(--ink);font-size:14px}
+.upd p small{color:var(--mute);font-size:12.5px}
+.upd p small a{color:var(--hud)}
+.upd-b{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:18px;background:var(--hud);color:#071216;font:600 13px Inter,system-ui,sans-serif;text-decoration:none}
+.upd-x{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--mute);cursor:pointer;font-size:14px}
+.upd-x:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+@media(max-width:560px){.upd{flex-wrap:wrap}.upd p{flex-basis:calc(100% - 80px)}.upd-b{margin-left:40px}}

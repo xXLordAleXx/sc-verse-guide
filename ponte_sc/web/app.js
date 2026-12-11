@@ -25,7 +25,7 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 let ship=ls("vg-ship")||"prospector", svShip=ls("vg-sv")||"vulture", cbShip=ls("vg-cb")||"gladius", cbModo="Todos", cbSub="naves", trShip=ls("vg-tr")||"c2-hercules", trSub="mapa", trSort=[2,-1], fpSub="loadouts", msSub="todas", cbCat="";
 let CAT=null, catErro="", msF={q:"",tipo:"",sis:"",leg:"",cx:false};
 let UPD=null; // aviso de versão nova (catalogo/atualizacao.json)
-let newsCat="Tudo", sortK=2, sortD=-1, mSub="naves", svSub="naves", pingVal="6340";
+let newsCat="Tudo", sortK=2, sortD=-1, mSub="naves", svSub="naves";
 
 // ---------- estado ao vivo (Ponte SC)
 const LIVE={servidor:null,token_ok:false,conectado:false,nave:"",classe:"",detectada:null,uec:null};
@@ -48,73 +48,6 @@ const groupOf=n=>M().grupos.find(g=>g.o.includes(n));
 const fitsDe=sh=>sh.f==="S1"?M().fits_s1:sh.f;
 const A=()=>D.assin;
 const nomePT=n=>(A().pt&&A().pt[n])||n;
-const SIG_TIPOS=["nave","roc","mao","salvage"];
-function pingHits(v){const out=[];if(!v||v<1000||!A())return out;
-  SIG_TIPOS.forEach(t=>{const c=A()[t];if(!c)return;c.grupos.forEach(g=>{if(v%g.base===0){const k=v/g.base;if(k>=c.min&&k<=c.max)out.push({t,g,k})}})});
-  (A().destrocos||[]).forEach(d=>{if(d.v===v)out.push({t:"wreck",d,k:1})});return out}
-function hitCurto(x){return x.t==="wreck"?x.d.nome:x.t==="salvage"?`Salvage ×${x.k}`:x.t==="roc"?`Gema de ROC ×${x.k}`:x.t==="mao"?`Gema de mão ×${x.k}`:`${nomePT(x.g.minerios[0])} ×${x.k}`}
-function hitHTML(x){const pl=x.k>1?"s":"";
-  if(x.t==="wreck")return `<div class="hit junk"><div><b>${esc(x.d.nome)}</b><br><small>Nave abandonada inteira para salvage (um destroço só)</small></div><a class="go" href="#salvage">Ver salvage</a></div>`;
-  const n=x.g.minerios;
-  if(x.t==="salvage")return `<div class="hit junk"><div><b>Salvage: ${x.k} peça${pl}</b><br><small>${esc(n.join(" ou "))} · 2.000 cada</small></div><a class="go" href="#salvage">Ver salvage</a></div>`;
-  if(x.t==="mao"||x.t==="roc")return `<div class="hit gem"><div><b>${x.t==="roc"?"Gema de ROC":"Gema de mão (FPS)"}</b><br><small>${x.k} pedra${pl} · ${esc(n.map(nomePT).join(", "))}</small></div></div>`;
-  const o=M().minerios.find(m=>m[0]===n[0]);
-  return `<div class="hit"><div><b>${esc(nomePT(n[0]))}</b>${x.g.comum?' <small>(comum)</small>':''}<br><small>${x.k} rocha${pl} · base ${fmt(x.g.base)}${o?` · ${fmt(o[2])} aUEC/SCU`:""}</small></div><button class="go" data-ore="${esc(n[0])}">Ver fit</button></div>`}
-function renderPing(){
-  const inp=document.getElementById("ping"),box=document.getElementById("res");if(!inp)return;
-  pingVal=inp.value;const v=parseInt(inp.value.replace(/\D/g,""),10);
-  if(!v){box.innerHTML=`<div class="note">Digite o número que aparece no ping (TAB).</div>`;return}
-  const h=pingHits(v);let html="";
-  if(h.length)html=h.map(hitHTML).join("");
-  else html=`<div class="hit junk"><div><b>Nada conhecido com esse número</b><br><small>Confira o número ou aproxime e escaneie de novo (pode ser nave, estação ou jogador)</small></div></div>`;
-  box.innerHTML=html;ocrLinha()}
-
-// ---------- leitor de assinatura (OCR da tela, roda no PC)
-let mSubAntes="naves";
-let OCR=null, ocrTela="", ocrPrev="", ocrUltimo=null, arr=null;
-const ocrOK=()=>LIVE.servidor===true&&T&&location.protocol!=="file:";
-async function ocrGet(){if(!ocrOK())return;try{const r=await fetch("api/ocr?t="+encodeURIComponent(T),{cache:"no-store"});if(r.ok){OCR=await r.json();ocrAplicar()}}catch(e){}}
-async function ocrPost(b){try{const r=await fetch("api/ocr?t="+encodeURIComponent(T),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});if(r.ok){OCR=await r.json();if(atual==="mineracao"&&mSub==="leitor")render();else ocrAplicar();if(b.regiao)ocrPrevia()}}catch(e){}}
-async function ocrImg(nome){const r=await fetch(`api/ocr/${nome}?t=${encodeURIComponent(T)}`,{cache:"no-store"});
-  if(!r.ok){let m="erro "+r.status;try{m=(await r.json()).erro||m}catch(e){}throw new Error(m)}return URL.createObjectURL(await r.blob())}
-async function ocrPrintTela(){const st=document.getElementById("ocrmsg");if(st)st.textContent="Tirando print da tela…";
-  try{if(ocrTela)URL.revokeObjectURL(ocrTela);ocrTela=await ocrImg("tela.jpg");if(atual==="mineracao"&&mSub==="leitor")render()}catch(e){if(st)st.textContent="Não consegui tirar o print: "+e.message}}
-async function ocrPrevia(){try{const u=await ocrImg("previa.png");if(ocrPrev)URL.revokeObjectURL(ocrPrev);ocrPrev=u;const im=document.getElementById("ocrprev");if(im)im.src=u}catch(e){}}
-function ocrResumo(v){const h=pingHits(v);return h.length?h.map(hitCurto).join(" ou "):"sem item conhecido"}
-function ocrAplicar(){
-  if(OCR&&OCR.valor&&OCR.valor!==ocrUltimo){ocrUltimo=OCR.valor;pingVal=String(OCR.valor);const inp=document.getElementById("ping");if(inp&&document.activeElement!==inp){inp.value=pingVal;renderPing()}}
-  ocrLinha();
-  const v=document.getElementById("ocrvivo");if(v)v.innerHTML=ocrVivo();
-  const t=document.getElementById("ocrtexto");if(t&&OCR)t.innerHTML=ocrTextoHTML()}
-function ocrLinha(){const el=document.getElementById("ocrlinha");if(!el)return;
-  if(!ocrOK()){el.innerHTML=`<small>Com o SC Verse Guide aberto no PC, o número pode ser lido da tela sozinho.</small>`;return}
-  if(!OCR){el.innerHTML="";return}
-  el.innerHTML=OCR.ativo?`<span class="ocron">● Scanner lendo a tela</span>${OCR.valor?` · último: <b>${fmt(OCR.valor)}</b>`:""} <button data-ocr="off">Desligar</button> ${mSub==="leitor"?'<button data-fecharleitor="1">Fechar ajustes</button>':'<button data-sub="leitor">Ajustar</button>'}`
-   :`<span>Scanner desligado</span> <button data-ocr="on" ${OCR.disponivel?"":"disabled"}>Ligar scanner</button> ${mSub==="leitor"?'<button data-fecharleitor="1">Fechar ajustes</button>':'<button data-sub="leitor">Ajustar</button>'}`}
-function ocrVivo(){if(!OCR)return "";
-  if(!OCR.ativo)return `Scanner desligado · ligue na aba Scanner do Ao vivo ou em <a href="#mineracao" data-irleitor="1">Mineração › Leitor</a>`;
-  return OCR.valor?`<b>Assinatura ${fmt(OCR.valor)}</b> → ${esc(ocrResumo(OCR.valor))} <small>(há ${Math.round(OCR.idade)} s)</small>`:`● Lendo a tela… aperte TAB e mire na rocha`}
-function ocrTextoHTML(){return `<b>Texto lido:</b> ${OCR.texto?esc(OCR.texto):"<em>nada</em>"}<br><b>Números:</b> ${OCR.lidos.length?OCR.lidos.map(fmt).join(", "):"nenhum"} · leituras: ${OCR.leituras}${OCR.erro?`<br><span class="err">Erro: ${esc(OCR.erro)}</span>`:""}`}
-function leitorView(){
-  const cred=`<p class="note">Ideia do OCRX (PetitCastor, MIT). Valores de assinatura: SCUplift e SCMINER, patch ${esc(A().patch)}. O leitor só tira print de um pedaço da tela e usa o OCR que já vem no Windows; não lê nem mexe no jogo.</p>`;
-  if(!ocrOK())return `<div class="panel"><h3>Abra o SC Verse Guide no PC</h3>O leitor tira print da tela do PC, então precisa do app rodando lá (SCVerseGuide.exe ou iniciar.bat). Depois de ligado, o resultado aparece também no celular.</div>${cred}`;
-  if(!OCR)return `<div class="note">Carregando…</div>`;
-  if(!OCR.disponivel)return `<div class="panel alert"><h3>Faltam peças do leitor</h3>Faltam: ${esc(OCR.falta)}. Feche o app e abra pelo <code>iniciar.bat</code> (ele instala sozinho) ou use o SCVerseGuide.exe novo.</div>${cred}`;
-  const r=OCR.regiao;
-  return `<div class="fecharbar"><button class="go" data-fecharleitor="1">✕ Fechar ajustes</button></div><div class="grid2"><div>
-   <div class="panel"><h3>1. Ligar</h3><p>${OCR.ativo?`<span class="ocron">● Scanner ligado</span>`:"Desligado"}</p><p class="note">É o mesmo interruptor do Scanner (aba Ao vivo › Scanner): ligado, ele lê o número da mineração e também os nomes de jogadores, e continua ligado até você desligar.</p>
-    <button class="go" data-ocr="${OCR.ativo?"off":"on"}">${OCR.ativo?"Desligar scanner":"Ligar scanner"}</button>
-    <p class="note">No jogo, aperte TAB (ping) e mire na rocha. O número da assinatura que aparecer dentro do retângulo é lido e o minério aparece aqui, no Ao vivo e no celular.</p></div>
-   <div class="panel" style="margin-top:14px"><h3>2. Área lida</h3>
-    <div class="seg"><button data-ocrpre="centro">Centro para cima (padrão)</button><button data-ocrpre="largo">Centro largo</button><button data-ocrpre="mira">Perto da mira</button><button data-ocrpre="toda">Tela toda</button></div>
-    <p class="note">Com o jogo aberto, clique em "Tirar print" e arraste sobre a imagem para marcar onde o número costuma aparecer. Área menor = leitura mais certeira.</p>
-    <button data-ocr="tela">Tirar print da tela</button> <span id="ocrmsg" class="note"></span>
-    <div class="ocrpick" id="ocrpick">${ocrTela?`<img src="${ocrTela}" alt="Print da tela" draggable="false">`:`<div class="ocrvazio">Sem print ainda</div>`}<div class="ocrbox" id="ocrbox" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%"></div></div>
-    <small>Região: ${r.x.toFixed(0)}% , ${r.y.toFixed(0)}% · ${r.w.toFixed(0)}% × ${r.h.toFixed(0)}% · monitor ${OCR.monitor}</small> <button data-ocrmon="1">Trocar monitor</button></div>
-  </div><div>
-   <div class="panel"><h3>3. Conferir</h3><p class="note">Prévia do que o leitor enxerga:</p><img id="ocrprev" class="ocrprev" alt="Prévia da área lida" ${ocrPrev?`src="${ocrPrev}"`:""}><br><button data-ocr="previa">Atualizar prévia</button>
-    <div id="ocrtexto" class="ocrtexto">${ocrTextoHTML()}</div></div>
-  </div></div>${cred}`}
 // ---------- onde comprar / alugar (dados da comunidade: UEX Corp)
 let LJ=null,LJre=null,LJk={};
 const NAO_VENDE={deluge:"Não é vendido em loja: sai como recompensa da cadeia de missões do Recco Battaglia, em Levski (Nyx).",overrun:"Não é vendido em loja: sai como recompensa da cadeia de missões do Recco Battaglia, em Levski (Nyx).",clearcut:"Não é vendido em loja: sai como recompensa da cadeia de missões do Recco Battaglia, em Levski (Nyx).",pitman:"Vem instalado de fábrica na Golem e não é vendido separado. Para comprar, compre a Golem.",hart:"Não é vendido em loja: só por crafting (feito para a Salvation).",comer:"Não é vendido em loja: só por crafting (feito para a Salvation)."};
@@ -209,12 +142,11 @@ function oreTable(){
 function simpleTable(head,rows,numCols=[],lkCols=[]){
   return `<div class="scroll"><table class="stack"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,j)=>`<td data-l="${esc(head[j])}"${numCols.includes(j)?' class="n"':""}>${lkCols.includes(j)?lk(c):esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
 function mining(){
-  const subs=[["naves","Fits por nave"],["minerios","Minérios"],["equip","Módulos e gadgets"],["locais","Locais"],["refino","Refino"],["leitor","Leitor de assinatura"]];
-  return `<div class="hero"><div><h1>Mineração</h1><p>Fits recomendados pela comunidade para cada nave, minérios, locais e refino. Use o scanner para identificar o minério pelo número do ping.</p>
+  const subs=[["naves","Fits por nave"],["minerios","Minérios"],["equip","Módulos e gadgets"],["locais","Locais"],["refino","Refino"]];
+  return `<div class="hero"><div><h1>Mineração</h1><p>Fits recomendados pela comunidade para cada nave, minérios, locais e refino. Para identificar o minério pelo número do ping, ligue o Scanner no Ao vivo: o nome aparece na tela do jogo e fica guardado na aba Minérios.</p>
   <div class="note">Sugestões da comunidade · patch ${esc(M().patch)} · revisado em ${esc(M().revisado)}</div></div>
-  <div class="panel scan"><h3>Scanner de ping</h3><label for="ping">Número do sinal desconhecido</label><input id="ping" inputmode="numeric" value="${esc(pingVal)}" autocomplete="off"><div class="res" id="res"></div><div class="ocrlinha" id="ocrlinha"></div></div></div>
+  </div>
   <div class="seg" role="group" aria-label="Assunto">${subs.map(s=>`<button data-sub="${s[0]}" aria-pressed="${mSub===s[0]}">${s[1]}</button>`).join("")}</div>
-  <section ${mSub!=="leitor"?"hidden":""}><h2>Leitor de assinatura</h2>${mSub==="leitor"?leitorView():""}</section>
   <section ${mSub!=="naves"?"hidden":""}><h2>Fits por nave</h2>${shipView()}</section>
   <section ${mSub!=="minerios"?"hidden":""}><h2>Minérios</h2>
    <div class="panel alert" style="margin-bottom:14px"><h3>Quantainium é volátil</h3>Detona cerca de 15 min depois de minerado. Defina a refinaria antes de fraturar e ejete a carga se o timer apertar. Ouratite e Savrilium são difíceis de quebrar, mas não decaem.</div>
@@ -695,7 +627,6 @@ function render(){
   atual=id;
   const V={inicio:home,aovivo,mineracao:mining,salvage,combate,transporte,fps,missoes,blueprints};
   document.getElementById("view").innerHTML=V[id]?V[id]():soon(id);
-  if(id==="mineracao")renderPing();
   if(id==="blueprints")bpMeu()}
 
 // ---------- telemetria: indicador no topo e nave detectada
@@ -748,14 +679,8 @@ async function sondar(){
 
 // ---------- eventos
 document.addEventListener("click",e=>{
-  if(e.target.closest("[data-irleitor]")){mSub="leitor";ocrGet()}
   const b=e.target.closest("button,th");if(!b)return;
-  if(b.dataset.fecharleitor){mSub=mSubAntes&&mSubAntes!=="leitor"?mSubAntes:"naves";render();return}
-  if(b.dataset.sub){if(b.dataset.sub==="leitor"&&mSub==="leitor"){mSub=mSubAntes||"naves";render();return}
-    if(mSub!=="leitor")mSubAntes=mSub;mSub=b.dataset.sub;if(mSub==="leitor"&&!location.hash.includes("mineracao"))location.hash="mineracao";render();if(mSub==="leitor"){ocrGet().then(()=>{if(mSub==="leitor"){render();ocrPrevia()}})}return}
-  if(b.dataset.ocr){const o=b.dataset.ocr;if(o==="on"||o==="off")ocrPost({ativo:o==="on"});else if(o==="tela")ocrPrintTela();else if(o==="previa")ocrPrevia();return}
-  if(b.dataset.ocrpre){const P={centro:{x:42,y:10,w:16,h:42},largo:{x:30,y:10,w:40,h:45},mira:{x:40,y:35,w:20,h:25},toda:{x:0,y:0,w:100,h:100}};ocrPost({regiao:P[b.dataset.ocrpre]});return}
-  if(b.dataset.ocrmon){ocrPost({monitor:(OCR.monitor%3)+1});return}
+  if(b.dataset.sub){mSub=b.dataset.sub;render();return}
   if(b.dataset.ssub){svSub=b.dataset.ssub;render();return}
   if(b.dataset.sship){svShip=b.dataset.sship;ls("vg-sv",svShip);render();return}
   if(b.dataset.tsub){trSub=b.dataset.tsub;render();return}
@@ -787,7 +712,7 @@ document.addEventListener("click",e=>{
   if(b.id==="copyref"){try{navigator.clipboard.writeText(REF).then(()=>{b.textContent="Copiado"},()=>{b.textContent="Selecione e copie"})}catch(err){b.textContent="Selecione e copie"}return}
   if(b.dataset.cat){newsCat=b.dataset.cat;render();return}
   if(b.tagName==="TH"&&b.dataset.k&&b.dataset.k!=="9"){const k=+b.dataset.k;sortD=sortK===k?-sortD:(k===0?1:-1);sortK=k;render()}});
-document.addEventListener("input",e=>{if(e.target.id==="ping")renderPing();
+document.addEventListener("input",e=>{
   const tk=e.target.dataset&&e.target.dataset.trf;
   if(tk){const v=e.target.type==="checkbox"?e.target.checked:e.target.value;
     if(tk==="saldo"){trF.saldo=v;trF.manual=true;ls("vg-saldo",v);ls("vg-saldo-man","1")}else if(tk==="pct"){trF.pct=+v;ls("vg-pct",v)}else trF[tk]=v;
@@ -798,14 +723,6 @@ document.addEventListener("input",e=>{if(e.target.id==="ping")renderPing();
 window.addEventListener("hashchange",()=>{document.body.classList.remove("acoes-cheia");render()});
 // tela cheia da aba Ações (pedido vindo do painel ao vivo): no iPhone amplia o quadro dentro da página
 window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.vg==="telacheia")document.body.classList.toggle("acoes-cheia",!!e.data.on)});
-document.addEventListener("pointerdown",e=>{const p=e.target.closest("#ocrpick");if(!p||!ocrTela)return;e.preventDefault();
-  const r=p.getBoundingClientRect(),pt=ev=>[(ev.clientX-r.left)/r.width*100,(ev.clientY-r.top)/r.height*100].map(v=>Math.max(0,Math.min(100,v)));
-  arr={a:pt(e),pt};try{p.setPointerCapture(e.pointerId)}catch(err){}});
-const caixaDe=(a,b)=>({x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.abs(a[0]-b[0]),h:Math.abs(a[1]-b[1])});
-document.addEventListener("pointermove",e=>{if(!arr)return;const c=caixaDe(arr.a,arr.pt(e)),bx=document.getElementById("ocrbox");
-  if(bx)Object.assign(bx.style,{left:c.x+"%",top:c.y+"%",width:c.w+"%",height:c.h+"%"})});
-document.addEventListener("pointerup",e=>{if(!arr)return;const c=caixaDe(arr.a,arr.pt(e));arr=null;if(c.w>=2&&c.h>=2)ocrPost({regiao:c});else render()});
-setInterval(()=>{if(atual==="mineracao"||atual==="aovivo")ocrGet()},1000);
 
 // ---------- início
 const carregar0=n=>fetch("dados/"+n+".json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(n);return r.json()});

@@ -187,10 +187,16 @@ details.mi[open]>summary::before{content:"▾"}
 body.acoes-cheia{overflow:hidden}
 body.acoes-cheia .liveframe{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;min-height:0;margin:0;border:0;border-radius:0;z-index:60}
 body.acoes-cheia header.top{display:none}
-/* botões: fundo um pouco mais escuro que o app e mais claro ao apertar */
-.seg button,.tier button,.go,.celbtn,.cellink button,.catbtn{background:#070b10}
-.seg button[aria-pressed="true"],.tier button[aria-pressed="true"]{background:var(--acc)}
-.seg button:active,.tier button:active,.go:active,.celbtn:active,.cellink button:active,.catbtn:active,button:active{filter:brightness(1.6)}
+/* botões em relevo: teclas de console (luz por cima, sombra de profundidade embaixo); apertar afunda a tecla,
+   e a opção selecionada fica travada para baixo e acesa na cor da seção */
+:root{--k-top:#202c38;--k-bot:#0b1117;--k-edge:#04070a}
+.seg button,.tier button,.go,.celbtn,.cellink button,.catbtn,button.ljnave,button.ljmais,.upd .upd-b{position:relative;background:linear-gradient(var(--k-top),var(--k-bot));border:1px solid #2f3d4a;border-top-color:#3c4c5b;border-bottom-color:#141c24;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -2px 0 rgba(0,0,0,.35),0 3px 0 var(--k-edge),0 6px 12px rgba(0,0,0,.45);transform:translateY(0);transition:transform .08s,box-shadow .08s,filter .15s,background .15s;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.seg button:hover,.tier button:hover,.go:hover,.celbtn:hover,.cellink button:hover,.catbtn:hover,button.ljnave:hover,button.ljmais:hover,.upd .upd-b:hover{filter:brightness(1.18);border-top-color:color-mix(in srgb,var(--acc) 45%,#3c4c5b)}
+.seg button:active,.tier button:active,.go:active,.celbtn:active,.cellink button:active,.catbtn:active,button.ljnave:active,button.ljmais:active,.upd .upd-b:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 2px 6px rgba(0,0,0,.5),0 1px 0 var(--k-edge),0 2px 4px rgba(0,0,0,.4)}
+.seg button[aria-pressed=true],.tier button[aria-pressed=true],.catbtn[aria-pressed=true],.upd .upd-b{color:#0b0710;text-shadow:0 1px 0 rgba(255,255,255,.25);background:linear-gradient(color-mix(in srgb,var(--acc) 78%,#fff),var(--acc) 55%,color-mix(in srgb,var(--acc) 75%,#000));border-color:color-mix(in srgb,var(--acc) 70%,#000);border-top-color:color-mix(in srgb,var(--acc) 60%,#fff);transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.25),0 1px 0 color-mix(in srgb,var(--acc) 40%,#000),0 0 14px color-mix(in srgb,var(--acc) 45%,transparent)}
+.catbtn[aria-pressed=true] small{color:color-mix(in srgb,#0b0710 70%,var(--acc))}
+.upd .upd-b{--acc:var(--hud);transform:none}
+.go,button.ljnave,.cellink button{color:var(--acc)}
 
 /* onde comprar / alugar */
 button.lj{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted var(--acc);text-underline-offset:3px}

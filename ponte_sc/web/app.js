@@ -28,7 +28,7 @@ let UPD=null; // aviso de versão nova (catalogo/atualizacao.json)
 let newsCat="Tudo", sortK=2, sortD=-1, mSub="naves", svSub="naves", pingVal="6340";
 
 // ---------- estado ao vivo (Ponte SC)
-const LIVE={servidor:null,token_ok:false,conectado:false,nave:"",classe:"",detectada:null};
+const LIVE={servidor:null,token_ok:false,conectado:false,nave:"",classe:"",detectada:null,uec:null};
 
 function scene(id,c){
   let s=id.length*977+13;const r=()=>(s=s*16807%2147483647)/2147483647;
@@ -307,9 +307,113 @@ function mapaCarga(sh,c){
     if(!cima)empacotar(g).filter(b=>b.y===0).forEach(b=>{svg+=`<rect x="${(b.x-X0)*u+2}" y="${(b.z-Z0)*u+2}" width="${b.w*u-4}" height="${b.l*u-4}" rx="2" fill="${CORCX[b.s]}" fill-opacity=".28" stroke="${CORCX[b.s]}" stroke-width="1.5"/>`;if(b.w*b.l>=4)svg+=`<text x="${(b.x-X0+b.w/2)*u}" y="${(b.z-Z0+b.l/2)*u}" text-anchor="middle" dominant-baseline="middle" class="ct cs">${b.s}</text>`});
     svg+=`</g>`});
   return svg+`</svg>`}
+// ---------- transporte: missões de carga (hauling) e trade com o saldo do jogador
+let TRD=null, trdErro="", trF={saldo:ls("vg-saldo")||"",manual:ls("vg-saldo-man")==="1",pct:+(ls("vg-pct")||80),scu:"",sis:"",risco:"alto",ord:"hora",ilegal:false};
+async function trdCarregar(forcar){
+  if(TRD||trdErro==="carregando"||(trdErro&&!forcar))return;
+  if(location.protocol==="file:"){trdErro="abra o SC Verse Guide pelo atalho: os preços vêm do app";return}
+  trdErro="carregando";
+  try{const r=await fetch("catalogo/comercio.json",{cache:"no-cache"});
+    if(!r.ok)throw new Error(r.status===503?"sem internet e ainda sem preços salvos":"o app não respondeu ("+r.status+")");
+    const j=await r.json();if(!j||!Array.isArray(j.precos))throw new Error("resposta inesperada");TRD=j;trdErro=""}
+  catch(e){trdErro=String(e.message||e)}
+  if(atual==="transporte"&&trSub==="trade")render()}
+const RISCO=["baixo","medio","alto"],RISCO_N={baixo:"baixo",medio:"médio",alto:"alto"},RISCO_C={baixo:"var(--ok,#5fcf8f)",medio:"var(--warn)",alto:"var(--bad)"};
+const riscoTag=r=>`<span class="lv" style="background:color-mix(in srgb,${RISCO_C[r]} 22%,transparent);color:${RISCO_C[r]}">risco ${RISCO_N[r]}</span>`;
+function trdTerminalRisco(t){const m=[];let r="baixo";
+  if(t[2]==="Pyro"){r="alto";m.push("Pyro: sem polícia da UEE")}
+  else if(t[2]==="Nyx"){r="alto";m.push("Nyx: sistema sem lei")}
+  else if(t[1]==="posto"){r="medio";m.push("posto na superfície, longe da segurança")}
+  if(t[8]){r="alto";m.push("terminal sem perguntas (fora da lei)")}
+  return {r,m}}
+const rmax=(a,b)=>RISCO.indexOf(a)>=RISCO.indexOf(b)?a:b;
+function trdSaldo(){return trF.manual||LIVE.uec==null?(+String(trF.saldo).replace(/\D/g,"")||0):LIVE.uec}
+function trdScu(){const sh=D.transporte.naves.find(x=>x.id===trShip);return +trF.scu||(sh?sh.scu:0)}
+function trdRotas(){
+  const P=D.transporte.trade,tm=P.tempo_min,TR=TRD.terminais,ME=TRD.mercadorias,agora=Date.now()/1000;
+  const saldo=trdSaldo(),verba=Math.floor(saldo*trF.pct/100),cap=trdScu();if(!verba||!cap)return [];
+  const por={};TRD.precos.forEach(p=>{if(agora-p[6]>7*86400)return;(por[p[0]]=por[p[0]]||{c:[],v:[]});if(p[2]>0)por[p[0]].c.push(p);if(p[4]>0)por[p[0]].v.push(p)});
+  const out=[];
+  for(const mid in por){const me=ME[mid]||["?",0];if(me[1]&&!trF.ilegal)continue;
+    const {c,v}=por[mid];
+    for(const a of c){const ta=TR[a[1]];if(!ta)continue;if(trF.sis&&ta[2]!==trF.sis)continue;
+      for(const b of v){if(b[1]===a[1]||b[4]<=a[2])continue;const tb=TR[b[1]];if(!tb)continue;if(trF.sis&&tb[2]!==trF.sis)continue;
+        let scu=Math.min(cap,Math.floor(verba/a[2]));if(a[3]>0)scu=Math.min(scu,a[3]);if(b[5]>0)scu=Math.min(scu,b[5]);
+        if(scu<1)continue;
+        const lucro=Math.round(scu*(b[4]-a[2])),inv=Math.round(scu*a[2]);
+        const mesmoSis=ta[2]===tb[2],mesmoPl=mesmoSis&&ta[3]&&ta[3]===tb[3];
+        let voo=mesmoPl?tm.mesmo_planeta:mesmoSis?tm.mesmo_sistema:tm.outro_sistema;
+        if(ta[2]==="Pyro"||tb[2]==="Pyro")voo+=tm.pyro_extra;
+        const carga=Math.min(tm.carga_max,tm.carga_base+scu*tm.carga_por_scu)*2;
+        const min=Math.round(voo+carga);
+        const ra=trdTerminalRisco(ta),rb=trdTerminalRisco(tb);let r=rmax(ra.r,rb.r);const mot=[...new Set([...ra.m,...rb.m])];
+        if(!mesmoSis){r="alto";mot.push("troca de sistema pelo gateway")}
+        if(me[1]){r=rmax(r,"medio");mot.push("carga ilegal: scan dá CrimeStat")}
+        if(RISCO.indexOf(r)>RISCO.indexOf(trF.risco))continue;
+        const pp=P.perda[r],esperado=Math.round(lucro*(1-pp)-pp*inv);
+        out.push({mid,nome:me[0],il:me[1],a,b,ta,tb,scu,lucro,inv,min,hora:Math.round(lucro*60/min),esp:esperado,esph:Math.round(esperado*60/min),r,mot,pp,velho:Math.max(agora-a[6],agora-b[6])})}}}
+  const k={hora:"esph",viagem:"lucro",risco:"esph"}[trF.ord]||"esph";
+  out.sort((x,y)=>trF.ord==="risco"?(RISCO.indexOf(x.r)-RISCO.indexOf(y.r))||(y.esph-x.esph):(y[k]-x[k]));
+  // uma rota por mercadoria/origem para a lista não repetir a mesma compra
+  const vis=new Set();return out.filter(x=>{const ch=x.mid+"|"+x.a[1];if(vis.has(ch))return false;vis.add(ch);return true}).slice(0,15)}
+const trdLugar=t=>`${esc(t[0])}<small>${esc([t[4]||t[3],t[2]].filter(Boolean).join(" · "))}</small>`;
+const haTempo=s=>s<3600?"há menos de 1 h":s<86400?"há "+Math.round(s/3600)+" h":"há "+Math.round(s/86400)+" dia"+(s>=172800?"s":"");
+function trdResultado(){
+  if(!TRD)return trdErro&&trdErro!=="carregando"?`<div class="panel alert"><h3>Sem preços de comércio</h3><p>${esc(trdErro)}.</p><button class="go" data-trdretry="1">Tentar de novo</button></div>`:`<p class="meta">Carregando preços do UEX Corp…</p>`;
+  const saldo=trdSaldo(),cap=trdScu();
+  if(!saldo)return `<div class="panel"><p>Informe seu saldo em aUEC (ou entre no jogo com o SC Verse Guide aberto, que ele lê sozinho).</p></div>`;
+  if(!cap)return `<div class="panel"><p>Escolha a nave ou informe quantos SCU ela leva.</p></div>`;
+  const R=trdRotas();if(!R.length)return `<div class="panel"><p>Nenhuma rota com lucro para esse saldo, nave e filtros. Tente outro sistema ou aceite um risco maior.</p></div>`;
+  const m=R[0],vph=60/m.min;
+  const proj=`<div class="panel"><h3>Projeção com a melhor rota</h3><p class="meta">${esc(m.nome)}: ${esc(m.ta[0])} → ${esc(m.tb[0])} ${riscoTag(m.r)}</p>
+   <div class="status"><div><small>Lucro por viagem</small><b>${fmt(m.lucro)}</b><small>investe ${fmt(m.inv)} aUEC em ${fmt(m.scu)} SCU</small></div>
+   <div><small>Lucro por hora</small><b>${fmt(m.hora)}</b><small>~${m.min} min por viagem (${vph.toFixed(1).replace(".",",")} por hora)</small></div>
+   <div><small>Descontando o risco</small><b>${fmt(m.esph)}/h</b><small>chance estimada de perder a carga: ${Math.round(m.pp*100)}% por viagem</small></div>
+   <div><small>Em 3 horas</small><b>${fmt(m.esph*3)}</b><small>se nada mudar nos preços; perder uma carga custa ${fmt(m.inv)}</small></div></div></div>`;
+  const lista=`<div class="scroll"><table class="stack"><thead><tr><th>Mercadoria</th><th>Compra em</th><th>Vende em</th><th>SCU</th><th>Investe</th><th>Lucro</th><th>Tempo</th><th>Lucro/h</th><th>Risco</th></tr></thead><tbody>
+   ${R.map(x=>`<tr><td data-l="Mercadoria"><b>${esc(x.nome)}</b>${x.il?' <span class="lv" style="color:var(--bad)">ilegal</span>':""}</td>
+   <td data-l="Compra em">${trdLugar(x.ta)}<small>${fmt(x.a[2])} aUEC/SCU</small></td><td data-l="Vende em">${trdLugar(x.tb)}<small>${fmt(x.b[4])} aUEC/SCU</small></td>
+   <td class="n" data-l="SCU">${fmt(x.scu)}</td><td class="n" data-l="Investe">${fmt(x.inv)}</td><td class="n" data-l="Lucro"><b>${fmt(x.lucro)}</b></td><td class="n" data-l="Tempo">~${x.min} min</td>
+   <td class="n" data-l="Lucro/h">${fmt(x.hora)}<small>com risco: ${fmt(x.esph)}</small></td><td data-l="Risco">${riscoTag(x.r)}<small>${esc(x.mot.join("; ")||"Stanton, terminais com segurança")}</small><small>preço ${haTempo(x.velho)}</small></td></tr>`).join("")}</tbody></table></div>`;
+  return proj+`<h3 style="margin-top:22px">Rotas sugeridas</h3>`+lista+`<p class="note">Preços do <a href="https://uexcorp.space/trade" target="_blank" rel="noopener">UEX Corp</a>, atualizados ${esc(TRD.gerado)}. SCU limitado pelo seu saldo, pela nave, pelo estoque da origem e pela procura do destino. Tempo, risco e projeção são estimativas do SC Verse Guide: confira o preço no terminal antes de comprar.</p>`}
+function trdPainel(){
+  const P=D.transporte.trade,T=D.transporte,sh=T.naves.find(x=>x.id===trShip)||T.naves[0],lido=LIVE.uec!=null&&!trF.manual;
+  const sel=(k,ops)=>`<select data-trf="${k}">${ops.map(o=>`<option value="${esc(o[0])}" ${String(trF[k])===String(o[0])?"selected":""}>${esc(o[1])}</option>`).join("")}</select>`;
+  return `<h2>Trade com o seu saldo</h2><p class="meta">Compre barato, venda caro. O SC Verse Guide cruza os preços do momento com o seu saldo e a sua nave e mostra as rotas que mais rendem por hora, já pesando o risco de cada lugar.</p>
+  <div class="mfiltros">
+   <label class="mf"><span>Seu saldo (aUEC)${lido?" · lido do jogo":""}</span><input type="text" inputmode="numeric" data-trf="saldo" value="${esc(lido?fmt(LIVE.uec):trF.saldo)}"></label>
+   ${trF.manual&&LIVE.uec!=null?`<button class="go" data-trdjogo="1">Usar o saldo do jogo (${fmt(LIVE.uec)})</button>`:""}
+   <label class="mf"><span>Investir até</span>${sel("pct",[[50,"50% do saldo"],[80,"80% do saldo"],[100,"todo o saldo"]])}</label>
+   <label class="mf"><span>Nave</span><select data-trship="1">${T.naves.map(n=>`<option value="${esc(n.id)}" ${n.id===sh.id?"selected":""}>${esc(n.n)} (${fmt(n.scu)} SCU)</option>`).join("")}</select></label>
+   <label class="mf"><span>Ou SCU</span><input type="text" inputmode="numeric" data-trf="scu" value="${esc(trF.scu)}" placeholder="${fmt(sh.scu)}" size="6"></label>
+   <label class="mf"><span>Sistema</span>${sel("sis",[["","Todos"],["Stanton","Stanton"],["Pyro","Pyro"],["Nyx","Nyx"]])}</label>
+   <label class="mf"><span>Risco aceito</span>${sel("risco",[["baixo","só baixo"],["medio","até médio"],["alto","qualquer"]])}</label>
+   <label class="mf"><span>Ordenar por</span>${sel("ord",[["hora","lucro por hora (com risco)"],["viagem","lucro por viagem"],["risco","menor risco"]])}</label>
+   <label class="mf chk"><input type="checkbox" data-trf="ilegal" ${trF.ilegal?"checked":""}> incluir carga ilegal</label></div>
+  <div id="trdres">${trdResultado()}</div>
+  <h2 style="margin-top:28px">Dicas de segurança e rota</h2><div class="panel">${fitRows(P.dicas)}</div>
+  <p class="note">${esc(P.fonte)}</p>`}
+function trdHauling(){
+  const H=D.transporte.hauling,sv=`<span class="lv" style="background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)">Sugestão da comunidade</span>`;
+  let vivo="";
+  if(CAT){const L=CAT.missoes.filter(m=>m._c.grupo==="Transporte"),G={};
+    L.forEach(m=>(m.cont.length?m.cont:["(sem empresa no contrato)"]).forEach(c=>{const g=G[c]=G[c]||{n:0,sis:new Set(),min:1e12,max:0};g.n++;m.sis.forEach(s=>g.sis.add(s));if(m.rmin)g.min=Math.min(g.min,m.rmin);g.max=Math.max(g.max,m.rmax||m.rmin||0)}));
+    const rows=Object.entries(G).sort((a,b)=>b[1].n-a[1].n).map(([c,g])=>[c,[...g.sis].join(", ")||"—",String(g.n),g.max?uec(g.min<1e12?g.min:g.max,g.max):"—"]);
+    vivo=rows.length?`<h3 style="margin-top:22px">Quem oferece no patch atual</h3><p class="meta">Contado no catálogo de missões do jogo (SCMDB).</p>${simpleTable(["Empresa","Sistemas","Contratos","Pagamento"],rows,[2])}`:""}
+  else vivo=`<p class="meta" style="margin-top:14px">${catErro&&catErro!=="carregando"?"Catálogo de missões indisponível: "+esc(catErro)+". ":""}${catErro==="carregando"?"Carregando o catálogo de missões do patch…":`<button class="go" data-trcat="1">Ver quantos contratos cada empresa tem neste patch</button>`}</p>`;
+  return `<h2>Missões de carga (hauling)</h2><p class="meta">Contratos de transporte: a empresa paga um valor fixo para você levar a carga dela. Não precisa comprar nada, então é o jeito mais seguro de começar.</p>
+  <button class="go" data-trmis="1">Ver todos os contratos de transporte na aba Missões</button>
+  <div class="ships" style="margin-top:14px">${H.empresas.map(e=>`<article class="panel ship">${sv}<h3 style="margin-top:8px">${esc(e.n)}</h3><div class="meta">${esc(e.sis)}</div><p>${esc(e.o)}</p></article>`).join("")}</div>
+  ${vivo}
+  <div class="grid2" style="margin-top:22px"><div><h3>Reputação (por empresa)</h3>${simpleTable(["Nível","Rank","Libera"],H.ranks)}</div>
+  <div><h3>Distâncias</h3>${simpleTable(["Tipo","O que é"],H.distancias)}</div></div>
+  <h3 style="margin-top:22px">Tamanhos de contrato</h3>${simpleTable(["Tamanho","Carga total","Maior caixa","Naves que dão conta"],H.tamanhos)}
+  <h3 style="margin-top:22px">Dicas</h3><div class="panel">${fitRows(H.dicas)}</div>
+  <p class="note">${esc(H.fonte)}. Os ranks e tamanhos podem mudar a cada patch.</p>`}
 function transporte(){
   const T=D.transporte,c="#5fcf8f",sh=T.naves.find(x=>x.id===trShip)||T.naves[0];
-  const subs=[["mapa","Mapa de carga"],["comparar","Comparar naves"],["dicas","Caixas e dicas"]];
+  const subs=[["mapa","Mapa de carga"],["comparar","Comparar naves"],["missoes","Missões de carga"],["trade","Trade"],["dicas","Caixas e dicas"]];
+  if(trSub==="trade")trdCarregar();if(trSub==="missoes")carregarCatalogo();
   const ng=sh.grids.length,cam=[...new Set(sh.grids.map(g=>g[4]))].sort((a,b)=>a-b).join(", ");
   const rows=T.naves.map(n=>[n.n,n.f,n.scu,n.maior,n.grids.length]).concat((T.pequenas||[]).map(r=>[r[0],r[1],r[2],r[3],"—"])).sort((a,b)=>(a[trSort[0]]>b[trSort[0]]?1:-1)*trSort[1]);
   const h=[["Nave",0],["Fabricante",1],["SCU",2],["Maior caixa",3],["Grids",4]];
@@ -330,8 +434,10 @@ function transporte(){
    <div class="scroll"><table class="stack"><thead><tr>${h.map(x=>`<th data-tk="${x[1]}">${x[0]}${trSort[0]===x[1]?(trSort[1]>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>
    ${rows.map(r=>`<tr><td data-l="Nave">${(()=>{const n=T.naves.find(n=>n.n===r[0]&&n.f===r[1]);return n?`<button class="go" data-tship="${esc(n.id)}" data-tver="1">${esc(r[0])}</button>`:esc(r[0])})()}</td><td data-l="Fabricante">${esc(r[1])}</td><td class="n" data-l="SCU">${fmt(r[2])}</td><td class="n" data-l="Maior caixa">${r[3]} SCU</td><td class="n" data-l="Grids">${r[4]}</td></tr>`).join("")}</tbody></table></div>
    <p class="note">Toque no cabeçalho para ordenar e no nome para ver o mapa (naves com menos de 24 SCU não têm mapa).</p></section>
+  <section ${trSub!=="missoes"?"hidden":""}>${trSub==="missoes"?trdHauling():""}</section>
+  <section ${trSub!=="trade"?"hidden":""}>${trSub==="trade"?trdPainel():""}</section>
   <section ${trSub!=="dicas"?"hidden":""}><div class="grid2"><div><h2>Tamanhos de caixa</h2>${simpleTable(["Caixa","Largura × altura × comprimento"],T.caixas)}<p class="note">Medidas em SCU (1 SCU = cubo de 1,25 m).</p></div>
-   <div><h2>Dicas</h2><div class="panel">${fitRows(T.dicas)}</div><p class="note">Rotas e preços do momento: <a href="https://uexcorp.space/trade" target="_blank" rel="noopener">UEX Corp</a>. Mapa 3D de cada nave: <a href="https://sc-cargo.space" target="_blank" rel="noopener">Cargo Grid Viewer</a>.</p></div></div></section>`}
+   <div><h2>Dicas</h2><div class="panel">${fitRows(T.dicas)}</div><p class="note">Rotas e risco: veja a parte Trade. Mapa 3D de cada nave: <a href="https://sc-cargo.space" target="_blank" rel="noopener">Cargo Grid Viewer</a>.</p></div></div></section>`}
 
 // ---------- FPS
 function fps(){
@@ -362,7 +468,7 @@ async function carregarCatalogo(forcar){
     if(!r.ok)throw new Error(r.status===503?"sem internet e ainda sem catálogo salvo":"o app não respondeu ("+r.status+")");
     const c=await r.json();c.missoes.forEach(m=>m._c=classificar(m));c.missoes.sort((a,b)=>a._c.grupo.localeCompare(b._c.grupo)||a.t.localeCompare(b.t));CAT=c;catErro=""}
   catch(e){catErro=location.protocol==="file:"?"abra o SC Verse Guide pelo atalho (o catálogo vem do app)":String(e.message||e)}
-  if(atual==="missoes"&&msSub==="todas")render()}
+  if((atual==="missoes"&&msSub==="todas")||(atual==="transporte"&&trSub==="missoes"))render()}
 const ytq=(q,f)=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q)+"&sp="+(f||"EgIIBQ%3D%3D");
 const uec=(a,b)=>!a&&!b?"sem pagamento em aUEC":a===b||!b?fmt(a)+" aUEC":fmt(a)+" a "+fmt(b)+" aUEC";
 function filtrados(){const q=msF.q.trim().toLowerCase();
@@ -603,6 +709,8 @@ async function sondar(){
       const prev=LIVE.servidor;LIVE.servidor=true;LIVE.token_ok=r.ok;
       if(r.ok){const e=await r.json();LIVE.conectado=!!e.conectado;LIVE.local=(((e.log||{}).local)||{}).nome||(((e.log||{}).local)||{}).id||"";
         const cls=(((e.quadro||{}).vehicle||{}).state||{}).class_name||"";
+        const u=Number((((e.quadro||{}).actor||{}).state||{}).uec_balance);const uAntes=LIVE.uec;LIVE.uec=e.conectado&&u>0?u:null;
+        if(uAntes!==LIVE.uec&&atual==="transporte"&&trSub==="trade"&&!trF.manual){const el=document.querySelector('[data-trf="saldo"]');if(el&&document.activeElement!==el)render()}
         detectar(e.conectado?cls:"")}
       if(prev!==true&&atual==="aovivo")render();
       if(prev!==true&&atual==="blueprints")bpMeu().then(()=>render())}
@@ -622,6 +730,10 @@ document.addEventListener("click",e=>{
   if(b.dataset.ssub){svSub=b.dataset.ssub;render();return}
   if(b.dataset.sship){svShip=b.dataset.sship;ls("vg-sv",svShip);render();return}
   if(b.dataset.tsub){trSub=b.dataset.tsub;render();return}
+  if(b.dataset.trmis){msSub="todas";msF={q:"",tipo:"Transporte",sis:"",leg:"",cx:false};msMax=100;location.hash="missoes";return}
+  if(b.dataset.trcat){carregarCatalogo(true);render();return}
+  if(b.dataset.trdretry){trdErro="";trdCarregar(true);render();return}
+  if(b.dataset.trdjogo){trF.manual=false;ls("vg-saldo-man","0");render();return}
   if(b.dataset.tship){trShip=b.dataset.tship;ls("vg-tr",trShip);if(b.dataset.tver)trSub="mapa";render();return}
   if(b.tagName==="TH"&&b.dataset.tk){const k=+b.dataset.tk;trSort=[k,trSort[0]===k?-trSort[1]:(k<2?1:-1)];render();return}
   if(b.dataset.fsub){fpSub=b.dataset.fsub;render();return}
@@ -646,6 +758,11 @@ document.addEventListener("click",e=>{
   if(b.dataset.cat){newsCat=b.dataset.cat;render();return}
   if(b.tagName==="TH"&&b.dataset.k&&b.dataset.k!=="9"){const k=+b.dataset.k;sortD=sortK===k?-sortD:(k===0?1:-1);sortK=k;render()}});
 document.addEventListener("input",e=>{if(e.target.id==="ping")renderPing();
+  const tk=e.target.dataset&&e.target.dataset.trf;
+  if(tk){const v=e.target.type==="checkbox"?e.target.checked:e.target.value;
+    if(tk==="saldo"){trF.saldo=v;trF.manual=true;ls("vg-saldo",v);ls("vg-saldo-man","1")}else if(tk==="pct"){trF.pct=+v;ls("vg-pct",v)}else trF[tk]=v;
+    const r=document.getElementById("trdres");if(r)r.innerHTML=trdResultado();if(e.target.tagName==="SELECT")render();return}
+  if(e.target.dataset&&e.target.dataset.trship){trShip=e.target.value;ls("vg-tr",trShip);trF.scu="";render();return}
   const bk=e.target.dataset&&e.target.dataset.bpf;if(bk&&BP){bpF[bk]=e.target.value;bpMax=60;document.getElementById("bplist").innerHTML=bpLista();return}
   const k=e.target.dataset&&e.target.dataset.mf;if(k&&CAT){msF[k]=e.target.type==="checkbox"?e.target.checked:e.target.value;msMax=100;document.getElementById("mlist").innerHTML=listaMissoes()}});
 window.addEventListener("hashchange",()=>{document.body.classList.remove("acoes-cheia");render()});

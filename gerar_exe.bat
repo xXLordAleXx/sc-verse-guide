@@ -27,7 +27,7 @@ if errorlevel 1 goto erro
 set "COMUM=--noconfirm --onefile --icon build_exe\ponte.ico --add-data ponte_sc\web;ponte_sc\web --exclude-module pkg_resources --exclude-module setuptools --paths ."
 echo.
 echo Gerando SCVerseGuide.exe (app)...
-%BPY% -m PyInstaller %COMUM% --console --name SCVerseGuide --hidden-import psutil --hidden-import segno --hidden-import ponte_sc.gamelog --hidden-import ponte_sc.ocr --hidden-import ponte_sc.teclado --hidden-import ponte_sc.lojas --hidden-import ponte_sc.jogadores --hidden-import ponte_sc.catalogo --hidden-import ponte_sc.noticias --hidden-import PIL.ImageOps --hidden-import PIL.ImageChops --hidden-import zstandard --hidden-import mss --collect-submodules winrt build_exe\entrada_painel.py
+%BPY% -m PyInstaller %COMUM% --console --name SCVerseGuide --hidden-import psutil --hidden-import segno --hidden-import ponte_sc.gamelog --hidden-import ponte_sc.ocr --hidden-import ponte_sc.teclado --hidden-import ponte_sc.lojas --hidden-import ponte_sc.comercio --hidden-import ponte_sc.jogadores --hidden-import ponte_sc.catalogo --hidden-import ponte_sc.noticias --hidden-import PIL.ImageOps --hidden-import PIL.ImageChops --hidden-import zstandard --hidden-import mss --collect-submodules winrt build_exe\entrada_painel.py
 if errorlevel 1 goto erro
 echo.
 echo Gerando PonteSC-acao.exe (comandos para stream deck, sem janela)...

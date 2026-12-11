@@ -61,14 +61,6 @@
 "Caixas de 8 SCU ou mais têm 2 de altura: grid com 1 de altura só leva até 4 SCU."
 ],
 [
-"Rotas e preços",
-"Os preços mudam com o estoque dos terminais: confira as rotas do momento no UEX Corp antes de comprar a carga."
-],
-[
-"Risco",
-"Em Pyro não há segurança da UEE. Carga cara lá pede escolta ou rota curta."
-],
-[
 "Seguro",
 "Carga não tem seguro: se a nave explodir, a carga vai junto."
 ]
@@ -1610,5 +1602,179 @@
 1
 ]
 ],
-"_pequenas": "[nave, fabricante, SCU, maior caixa] — naves com menos de 24 SCU, sem mapa"
+"_pequenas": "[nave, fabricante, SCU, maior caixa] — naves com menos de 24 SCU, sem mapa",
+"hauling": {
+"fonte": "Reputação e tamanhos de contrato: Star Citizen Wiki (página Hauling) e guias da comunidade do patch 4.10, conferidos em 11/12/2026",
+"empresas": [
+{
+"n": "Covalex Shipping",
+"sis": "Stanton",
+"o": "A mais tradicional. Bom lugar para começar: muitos contratos pequenos e diretos dentro de Stanton."
+},
+{
+"n": "Red Wind Linehaul",
+"sis": "Stanton e Pyro",
+"o": "A preferida da comunidade para subir de rank: nos ranks altos libera as rotas interestelares (Stanton ↔ Pyro) e os contratos grandes que pagam mais."
+},
+{
+"n": "Ling Family Hauling",
+"sis": "Stanton",
+"o": "Mesmo esquema de ranks das outras. Boa alternativa quando as outras estão sem contrato bom no seu servidor."
+}
+],
+"ranks": [
+[
+"1",
+"Trainee",
+"Extra pequeno, direto"
+],
+[
+"2",
+"Rookie",
+"+ pequeno, planetário"
+],
+[
+"3",
+"Junior",
+"+ médio, planetário"
+],
+[
+"4",
+"Member",
+"Solar (outros planetas) e interestelar"
+],
+[
+"5",
+"Experienced",
+"Contratos grandes; médio passa a aceitar caixa de 16 SCU"
+],
+[
+"6",
+"Senior",
+"Contratos de rank Senior"
+],
+[
+"7",
+"Master",
+"Contratos de rank Master, os que mais pagam"
+]
+],
+"tamanhos": [
+[
+"Extra pequeno",
+"até 10 SCU",
+"1 SCU",
+"Qualquer nave com carga"
+],
+[
+"Pequeno",
+"cerca de 24 SCU",
+"4 SCU",
+"Cutlass, C1, Freelancer"
+],
+[
+"Médio",
+"até 126 SCU (Member); 200 a 600 SCU (Experienced+)",
+"8 SCU (16 SCU no Experienced)",
+"Freelancer MAX, Constellation Taurus, C2"
+],
+[
+"Grande",
+"mais de 600 SCU",
+"32 SCU",
+"C2 Hercules, Hull C, Caterpillar"
+]
+],
+"distancias": [
+[
+"Direto",
+"Só dois lugares: um para pegar e um para entregar."
+],
+[
+"Planetário",
+"Tudo em volta do mesmo planeta e das luas dele."
+],
+[
+"Solar",
+"Planetas diferentes do mesmo sistema."
+],
+[
+"Interestelar",
+"Entre sistemas (Stanton ↔ Pyro), passando pelo gateway."
+]
+],
+"dicas": [
+[
+"Fique numa empresa",
+"A reputação é separada por empresa. Escolha uma e faça os contratos dela até liberar os ranks altos."
+],
+[
+"Junte contratos",
+"Aceite contratos com o mesmo destino ou na mesma linha: uma viagem paga vários."
+],
+[
+"Carga que não aparece",
+"Se a carga do contrato não aparece no elevador, confira o local de coleta e troque de servidor antes de desistir."
+],
+[
+"Sem risco de capital",
+"O contrato paga um valor fixo e você não compra a carga. Bom para quem tem pouco aUEC; com saldo maior, compare com o Trade."
+],
+[
+"Maior caixa",
+"Veja no Mapa de carga a maior caixa que sua nave aceita: contratos médios e grandes exigem caixas maiores."
+]
+]
+},
+"trade": {
+"fonte": "Preços do UEX Corp (enviados pelos jogadores, atualizados de hora em hora). Tempo, risco e projeção são estimativas do SC Verse Guide.",
+"tempo_min": {
+"mesmo_planeta": 12,
+"mesmo_sistema": 22,
+"outro_sistema": 45,
+"pyro_extra": 6,
+"carga_base": 4,
+"carga_por_scu": 0.02,
+"carga_max": 25
+},
+"perda": {
+"baixo": 0.02,
+"medio": 0.06,
+"alto": 0.15
+},
+"dicas": [
+[
+"Não faça rota direta",
+"Piratas esperam nas linhas retas entre os lugares mais usados e na saída dos gateways. Dê um salto quântico curto para um ponto intermediário (um ponto de Lagrange, uma lua) e depois siga para o destino."
+],
+[
+"Gateway é o ponto mais perigoso",
+"Na troca de sistema, não fique parado na saída do gateway: alinhe e salte logo."
+],
+[
+"Pyro é alto risco",
+"Em Pyro não há polícia da UEE. Leve carga barata, vá em grupo ou com escolta, e prefira rotas curtas."
+],
+[
+"Não use todo o saldo",
+"Deixe reserva para combustível, reparo e resgate da nave. O simulador usa 80% do saldo por padrão."
+],
+[
+"Confira o preço na hora",
+"Os preços do UEX são enviados pelos jogadores. Estoque e procura mudam quando outros jogadores compram e vendem: confira no terminal antes de comprar."
+],
+[
+"Comece pequeno",
+"Faça a rota uma vez com pouca carga para conhecer o caminho, o hangar e o elevador antes de investir alto."
+],
+[
+"Carga ilegal",
+"Em Stanton, o scan da segurança dá CrimeStat e você perde a carga. Só se vende em terminais sem perguntas."
+],
+[
+"Carga não tem seguro",
+"Se a nave explodir, o dinheiro investido vai junto. Por isso o simulador mostra o lucro já descontando o risco."
+]
+]
+}
 }

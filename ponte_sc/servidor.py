@@ -12,6 +12,7 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   GET  /api/rsi?handle=  perfil público na RSI (cidadão + organização, cache de 24 h)
   GET  /catalogo/noticias.json notícias da página inicial (baixa a versão mais nova, 1 vez por hora)
   GET  /catalogo/lojas.json    onde comprar/alugar naves e equipamentos (UEX Corp, cache de 12 h)
+  GET  /catalogo/comercio.json preços de compra e venda de mercadorias para rotas de trade (UEX Corp, cache de 1 h)
   GET  /catalogo/atualizacao.json  versão instalada x último Release no GitHub (confere a cada 6 h)
   GET  /api/estado       último quadro + situação da conexão (JSON)
   GET  /api/fluxo        Server-Sent Events, ~5 quadros/s
@@ -40,6 +41,7 @@ from urllib.parse import parse_qs, urlparse
 from .catalogo import catalogo
 from . import blueprints
 from .lojas import lojas
+from .comercio import comercio
 from .noticias import noticias
 from .atualizacao import atualizacao
 from . import jogadores
@@ -289,6 +291,11 @@ def _handler(painel: Painel):
                 dados = lojas()
                 if dados is None:  # a página usa a cópia que vem com o app
                     return self._json(503, {"erro": "sem internet e sem lojas salvas"})
+                return self._json(200, dados)
+            if u.path == "/catalogo/comercio.json":
+                dados = comercio()
+                if dados is None:
+                    return self._json(503, {"erro": "sem internet e sem preços salvos"})
                 return self._json(200, dados)
             if not u.path.startswith("/api/"):
                 alvo = arquivo_web(u.path)

@@ -84,10 +84,10 @@ function ocrAplicar(){
 function ocrLinha(){const el=document.getElementById("ocrlinha");if(!el)return;
   if(!ocrOK()){el.innerHTML=`<small>Com o SC Verse Guide aberto no PC, o número pode ser lido da tela sozinho.</small>`;return}
   if(!OCR){el.innerHTML="";return}
-  el.innerHTML=OCR.ativo?`<span class="ocron">● Lendo a tela</span>${OCR.valor?` · último: <b>${fmt(OCR.valor)}</b>`:""} <button data-ocr="off">Desligar</button> ${mSub==="leitor"?'<button data-fecharleitor="1">Fechar ajustes</button>':'<button data-sub="leitor">Ajustar</button>'}`
-   :`<span>Leitor da tela desligado</span> <button data-ocr="on" ${OCR.disponivel?"":"disabled"}>Ligar</button> ${mSub==="leitor"?'<button data-fecharleitor="1">Fechar ajustes</button>':'<button data-sub="leitor">Ajustar</button>'}`}
+  el.innerHTML=OCR.ativo?`<span class="ocron">● Scanner lendo a tela</span>${OCR.valor?` · último: <b>${fmt(OCR.valor)}</b>`:""} <button data-ocr="off">Desligar</button> ${mSub==="leitor"?'<button data-fecharleitor="1">Fechar ajustes</button>':'<button data-sub="leitor">Ajustar</button>'}`
+   :`<span>Scanner desligado</span> <button data-ocr="on" ${OCR.disponivel?"":"disabled"}>Ligar scanner</button> ${mSub==="leitor"?'<button data-fecharleitor="1">Fechar ajustes</button>':'<button data-sub="leitor">Ajustar</button>'}`}
 function ocrVivo(){if(!OCR)return "";
-  if(!OCR.ativo)return `Leitor de assinatura desligado · <a href="#mineracao" data-irleitor="1">ligar em Mineração › Leitor</a>`;
+  if(!OCR.ativo)return `Scanner desligado · ligue na aba Scanner do Ao vivo ou em <a href="#mineracao" data-irleitor="1">Mineração › Leitor</a>`;
   return OCR.valor?`<b>Assinatura ${fmt(OCR.valor)}</b> → ${esc(ocrResumo(OCR.valor))} <small>(há ${Math.round(OCR.idade)} s)</small>`:`● Lendo a tela… aperte TAB e mire na rocha`}
 function ocrTextoHTML(){return `<b>Texto lido:</b> ${OCR.texto?esc(OCR.texto):"<em>nada</em>"}<br><b>Números:</b> ${OCR.lidos.length?OCR.lidos.map(fmt).join(", "):"nenhum"} · leituras: ${OCR.leituras}${OCR.erro?`<br><span class="err">Erro: ${esc(OCR.erro)}</span>`:""}`}
 function leitorView(){
@@ -97,8 +97,8 @@ function leitorView(){
   if(!OCR.disponivel)return `<div class="panel alert"><h3>Faltam peças do leitor</h3>Faltam: ${esc(OCR.falta)}. Feche o app e abra pelo <code>iniciar.bat</code> (ele instala sozinho) ou use o SCVerseGuide.exe novo.</div>${cred}`;
   const r=OCR.regiao;
   return `<div class="fecharbar"><button class="go" data-fecharleitor="1">✕ Fechar ajustes</button></div><div class="grid2"><div>
-   <div class="panel"><h3>1. Ligar</h3><p>${OCR.ativo?`<span class="ocron">● Lendo a tela a cada 0,7 s</span>`:"Desligado"}</p>
-    <button class="go" data-ocr="${OCR.ativo?"off":"on"}">${OCR.ativo?"Desligar":"Ligar leitor"}</button>
+   <div class="panel"><h3>1. Ligar</h3><p>${OCR.ativo?`<span class="ocron">● Scanner ligado</span>`:"Desligado"}</p><p class="note">É o mesmo interruptor do Scanner (aba Ao vivo › Scanner): ligado, ele lê o número da mineração e também os nomes de jogadores, e continua ligado até você desligar.</p>
+    <button class="go" data-ocr="${OCR.ativo?"off":"on"}">${OCR.ativo?"Desligar scanner":"Ligar scanner"}</button>
     <p class="note">No jogo, aperte TAB (ping) e mire na rocha. O número da assinatura que aparecer dentro do retângulo é lido e o minério aparece aqui, no Ao vivo e no celular.</p></div>
    <div class="panel" style="margin-top:14px"><h3>2. Área lida</h3>
     <div class="seg"><button data-ocrpre="centro">Centro para cima (padrão)</button><button data-ocrpre="largo">Centro largo</button><button data-ocrpre="mira">Perto da mira</button><button data-ocrpre="toda">Tela toda</button></div>

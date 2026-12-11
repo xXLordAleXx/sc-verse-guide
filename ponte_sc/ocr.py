@@ -60,7 +60,6 @@ class LeitorAssinatura:
             salva = {}
         self.regiao = {**self.PADRAO, **salva}
         self.monitor = int(cfg.get("monitor") or 1)
-        self.ativo = False
         self.erro = ""
         self.texto = ""
         self.lidos: list[int] = []
@@ -68,7 +67,6 @@ class LeitorAssinatura:
         self.quando = 0.0
         self.leituras = 0
         self._bases = _bases()
-        self._thread: threading.Thread | None = None
         self._trava = threading.Lock()
         self._motor = None
         self.disponivel, self.falta = self._checar()
@@ -100,11 +98,15 @@ class LeitorAssinatura:
             cfg = ler_config()
             cfg[self.CHAVE] = {"regiao": self.regiao, "monitor": self.monitor}
             salvar_config(cfg)
-        if ativo is not None:
-            self.ativo = bool(ativo) and self.disponivel
-            if self.ativo and not (self._thread and self._thread.is_alive()):
-                self._thread = threading.Thread(target=self._laco, name=self.CHAVE, daemon=True)
-                self._thread.start()
+        if ativo is not None:   # um só interruptor: liga/desliga o Scanner (mineração + nomes)
+            parte = "minerio" if self.CHAVE == LeitorAssinatura.CHAVE else "nomes"
+            scanner().configurar(ativo=bool(ativo), **({parte: True} if ativo else {}))
+
+    @property
+    def ativo(self) -> bool:
+        """Lendo agora = Scanner ligado e esta parte (mineração ou nomes) marcada."""
+        sc = scanner()
+        return sc.ativo and sc.parte(self.CHAVE)
 
     def estado(self) -> dict:
         valido = self.valor is not None and time.time() - self.quando < VALIDADE
@@ -208,18 +210,15 @@ class LeitorAssinatura:
         if v is not None:
             self.valor, self.quando = v, time.time()
 
-    def _laco(self) -> None:
-        while self.ativo:
-            t0 = time.time()
-            try:
-                txt = self.ler_uma()
-                self.texto, self.erro = txt, ""
-                self.leituras += 1
-                self._processar(txt)
-            except Exception as e:
-                self.erro = f"{type(e).__name__}: {e}"[:300]
-                time.sleep(2)
-            time.sleep(max(0.05, self.INTERVALO - (time.time() - t0)))
+    def passo(self) -> None:
+        """Uma leitura (chamada pelo laço do Scanner)."""
+        try:
+            txt = self.ler_uma()
+            self.texto, self.erro = txt, ""
+            self.leituras += 1
+            self._processar(txt)
+        except Exception as e:
+            self.erro = f"{type(e).__name__}: {e}"[:300]
 
 
 _LEITOR: LeitorAssinatura | None = None
@@ -256,16 +255,130 @@ def eh_distancia(t: str) -> bool:
     return bool(RE_DIST.match(re.sub(r"\s+", "", t or "")))
 
 
+RE_ROMANO = re.compile(r"^[IVXLivxl]{1,5}$")
+
+
 def nome_valido(tok: str | None) -> bool:
+    """Formato de handle da RSI: 3 a 60 letras/números/_/-, com pelo menos uma letra.
+    Fora: palavras do HUD, IDs de nave, distâncias, números com unidade, algarismos romanos
+    (Pyro IV) e siglas de 3 letras maiúsculas (ORG, QED, NPC...)."""
     return bool(tok and RE_NOME.match(tok) and re.search(r"[A-Za-z]", tok)
                 and tok.lower() not in PALAVRAS_HUD and not RE_ID_NAVE.match(tok)
-                and not eh_distancia(tok) and not re.fullmatch(r"[\d.,%]+[a-zA-Z]{0,3}", tok))
+                and not eh_distancia(tok) and not re.fullmatch(r"[\d.,%]+[a-zA-Z]{0,3}", tok)
+                and not RE_ROMANO.match(tok) and not re.fullmatch(r"[A-Z]{3}", tok)
+                and not re.fullmatch(r"(.)\1+", tok))
 
 
 def chave(t: str) -> str:
     """Forma 'canônica' para comparar leituras do OCR (ignora O/0, I/L/1, _ e espaço)."""
     t = re.sub(r"[\s_.\-]+", "", t.upper())
     return t.replace("O", "0").replace("I", "1").replace("L", "1").replace("|", "1")
+
+
+# ---------------------------------------------------------------- o que nunca é jogador
+# Textos fixos da tela (UNKNOWN...), planetas, luas, estações, cidades, lojas. Vem de
+# web/dados/exclusoes-ocr.json + lugares de web/dados/lojas.json + o que você marcou como
+# "não é jogador" (config.json "ocr_ignorar"). A comparação usa chave(): ignora O/0, I/L/1, _ e espaço.
+_EXC: dict | None = None
+
+
+def _kx(t: str) -> str:
+    """chave() + confusões típicas do OCR em letras (VV->W, RN->M), só para comparar com as exclusões."""
+    return chave(t).replace("VV", "W").replace("RN", "M")
+
+
+def _exclusoes() -> dict:
+    global _EXC
+    if _EXC is not None:
+        return _EXC
+    pal: dict[str, str] = {}     # chave de UMA palavra -> motivo
+    frase: dict[str, str] = {}   # chave do nome inteiro (várias palavras juntas) -> motivo
+
+    def add(texto, motivo):
+        texto = str(texto or "").strip()
+        if len(re.sub(r"[^A-Za-z0-9]", "", texto)) < 3:
+            return
+        frase.setdefault(_kx(texto), motivo)
+        for w in re.split(r"[\s_\-&']+", texto):
+            if len(w) >= 3 and not w.isdigit():
+                pal.setdefault(_kx(w), motivo)
+    for w in PALAVRAS_HUD:
+        add(w, "texto do HUD")
+    try:
+        d = json.loads((WEB / "dados" / "exclusoes-ocr.json").read_text(encoding="utf-8"))
+        for w in d.get("hud", []):
+            add(w, "texto do HUD")
+        for w in d.get("locais", []):
+            add(w, "nome de lugar")
+    except (OSError, ValueError):
+        pass
+    try:
+        d = json.loads((WEB / "dados" / "lojas.json").read_text(encoding="utf-8"))
+        for campos in (d.get("terminais") or {}).values():
+            for c in campos[1:]:        # cidade, sistema, planeta, lua
+                add(c, "nome de lugar")
+            if campos:                   # nome da loja: só o nome inteiro
+                k = _kx(campos[0])
+                if len(k) >= 4:
+                    frase.setdefault(k, "nome de loja")
+    except (OSError, ValueError, AttributeError):
+        pass
+    for k in ler_config().get("ocr_ignorar") or []:
+        frase[_kx(str(k))] = "você marcou: não é jogador"
+    _EXC = {"pal": pal, "frase": frase, "longas": [k for k in pal if len(k) >= 6]}
+    return _EXC
+
+
+def ignorar(texto: str) -> None:
+    """Marca um texto lido como 'não é jogador' para sempre (guardado no config.json)."""
+    global _EXC
+    k = chave(texto)
+    if len(k) < 3:
+        return
+    cfg = ler_config()
+    lst = [x for x in (cfg.get("ocr_ignorar") or []) if x != k]
+    lst.append(k)
+    cfg["ocr_ignorar"] = lst[-500:]
+    salvar_config(cfg)
+    _EXC = None
+
+
+def _quase(a: str, b: str) -> bool:
+    """Diferença de no máximo 1 letra (erro comum do OCR: UNKNOVVN, DAYMAP...)."""
+    if abs(len(a) - len(b)) > 1 or a == b:
+        return a == b
+    if len(a) > len(b):
+        a, b = b, a
+    i = j = dif = 0
+    while i < len(a) and j < len(b):
+        if a[i] != b[j]:
+            dif += 1
+            if dif > 1:
+                return False
+            if len(a) == len(b):
+                i += 1
+            j += 1
+        else:
+            i += 1
+            j += 1
+    return dif + (len(b) - j) + (len(a) - i) <= 1
+
+
+def excluido(partes: list[str]) -> str | None:
+    """Motivo para NÃO tratar as palavras lidas como nome de jogador (ou None)."""
+    e = _exclusoes()
+    k = _kx("".join(partes))
+    if k in e["frase"]:
+        return e["frase"][k]
+    for p in partes:
+        kp = _kx(p)
+        if kp in e["pal"]:
+            return e["pal"][kp]
+        if len(kp) >= 6:
+            for x in e["longas"]:
+                if _quase(kp, x):
+                    return e["pal"][x] + " (parecido)"
+    return None
 
 
 def variantes(partes: list[str]) -> list[str]:
@@ -350,6 +463,14 @@ def candidatos(palavras: list, descartes: list | None = None) -> list[tuple[str,
                 vs = variantes(partes)
                 if not vs:
                     continue
+                motivo = excluido(partes)
+                if motivo:
+                    if descartes is not None and n == 1:
+                        descartes.append({"texto": " ".join(partes), "motivo": motivo})
+                    if _kx("".join(partes)) in _exclusoes()["frase"]:
+                        usados.update(range(i, i + n))   # o nome inteiro é conhecido: não testa pedaços
+                        break
+                    continue
                 x, y, w, h = _juntar_caixas(grupo)
                 cx = x + w / 2
                 tem = any(y + h * 0.4 < y2 < y + h * 3.2 and abs((x2 + w2 / 2) - cx) < max(w, w2) * 0.8
@@ -386,6 +507,35 @@ class LeitorNomes(LeitorAssinatura):
         self._vistos_agora: dict[str, str] = {}   # chave do nome -> handle ("" = não existe)
         self.descartes: list[dict] = []
         self.palavras: list = []
+        self._limpar_vistos()
+
+    def _limpar_vistos(self) -> None:
+        """Tira da lista de vistos o que o OCR registrou antes e hoje sabemos que não é jogador
+        (UNKNOWN, planetas, luas...)."""
+        try:
+            from . import jogadores
+            for j in jogadores.lista():
+                if str(j.get("motivo", "")).startswith("lido na tela") and not j.get("marca") \
+                        and excluido([j["handle"]]):
+                    jogadores.remover(j["handle"])
+        except Exception:
+            pass
+
+    def ignorar(self, texto: str) -> None:
+        """Botão 'não é jogador': nunca mais trata esse texto como nome e tira das listas."""
+        from . import jogadores
+        ignorar(texto)
+        k = chave(texto)
+        self.recentes = [x for x in self.recentes if chave(x["handle"]) != k]
+        if self.ultimo and chave(self.ultimo["handle"]) == k:
+            self.ultimo = None
+        self._fila = [x for x in self._fila if chave(x[1][0]) != k]
+        try:
+            j = next((x for x in jogadores.lista() if chave(x["handle"]) == k), None)
+            if j and not j.get("marca"):
+                jogadores.remover(j["handle"])
+        except Exception:
+            pass
 
     def estado(self) -> dict:
         e = super().estado()
@@ -504,3 +654,122 @@ def leitor_nomes() -> LeitorNomes:
     if _NOMES is None:
         _NOMES = LeitorNomes()
     return _NOMES
+
+
+# ---------------------------------------------------------------- Scanner: um só interruptor
+def jogo_em_frente() -> bool:
+    """True se a janela em primeiro plano é o StarCitizen.exe (fora do Windows: sempre True)."""
+    import sys
+    if sys.platform != "win32":
+        return True
+    try:
+        import ctypes
+        from ctypes import wintypes
+        u = ctypes.windll.user32
+        pid = wintypes.DWORD()
+        u.GetWindowThreadProcessId(u.GetForegroundWindow(), ctypes.byref(pid))
+        if pid.value == _FRENTE[0]:
+            return _FRENTE[1]
+        import psutil
+        r = psutil.Process(pid.value).name().lower() == "starcitizen.exe"
+        _FRENTE[:] = [pid.value, r]
+        return r
+    except Exception:
+        return True
+
+
+_FRENTE: list = [0, False]
+
+
+class Scanner:
+    """Liga uma vez e fica lendo as duas coisas no mesmo laço: número do scanner de mineração e
+    nomes de jogadores. Um só thread, uma leitura de cada por volta. Lembra se estava ligado
+    e volta ligado quando o app abre de novo.
+
+    Custo: cada volta = 1 OCR pequeno (mineração) + 2 OCR (nomes: cinza e ciano). O OCR do
+    Windows leva poucas dezenas de ms em recortes desse tamanho, então fica ~5-10% de um núcleo.
+    Para pesar menos: 'leve' alterna (uma volta mineração, a outra nomes) e 'so_jogo' pausa
+    tudo quando o jogo não está na frente."""
+    CHAVE = "scanner"
+    INTERVALO = 0.8
+    INTERVALO_LEVE = 0.6     # no modo leve cada parte lê a cada 2 voltas (~1,2 s)
+
+    def __init__(self):
+        c = ler_config().get(self.CHAVE) or {}
+        self.minerio = bool(c.get("minerio", True))
+        self.nomes = bool(c.get("nomes", True))
+        self.leve = bool(c.get("leve", False))
+        self.so_jogo = bool(c.get("so_jogo", True))
+        self.lembrar = bool(c.get("ligado", False))
+        self.ativo = False
+        self.pausado = ""
+        self.voltas = 0
+        self.ms = 0            # duração da última volta (ms)
+        self._thread: threading.Thread | None = None
+        self._trava = threading.Lock()
+
+    def parte(self, chave_leitor: str) -> bool:
+        return self.minerio if chave_leitor == LeitorAssinatura.CHAVE else self.nomes
+
+    def disponivel(self) -> tuple[bool, str]:
+        return LeitorAssinatura._checar()
+
+    def configurar(self, ativo=None, minerio=None, nomes=None, leve=None, so_jogo=None) -> None:
+        with self._trava:
+            for k, v in (("minerio", minerio), ("nomes", nomes), ("leve", leve), ("so_jogo", so_jogo)):
+                if v is not None:
+                    setattr(self, k, bool(v))
+            if ativo is not None:
+                self.ativo = bool(ativo) and leitor().disponivel
+                self.lembrar = self.ativo
+            cfg = ler_config()
+            cfg[self.CHAVE] = {"ligado": self.lembrar, "minerio": self.minerio, "nomes": self.nomes,
+                               "leve": self.leve, "so_jogo": self.so_jogo}
+            salvar_config(cfg)
+            if self.ativo and not (self._thread and self._thread.is_alive()):
+                self._thread = threading.Thread(target=self._laco, name="scanner", daemon=True)
+                self._thread.start()
+
+    def retomar(self) -> None:
+        """Ao abrir o app: volta ligado se estava ligado quando fechou."""
+        if self.lembrar and not self.ativo:
+            self.configurar(ativo=True)
+
+    def estado(self) -> dict:
+        ok, falta = leitor().disponivel, leitor().falta
+        return {"disponivel": ok, "falta": falta, "ativo": self.ativo, "minerio": self.minerio,
+                "nomes": self.nomes, "leve": self.leve, "so_jogo": self.so_jogo, "pausado": self.pausado,
+                "voltas": self.voltas, "ms": self.ms}
+
+    def _laco(self) -> None:
+        mn, nm = leitor(), leitor_nomes()
+        while self.ativo:
+            t0 = time.time()
+            if self.so_jogo and not jogo_em_frente():
+                self.pausado = "esperando o jogo ficar na frente"
+                time.sleep(1.0)
+                continue
+            self.pausado = ""
+            self.voltas += 1
+            vez = self.voltas % 2
+            if self.minerio and (not self.leve or vez == 0 or not self.nomes):
+                mn.passo()
+            if not self.ativo:
+                break
+            if self.nomes and (not self.leve or vez == 1 or not self.minerio):
+                nm.passo()
+            if not (self.minerio or self.nomes):
+                self.pausado = "nada marcado para ler"
+            self.ms = int((time.time() - t0) * 1000)
+            alvo = self.INTERVALO_LEVE if self.leve else self.INTERVALO
+            time.sleep(max(0.1, alvo - (time.time() - t0)))
+
+
+_SCANNER: Scanner | None = None
+
+
+def scanner() -> Scanner:
+    global _SCANNER
+    if _SCANNER is None:
+        _SCANNER = Scanner()
+    return _SCANNER

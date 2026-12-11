@@ -39,6 +39,30 @@ def _bases() -> list[tuple[int, int, int]]:
         return []
 
 
+def resumo(v: int) -> list[str]:
+    """O que a assinatura pode ser, em português (igual ao app): ['Quantainium ×2', ...]."""
+    try:
+        d = json.loads((WEB / "dados" / "assinaturas.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    pt, out = d.get("pt") or {}, []
+    for t in ("nave", "roc", "mao", "salvage"):
+        c = d.get(t)
+        if not c:
+            continue
+        for g in c.get("grupos", []):
+            if v % g["base"] == 0 and c["min"] <= v // g["base"] <= c["max"]:
+                k = v // g["base"]
+                if t == "nave":
+                    out.append(" / ".join(pt.get(m, m) for m in g["minerios"][:2]) + f" ×{k}")
+                elif t == "salvage":
+                    out.append(f"Salvage: {k} peça" + ("s" if k > 1 else ""))
+                else:
+                    out.append(("Gema de ROC" if t == "roc" else "Gema de mão") + f" ×{k}")
+    out += [x["nome"] for x in d.get("destrocos", []) if x.get("v") == v]
+    return out
+
+
 def numeros(texto: str) -> list[int]:
     out = []
     for m in NUM.finditer(texto):
@@ -208,7 +232,22 @@ class LeitorAssinatura:
         self.lidos = numeros(txt)
         v = self._escolher(self.lidos)
         if v is not None:
-            self.valor, self.quando = v, time.time()
+            agora = time.time()
+            # aviso na tela do jogo: valor novo, ou o mesmo depois de 5 s sem ver (olhou outra rocha e voltou)
+            novo = v != self.valor or agora - self.quando > 5
+            self.valor, self.quando = v, agora
+            if novo:
+                self._avisar(v)
+
+    def _avisar(self, v: int) -> None:
+        sc = scanner()
+        if not sc.sobrepor:
+            return
+        r = resumo(v)
+        if r:
+            from .sobreposicao import sobreposicao
+            # sem o número da assinatura no aviso: o próprio leitor não pode reler o aviso como rocha
+            sobreposicao().mostrar(r[0], " ou ".join(r[1:3]) and "ou " + " ou ".join(r[1:3]), sc.sobrepor_s, self.monitor)
 
     def passo(self) -> None:
         """Uma leitura (chamada pelo laço do Scanner)."""
@@ -700,6 +739,8 @@ class Scanner:
         self.nomes = bool(c.get("nomes", True))
         self.leve = bool(c.get("leve", False))
         self.so_jogo = bool(c.get("so_jogo", True))
+        self.sobrepor = bool(c.get("sobrepor", True))          # nome do minério ao lado da mira
+        self.sobrepor_s = float(c.get("sobrepor_s", 4))
         self.lembrar = bool(c.get("ligado", False))
         self.ativo = False
         self.pausado = ""
@@ -714,17 +755,22 @@ class Scanner:
     def disponivel(self) -> tuple[bool, str]:
         return LeitorAssinatura._checar()
 
-    def configurar(self, ativo=None, minerio=None, nomes=None, leve=None, so_jogo=None) -> None:
+    def configurar(self, ativo=None, minerio=None, nomes=None, leve=None, so_jogo=None,
+                   sobrepor=None, sobrepor_s=None) -> None:
         with self._trava:
-            for k, v in (("minerio", minerio), ("nomes", nomes), ("leve", leve), ("so_jogo", so_jogo)):
+            for k, v in (("minerio", minerio), ("nomes", nomes), ("leve", leve), ("so_jogo", so_jogo),
+                         ("sobrepor", sobrepor)):
                 if v is not None:
                     setattr(self, k, bool(v))
+            if sobrepor_s is not None:
+                self.sobrepor_s = max(1.0, min(15.0, float(sobrepor_s)))
             if ativo is not None:
                 self.ativo = bool(ativo) and leitor().disponivel
                 self.lembrar = self.ativo
             cfg = ler_config()
             cfg[self.CHAVE] = {"ligado": self.lembrar, "minerio": self.minerio, "nomes": self.nomes,
-                               "leve": self.leve, "so_jogo": self.so_jogo}
+                               "leve": self.leve, "so_jogo": self.so_jogo, "sobrepor": self.sobrepor,
+                               "sobrepor_s": self.sobrepor_s}
             salvar_config(cfg)
             if self.ativo and not (self._thread and self._thread.is_alive()):
                 self._thread = threading.Thread(target=self._laco, name="scanner", daemon=True)
@@ -739,6 +785,7 @@ class Scanner:
         ok, falta = leitor().disponivel, leitor().falta
         return {"disponivel": ok, "falta": falta, "ativo": self.ativo, "minerio": self.minerio,
                 "nomes": self.nomes, "leve": self.leve, "so_jogo": self.so_jogo, "pausado": self.pausado,
+                "sobrepor": self.sobrepor, "sobrepor_s": self.sobrepor_s, "sobrepor_erro": _erro_sob(),
                 "voltas": self.voltas, "ms": self.ms}
 
     def _laco(self) -> None:
@@ -763,6 +810,20 @@ class Scanner:
             self.ms = int((time.time() - t0) * 1000)
             alvo = self.INTERVALO_LEVE if self.leve else self.INTERVALO
             time.sleep(max(0.1, alvo - (time.time() - t0)))
+
+
+def _erro_sob() -> str:
+    try:
+        from .sobreposicao import sobreposicao
+        return sobreposicao().erro
+    except Exception as e:
+        return str(e)
+
+
+def testar_sobreposicao() -> None:
+    from .sobreposicao import sobreposicao
+    sc = scanner()
+    sobreposicao().mostrar("Quantainium ×2", "teste do aviso · some em %g s" % sc.sobrepor_s, sc.sobrepor_s, leitor().monitor)
 
 
 _SCANNER: Scanner | None = None

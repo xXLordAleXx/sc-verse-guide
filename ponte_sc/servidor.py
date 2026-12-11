@@ -15,7 +15,7 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   GET  /api/gamelog      sessão lida do Game.log (build, shard, local, quantum, missões)
   GET  /api/acoes        ações aceitas pela versão do jogo + nomes em PT-BR
   GET  /api/scanner    Scanner unificado (mineração + nomes): estado dos dois leitores
-  POST /api/scanner    {"ativo", "minerio", "nomes", "leve", "so_jogo"}
+  POST /api/scanner    {"ativo", "minerio", "nomes", "leve", "so_jogo", "sobrepor", "sobrepor_s", "testar_aviso"}
   GET  /api/ocr        leitor de assinatura (estado); POST /api/ocr {"ativo", "regiao", "monitor"}
   GET  /api/ocr/tela.jpg | /api/ocr/previa.png   print da tela / do recorte lido
   POST /api/acao         {"acao": "...", "segurar_ms": 0, "confirmar": false}
@@ -38,7 +38,7 @@ from .lojas import lojas
 from .noticias import noticias
 from .atualizacao import atualizacao
 from . import jogadores
-from .ocr import leitor, leitor_nomes, scanner
+from .ocr import leitor, leitor_nomes, scanner, testar_sobreposicao
 
 WEB = Path(__file__).parent / "web"
 CATALOGO = json.loads((WEB / "acoes_ptbr.json").read_text(encoding="utf-8"))
@@ -382,7 +382,10 @@ def _handler(painel: Painel):
                 try:
                     n = min(int(self.headers.get("Content-Length") or 0), 4096)
                     c = json.loads(self.rfile.read(n) or b"{}")
-                    scanner().configurar(**{k: c[k] for k in ("ativo", "minerio", "nomes", "leve", "so_jogo") if k in c})
+                    scanner().configurar(**{k: c[k] for k in ("ativo", "minerio", "nomes", "leve", "so_jogo",
+                                                               "sobrepor", "sobrepor_s") if k in c})
+                    if c.get("testar_aviso"):
+                        testar_sobreposicao()
                 except (ValueError, TypeError, AttributeError) as e:
                     return self._json(400, {"erro": f"pedido inválido: {e}"})
                 return self._json(200, {"scanner": scanner().estado(), "minerio": leitor().estado(),

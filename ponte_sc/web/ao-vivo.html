@@ -213,7 +213,7 @@
   .ocrbox{position:absolute;border:2px solid var(--ok);background:rgba(95,240,168,.12);pointer-events:none}
   .onprev{max-width:100%;border:1px solid var(--linha);background:#000;min-height:20px}
   .scopcoes{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0;color:var(--mu);font-size:13px}
-  .scopcoes label{display:flex;gap:6px;align-items:center;cursor:pointer}.scopcoes input{accent-color:var(--holo)}
+  .scopcoes label{display:flex;gap:6px;align-items:center;cursor:pointer}.scopcoes input{accent-color:var(--holo)}.scopcoes select{background:#020a10;color:var(--tx);border:1px solid var(--linha);font:inherit}
   .scgrade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:8px}
   .sccard{border:1px solid var(--linha);padding:12px;background:rgba(2,10,16,.6)}
   .sccard h3{margin:0 0 8px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--holo)}
@@ -309,7 +309,7 @@
     <p class="mnota">O que o leitor enxerga agora:</p><img id="onprev" class="onprev" alt="Prévia da área lida">
   </details>
   <details class="scdet" id="ondiag"><summary>Diagnóstico (o que o leitor está vendo)</summary><div id="ondiagc" style="font-size:12px;margin-top:6px"></div></details>
-  <p class="mnota">Só tira print de dois pedaços da tela e passa no OCR do Windows, sem mexer no jogo. Fica ligado até você desligar, e volta ligado quando o app abre de novo. Mineração: o número do scanner vira o minério na hora. Jogadores: só conta o nome com a distância logo embaixo (ex.: "Nome_123" e "2.3km"); textos fixos da tela (UNKNOWN…), planetas, luas, estações, cidades, lojas, torretas e códigos de nave vazia são ignorados. Se algo que não é jogador aparecer, toque no ✕ do nome e ele nunca mais é considerado. Cada nome é conferido na RSI uma única vez (no máximo 6 consultas por minuto).</p>
+  <p class="mnota">Só tira print de dois pedaços da tela e passa no OCR do Windows, sem mexer no jogo. Fica ligado até você desligar, e volta ligado quando o app abre de novo. Mineração: o número do scanner vira o minério na hora, e o nome aparece por alguns segundos ao lado da mira, no próprio jogo (precisa do jogo em "Janela sem bordas"; em tela cheia exclusiva o Windows não deixa nada aparecer por cima). O aviso não recebe clique nem tira o foco do jogo. Jogadores: só conta o nome com a distância logo embaixo (ex.: "Nome_123" e "2.3km"); textos fixos da tela (UNKNOWN…), planetas, luas, estações, cidades, lojas, torretas e códigos de nave vazia são ignorados. Se algo que não é jogador aparecer, toque no ✕ do nome e ele nunca mais é considerado. Cada nome é conferido na RSI uma única vez (no máximo 6 consultas por minuto).</p>
   <p class="mnota">Desempenho: cada volta faz 1 leitura pequena da mineração e 2 dos nomes (~1 vez por segundo). Se o jogo perder FPS, marque "Modo leve" (alterna as duas leituras, metade do trabalho) ou desmarque o que não estiver usando.</p></section></main>
 <main id="bruto" class="oculto"><section class="holo acoes"><pre id="json">–</pre></section></main>
 <div id="msg"></div>
@@ -693,8 +693,10 @@ function scPintar(){
     : `<button data-sc="${s.ativo?'off':'on'}" class="${s.ativo?'sel':''}">${s.ativo?'● Ligado · desligar':'Ligar scanner'}</button>
        <small>${s.ativo?(s.pausado?esc(s.pausado):`lendo${s.leve?' (modo leve)':''} · ${s.voltas} voltas · última volta ${s.ms} ms`):'Desligado. Liga uma vez e fica lendo mineração e jogadores ao mesmo tempo.'}${m.erro?' · <span class="err">mineração: '+esc(m.erro)+'</span>':''}${n.erro?' · <span class="err">nomes: '+esc(n.erro)+'</span>':''}</small>`;
   if (!$('scopcoes').contains(document.activeElement))
-    $('scopcoes').innerHTML = [['minerio','Número da mineração'],['nomes','Nomes de jogadores'],['so_jogo','Só com o jogo na frente'],['leve','Modo leve (pesa menos)']]
-      .map(([k,t])=>`<label><input type="checkbox" data-scopt="${k}" ${s[k]?'checked':''}> ${t}</label>`).join('');
+    $('scopcoes').innerHTML = [['minerio','Número da mineração'],['nomes','Nomes de jogadores'],['so_jogo','Só com o jogo na frente'],['leve','Modo leve (pesa menos)'],['sobrepor','Nome do minério na tela do jogo, ao lado da mira']]
+      .map(([k,t])=>`<label><input type="checkbox" data-scopt="${k}" ${s[k]?'checked':''}> ${t}</label>`).join('')
+      + `<label>aceso por <select data-scseg>${[2,3,4,5,7,10].map(n=>`<option value="${n}" ${n==s.sobrepor_s?'selected':''}>${n} s</option>`).join('')}</select></label> <button class="onchip" data-sctestar="1">Testar aviso na tela</button>`
+      + (s.sobrepor_erro?` <span class="err">aviso: ${esc(s.sobrepor_erro)}</span>`:'');
   $('scmincard').classList.toggle('off', !s.minerio); $('scjogcard').classList.toggle('off', !s.nomes);
   $('scmin').classList.toggle('vazio', !m.valor);
   $('scmin').innerHTML = m.valor ? `<b class="num">${fmt(m.valor)}</b><div class="res">${esc(minerio(m.valor))}</div><small style="color:var(--mu)">lido há ${fmt(m.idade)} s</small>`
@@ -712,11 +714,13 @@ function scPintar(){
   const chave = onAlvo+'|'+onTela+'|'+JSON.stringify(L.regiao);
   if ($('scajustes').open && !onArr && $('onpick').dataset.k !== chave){ $('onpick').dataset.k = chave; const r=L.regiao; $('onpick').innerHTML = (onTela?`<img src="${onTela}" alt="Print da tela" draggable="false">`:'<div class="vazio">Sem print ainda</div>')+`<div class="ocrbox" id="onbox" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%"></div>`; }
 }
-document.addEventListener('change', e => { const c = e.target.closest('[data-scopt]'); if (c) scPost({[c.dataset.scopt]: c.checked}); });
+document.addEventListener('change', e => { const c = e.target.closest('[data-scopt]'); if (c) scPost({[c.dataset.scopt]: c.checked});
+  const g = e.target.closest('[data-scseg]'); if (g) scPost({sobrepor_s: +g.value}); });
 document.addEventListener('toggle', e => { if (e.target.id==='scajustes' && e.target.open){ $('onpick').dataset.k=''; scPintar(); onPrevia(); } if (e.target.id==='ondiag') scPintar(); }, true);
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-sc],[data-scalvo],[data-onpre],[data-onprint],[data-onmon],[data-scver],[data-scign],[data-irscanner]'); if (!b) return;
+  const b = e.target.closest('[data-sc],[data-sctestar],[data-scalvo],[data-onpre],[data-onprint],[data-onmon],[data-scver],[data-scign],[data-irscanner]'); if (!b) return;
   if (b.dataset.irscanner) document.querySelector('#abas button[data-aba=scanner]').click();
+  else if (b.dataset.sctestar){ scPost({testar_aviso:true}); toast('Aviso de teste: olhe ao lado da mira no jogo'); }
   else if (b.dataset.sc) scPost({ativo: b.dataset.sc==='on'});
   else if (b.dataset.scalvo){ onAlvo = b.dataset.scalvo; $('onpick').dataset.k=''; scPintar(); onPrevia(); }
   else if (b.dataset.onprint) onPrint();

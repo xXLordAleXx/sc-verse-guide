@@ -430,7 +430,8 @@ let atual="";
 function render(){
   const id=TABS.some(t=>t.id===location.hash.slice(1))?location.hash.slice(1):"inicio";
   const t=TABS.find(x=>x.id===id);document.documentElement.style.setProperty("--acc",t.c);
-  document.getElementById("tabs").innerHTML=TABS.map(x=>`<a href="#${x.id}" style="--c:${x.c}" ${x.id===id?'aria-current="page"':""}>${x.n}</a>`).join("");
+  document.getElementById("tabs").innerHTML=TABS.map(x=>`<a href="#${x.id}" style="--c:${x.c}" ${x.id===id?'aria-current="page"':""}><i aria-hidden="true"></i>${x.n}</a>`).join("");
+  {const nav=document.getElementById("tabs"),sel=nav.querySelector("[aria-current]");if(sel&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=sel.offsetLeft-nav.offsetLeft-(nav.clientWidth-sel.offsetWidth)/2}
   if(id!==atual)document.getElementById("scene").innerHTML=scene(id,t.c);
   atual=id;
   const V={inicio:home,aovivo,mineracao:mining,salvage,combate,transporte,fps,missoes};

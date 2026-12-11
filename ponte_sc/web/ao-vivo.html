@@ -222,6 +222,12 @@
   .scmin b.num{font-size:34px;color:var(--holo);display:block}.scmin .res{margin-top:4px}
   .onchip .scign{margin-left:6px;color:var(--mu);border-left:1px solid var(--linha);padding-left:6px}
   .onchip .scign:hover{color:var(--er)}
+  .mhtab{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  .mhtab th{text-align:left;color:var(--mu);font-weight:400;font-size:11px;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--linha);padding:4px 6px}
+  .mhtab td{padding:5px 6px;border-bottom:1px solid rgba(95,227,255,.08)}.mhtab td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .mhbar{height:6px;background:var(--holo);opacity:.7;margin-top:3px}
+  .mhlista div{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid rgba(95,227,255,.08);font-size:13px}
+  .mhlista small{color:var(--mu)}.mhlista button{margin-left:auto;background:none;border:0;color:var(--mu);cursor:pointer}
   details.scdet{margin-top:10px}details.scdet>summary{cursor:pointer;color:var(--mu)}
   .onpre button.sel{border-color:var(--ok);color:var(--ok)}
 </style>
@@ -299,6 +305,10 @@
   <div class="scgrade">
     <div class="sccard scmin" id="scmincard"><h3>Mineração <small>número do scanner (TAB)</small></h3><div id="scmin" class="vazio">—</div></div>
     <div class="sccard" id="scjogcard"><h3>Jogadores <small>nome com a distância embaixo</small></h3><div id="scjog" class="onrecentes"></div><div id="scperfil" hidden></div></div>
+  </div>
+  <div class="sccard" id="mhcard" style="margin-top:12px"><h3>Minérios escaneados <small>onde você achou o quê · cada rocha conta uma vez</small></h3>
+    <div class="onpre" id="mhreg"></div><div id="mhstat"></div>
+    <details class="scdet"><summary>Últimas leituras</summary><div id="mhlista" class="mhlista"></div><button class="onchip" data-mhlimpar="1" style="margin-top:6px">Apagar histórico</button></details>
   </div>
   <details class="scdet" id="scajustes"><summary>Ajustar áreas da tela</summary>
     <div class="onpre" id="scalvo"></div>
@@ -689,6 +699,7 @@ function scPintar(){
   if (onUltimo === null) onUltimo = q;   // o que já estava lido ao abrir não abre sozinho
   else if (q && q !== onUltimo){ onUltimo = q; jogPerfil(n.ultimo.handle, false, 'scperfil'); $('scperfil').hidden=false; if (!scAberta()) toast('Jogador na tela: '+n.ultimo.handle); }
   if (!scAberta()) return;
+  if (m.valor !== scPintar._v || Date.now() - mhUlt > 15000){ scPintar._v = m.valor; mhGet(); }
   $('scestado').innerHTML = !s.disponivel ? `Scanner indisponível: faltam ${esc(s.falta)}. Abra o app pelo iniciar.bat.`
     : `<button data-sc="${s.ativo?'off':'on'}" class="${s.ativo?'sel':''}">${s.ativo?'● Ligado · desligar':'Ligar scanner'}</button>
        <small>${s.ativo?(s.pausado?esc(s.pausado):`lendo${s.leve?' (modo leve)':''} · ${s.voltas} voltas · última volta ${s.ms} ms`):'Desligado. Liga uma vez e fica lendo mineração e jogadores ao mesmo tempo.'}${m.erro?' · <span class="err">mineração: '+esc(m.erro)+'</span>':''}${n.erro?' · <span class="err">nomes: '+esc(n.erro)+'</span>':''}</small>`;
@@ -714,6 +725,34 @@ function scPintar(){
   const chave = onAlvo+'|'+onTela+'|'+JSON.stringify(L.regiao);
   if ($('scajustes').open && !onArr && $('onpick').dataset.k !== chave){ $('onpick').dataset.k = chave; const r=L.regiao; $('onpick').innerHTML = (onTela?`<img src="${onTela}" alt="Print da tela" draggable="false">`:'<div class="vazio">Sem print ainda</div>')+`<div class="ocrbox" id="onbox" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%"></div>`; }
 }
+// ---------- histórico de minérios por região
+let MH = [], mhReg = '', mhUlt = 0, mhApagar = false;
+async function mhGet(){ try { MH = (await jogApi('/api/minerios')).lista||[]; mhUlt = Date.now(); mhPintar(); } catch(e){} }
+function mhRegiao(cod){ const l = lugar(cod); if (!l) return 'Lugar desconhecido';
+  if (l.lua) return l.lua; if (l.sis && l.no && MAPA[l.sis].nos[l.no]) return MAPA[l.sis].nos[l.no].n; return l.nome || l.sis || 'Lugar desconhecido'; }
+function mhPintar(){
+  if (!$('mhreg')) return;
+  const regs = {}; for (const x of MH){ const r = mhRegiao(x.onde); regs[r] = (regs[r]||0)+1; }
+  if (mhReg && !regs[mhReg]) mhReg = '';
+  $('mhreg').innerHTML = MH.length ? [['',`Todas (${MH.length})`], ...Object.entries(regs).sort((a,b)=>b[1]-a[1]).map(([r,n])=>[r,`${r} (${n})`])]
+    .map(([r,t])=>`<button data-mhreg="${esc(r)}" class="${r===mhReg?'sel':''}">${esc(t)}</button>`).join('') : '';
+  const sel = MH.filter(x=>!mhReg || mhRegiao(x.onde)===mhReg);
+  if (!sel.length){ $('mhstat').innerHTML = '<div class="vazio">Nenhum minério ainda. Com o Scanner ligado, cada rocha lida entra aqui com o lugar onde você estava (do Game.log).</div>'; $('mhlista').innerHTML=''; return; }
+  const g = {}; for (const x of sel){ const k = x.nome; const o = g[k] || (g[k] = {n:0, q:0, ult:'', regs:{}}); o.n++; o.q += x.qtd||1; if ((x.quando||'') > o.ult) o.ult = x.quando; const r = mhRegiao(x.onde); o.regs[r]=(o.regs[r]||0)+1; }
+  const linhas = Object.entries(g).sort((a,b)=>b[1].n-a[1].n), tot = sel.length;
+  $('mhstat').innerHTML = `<table class="mhtab"><tr><th>Minério</th><th class="n">Leituras</th><th class="n">% ${mhReg?'aqui':'do total'}</th><th class="n">Média ×</th><th>${mhReg?'Último':'Mais visto em'}</th></tr>`+
+    linhas.map(([k,o])=>{ const pc = o.n/tot*100, melhor = Object.entries(o.regs).sort((a,b)=>b[1]-a[1])[0];
+      return `<tr><td>${esc(k)}<div class="mhbar" style="width:${Math.max(2,pc).toFixed(0)}%"></div></td><td class="n">${o.n}</td><td class="n">${fmt(pc,0)}%</td><td class="n">${fmt(o.q/o.n,1)}</td><td><small>${mhReg?esc(quando(o.ult)):esc(melhor[0])+' · '+melhor[1]}</small></td></tr>`; }).join('')+
+    `</table><p class="mnota">"Média ×" = quantas rochas (ou gemas/peças) por leitura. Uma leitura = um número de scanner diferente no mesmo lugar; o mesmo número lido de novo em menos de 3 minutos não conta.</p>`;
+  $('mhlista').innerHTML = sel.slice(-25).reverse().map(x=>`<div><b>${esc(x.nome)} ×${x.qtd}</b> <small>${fmt(x.v)}${x.outros&&x.outros.length?' · ou '+x.outros.map(esc).join(' ou '):''}</small> <small>${esc(mhRegiao(x.onde))} · ${esc(quando(x.quando))}</small><button data-mhrem="${x.t}" title="Apagar esta leitura">✕</button></div>`).join('');
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-mhreg],[data-mhrem],[data-mhlimpar]'); if (!b) return;
+  if (b.dataset.mhreg !== undefined){ mhReg = b.dataset.mhreg; mhPintar(); }
+  else if (b.dataset.mhrem){ MH = (await jogApi('/api/minerios', {remover:+b.dataset.mhrem})).lista||[]; mhPintar(); }
+  else if (b.dataset.mhlimpar){ if (!mhApagar){ mhApagar = true; b.textContent = 'Toque de novo para apagar tudo'; setTimeout(()=>{ mhApagar=false; b.textContent='Apagar histórico'; }, 4000); return; }
+    mhApagar = false; b.textContent='Apagar histórico'; MH = (await jogApi('/api/minerios', {limpar:true})).lista||[]; mhPintar(); }
+});
 document.addEventListener('change', e => { const c = e.target.closest('[data-scopt]'); if (c) scPost({[c.dataset.scopt]: c.checked});
   const g = e.target.closest('[data-scseg]'); if (g) scPost({sobrepor_s: +g.value}); });
 document.addEventListener('toggle', e => { if (e.target.id==='scajustes' && e.target.open){ $('onpick').dataset.k=''; scPintar(); onPrevia(); } if (e.target.id==='ondiag') scPintar(); }, true);

@@ -39,8 +39,8 @@ def _bases() -> list[tuple[int, int, int]]:
         return []
 
 
-def resumo(v: int) -> list[str]:
-    """O que a assinatura pode ser, em português (igual ao app): ['Quantainium ×2', ...]."""
+def casar(v: int) -> list[dict]:
+    """O que a assinatura pode ser: [{"tipo": nave|roc|mao|salvage|destroco, "nome", "qtd"}]."""
     try:
         d = json.loads((WEB / "dados" / "assinaturas.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -52,14 +52,23 @@ def resumo(v: int) -> list[str]:
             continue
         for g in c.get("grupos", []):
             if v % g["base"] == 0 and c["min"] <= v // g["base"] <= c["max"]:
-                k = v // g["base"]
-                if t == "nave":
-                    out.append(" / ".join(pt.get(m, m) for m in g["minerios"][:2]) + f" ×{k}")
-                elif t == "salvage":
-                    out.append(f"Salvage: {k} peça" + ("s" if k > 1 else ""))
-                else:
-                    out.append(("Gema de ROC" if t == "roc" else "Gema de mão") + f" ×{k}")
-    out += [x["nome"] for x in d.get("destrocos", []) if x.get("v") == v]
+                nome = {"nave": " / ".join(pt.get(m, m) for m in g["minerios"][:2]), "salvage": "Salvage",
+                        "roc": "Gema de ROC", "mao": "Gema de mão"}[t]
+                out.append({"tipo": t, "nome": nome, "qtd": v // g["base"]})
+    out += [{"tipo": "destroco", "nome": x["nome"], "qtd": 1} for x in d.get("destrocos", []) if x.get("v") == v]
+    return out
+
+
+def resumo(v: int) -> list[str]:
+    """Texto curto de cada possibilidade, em português: ['Quantainium ×2', ...]."""
+    out = []
+    for c in casar(v):
+        if c["tipo"] == "salvage":
+            out.append(f'Salvage: {c["qtd"]} peça' + ("s" if c["qtd"] > 1 else ""))
+        elif c["tipo"] == "destroco":
+            out.append(c["nome"])
+        else:
+            out.append(f'{c["nome"]} ×{c["qtd"]}')
     return out
 
 
@@ -238,6 +247,16 @@ class LeitorAssinatura:
             self.valor, self.quando = v, agora
             if novo:
                 self._avisar(v)
+                self._guardar(v)
+
+    def _guardar(self, v: int) -> None:
+        """Histórico de minérios por lugar (aba Scanner › Minérios escaneados)."""
+        try:
+            from . import achados
+            onde = self.onde() if getattr(self, "onde", None) else None
+            achados.registrar(v, casar(v), onde)
+        except Exception:
+            pass
 
     def _avisar(self, v: int) -> None:
         sc = scanner()

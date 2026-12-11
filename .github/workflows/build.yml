@@ -21,7 +21,7 @@ jobs:
       - shell: cmd
         run: |
           set COMUM=--noconfirm --onefile --icon build_exe\ponte.ico --add-data ponte_sc\web;ponte_sc\web --exclude-module pkg_resources --exclude-module setuptools --paths .
-          python -m PyInstaller %COMUM% --console --name SCVerseGuide --hidden-import psutil --hidden-import segno --hidden-import ponte_sc.gamelog --hidden-import ponte_sc.ocr --hidden-import ponte_sc.teclado --hidden-import ponte_sc.lojas --hidden-import ponte_sc.jogadores --hidden-import ponte_sc.catalogo --hidden-import ponte_sc.noticias --hidden-import PIL.ImageOps --hidden-import PIL.ImageChops --hidden-import zstandard --hidden-import mss --collect-submodules winrt build_exe\entrada_painel.py
+          python -m PyInstaller %COMUM% --console --name SCVerseGuide --hidden-import psutil --hidden-import segno --hidden-import ponte_sc.gamelog --hidden-import ponte_sc.ocr --hidden-import ponte_sc.teclado --hidden-import ponte_sc.lojas --hidden-import ponte_sc.comercio --hidden-import ponte_sc.jogadores --hidden-import ponte_sc.catalogo --hidden-import ponte_sc.noticias --hidden-import PIL.ImageOps --hidden-import PIL.ImageChops --hidden-import zstandard --hidden-import mss --collect-submodules winrt build_exe\entrada_painel.py
           python -m PyInstaller %COMUM% --windowed --name PonteSC-acao --hidden-import psutil --hidden-import ponte_sc.teclado --hidden-import zstandard build_exe\entrada_acao.py
           copy LEIA-ME-EXE.txt dist\
       - name: Instalador (Inno Setup)

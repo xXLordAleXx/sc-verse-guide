@@ -246,3 +246,8 @@ details.bpc>summary::before{display:none}
 .bptemtxt{color:#4fd18b}
 @media (max-width:640px){.bpmis li{flex-wrap:wrap}.bpmis li>div{flex-basis:100%}}
 .bpstat .status{grid-template-columns:repeat(3,1fr);margin-top:0}
+/* transporte: trade */
+.mf input[type=text]{background:var(--panel,#111a22);color:inherit;border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:8px;padding:8px 10px;font:inherit;min-width:0}
+.mf input[size]{width:7em}
+#trdres td small{display:block;color:var(--mute);font-size:12px}
+#trdres td .lv+small{margin-top:3px}

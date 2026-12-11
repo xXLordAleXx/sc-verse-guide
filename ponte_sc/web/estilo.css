@@ -234,3 +234,38 @@ a.go{text-decoration:none;display:inline-block}
 .upd-x{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--mute);cursor:pointer;font-size:14px}
 .upd-x:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
 @media(max-width:560px){.upd{flex-wrap:wrap}.upd p{flex-basis:calc(100% - 80px)}.upd-b{margin-left:40px}}
+/* ---------- aba Blueprints: papel quadriculado azul de engenharia; as que o jogador tem ficam em verde */
+.bpwrap{--bpok:#4fd18b;position:relative}
+.bpwrap h1,.bpwrap h2,.bpwrap h4{letter-spacing:.04em}
+.bpwrap .hero h1{font-family:"Exo 2",system-ui,sans-serif;text-transform:uppercase;text-shadow:0 0 18px color-mix(in srgb,var(--acc) 55%,transparent)}
+.bpwrap .panel{background:linear-gradient(color-mix(in srgb,var(--acc) 5%,transparent),transparent),repeating-linear-gradient(0deg,transparent 0 19px,color-mix(in srgb,var(--acc) 7%,transparent) 19px 20px),repeating-linear-gradient(90deg,transparent 0 19px,color-mix(in srgb,var(--acc) 7%,transparent) 19px 20px),color-mix(in srgb,#0b1626 94%,transparent);border-color:color-mix(in srgb,var(--acc) 30%,var(--line))}
+.bpstat .status div b{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+.bpstat .bpstem b{color:var(--bpok)}
+.bpbar{height:8px;border-radius:6px;background:color-mix(in srgb,var(--acc) 18%,#0b1626);margin-top:12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+.bpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--bpok));box-shadow:0 0 10px var(--bpok)}
+.bpstat .ok{color:var(--bpok)}.bpstat .err{color:#ff7a7a}
+details.bpc{border-left:3px solid color-mix(in srgb,var(--acc) 70%,transparent)}
+details.bpc>summary b{font-family:"Exo 2",system-ui,sans-serif;font-size:16px}
+.bpico{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;border:1px solid color-mix(in srgb,var(--acc) 60%,transparent);color:var(--acc);font-size:13px}
+.bpcat{background:color-mix(in srgb,var(--acc) 18%,transparent);color:color-mix(in srgb,var(--acc) 75%,#fff)}
+.bptem{background:color-mix(in srgb,var(--bpok) 22%,transparent);color:var(--bpok);font-weight:600}
+details.bpc.tem{border-left-color:var(--bpok);background:linear-gradient(90deg,color-mix(in srgb,var(--bpok) 13%,transparent),transparent 55%),color-mix(in srgb,#0b1626 94%,transparent);border-color:color-mix(in srgb,var(--bpok) 45%,var(--line))}
+details.bpc.tem .bpico{background:var(--bpok);border-color:var(--bpok);color:#04140b;font-weight:800;box-shadow:0 0 8px color-mix(in srgb,var(--bpok) 70%,transparent)}
+details.bpc.tem>summary b{color:color-mix(in srgb,var(--bpok) 55%,#fff)}
+details.bpc>summary::before{display:none}
+.bptab td,.bptab th{font-size:14px}
+.bptab td.n{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+.bpen{color:var(--mute);font-size:12px}
+.bpmina{margin-left:6px;min-height:28px;padding:3px 9px;font-size:12px}
+.bpmis{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.bpmis li{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--acc) 7%,transparent);border:1px solid color-mix(in srgb,var(--acc) 20%,transparent);border-radius:8px;padding:8px 10px}
+.bpmis li>div{flex:1;min-width:0}.bpmis small{display:block;color:var(--mute);font-size:12.5px}
+.bpch{font:600 12px ui-monospace,Consolas,monospace;color:var(--acc);white-space:nowrap}
+.bpacoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 2px}
+.bporig{color:var(--bpok);font-weight:600;font-size:14px}
+.bpsim{color:var(--bpok);border-color:color-mix(in srgb,var(--bpok) 55%,transparent)}
+.mibp{margin:10px 0 4px;padding:8px 12px;border-left:3px solid #3d8bff;background:color-mix(in srgb,#3d8bff 10%,transparent);border-radius:0 8px 8px 0;font-size:14px}
+.mibp .go{margin-left:6px;--acc:#3d8bff}
+.bptemtxt{color:#4fd18b}
+@media (max-width:640px){.bpmis li{flex-wrap:wrap}.bpmis li>div{flex-basis:100%}}
+.bpstat .status{grid-template-columns:repeat(3,1fr);margin-top:0}

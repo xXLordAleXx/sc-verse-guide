@@ -165,6 +165,8 @@ def cmd_iniciar(args) -> None:
     from .gamelog import GameLog
     gl = GameLog(i.pasta / "Game.log")
     gl.iniciar_thread()
+    from . import blueprints
+    blueprints.iniciar_varredura(i.pasta)   # blueprints ganhas nos logs antigos (logbackups)
     print(f"Lendo {i.pasta / 'Game.log'} (sessão, shard, local, quantum, missões)")
     tok = caminhos.token()
     host = "127.0.0.1" if args.so_local else "0.0.0.0"

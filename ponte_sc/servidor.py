@@ -13,6 +13,8 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   GET  /api/fluxo        Server-Sent Events, ~5 quadros/s
   GET  /api/gamelog      sessão lida do Game.log (build, shard, local, quantum, missões)
   GET  /api/acoes        ações aceitas pela versão do jogo + nomes em PT-BR
+  GET  /api/scanner    Scanner unificado (mineração + nomes): estado dos dois leitores
+  POST /api/scanner    {"ativo", "minerio", "nomes", "leve", "so_jogo"}
   GET  /api/ocr        leitor de assinatura (estado); POST /api/ocr {"ativo", "regiao", "monitor"}
   GET  /api/ocr/tela.jpg | /api/ocr/previa.png   print da tela / do recorte lido
   POST /api/acao         {"acao": "...", "segurar_ms": 0, "confirmar": false}
@@ -34,7 +36,7 @@ from .catalogo import catalogo
 from .lojas import lojas
 from .noticias import noticias
 from . import jogadores
-from .ocr import leitor, leitor_nomes
+from .ocr import leitor, leitor_nomes, scanner
 
 WEB = Path(__file__).parent / "web"
 CATALOGO = json.loads((WEB / "acoes_ptbr.json").read_text(encoding="utf-8"))
@@ -66,6 +68,10 @@ class Painel:
         self.gamelog = gamelog                 # GameLog (ponte_sc.gamelog) ou None
         if gamelog is not None:
             leitor_nomes().onde = getattr(gamelog, "_ultimo_lugar", None)
+        try:
+            scanner().retomar()                # Scanner volta ligado se estava ligado ao fechar
+        except Exception:
+            pass
         self.token = token
         self.info = info                       # canal, exe, porta do jogo...
         self._acoes_cache: tuple[float, list[dict]] = (0.0, [])
@@ -320,6 +326,9 @@ def _handler(painel: Painel):
                 if r.get("ok") and (qs.get("guardar") or [""])[0] == "1":
                     jogadores.visto(r["dados"].get("handle") or h, time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()), "consultado por você")
                 return self._json(200, r)
+            if u.path == "/api/scanner":
+                return self._json(200, {"scanner": scanner().estado(), "minerio": leitor().estado(),
+                                        "nomes": leitor_nomes().estado()})
             if u.path == "/api/ocr":
                 return self._json(200, leitor().estado())
             if u.path == "/api/ocr-nomes":
@@ -365,11 +374,22 @@ def _handler(painel: Painel):
             if not self._token_ok(parse_qs(u.query)):
                 _registrar(u.path, {"status": "TOKEN_INVALIDO"})
                 return self._json(401, {"erro": "token inválido"})
+            if u.path == "/api/scanner":
+                try:
+                    n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                    c = json.loads(self.rfile.read(n) or b"{}")
+                    scanner().configurar(**{k: c[k] for k in ("ativo", "minerio", "nomes", "leve", "so_jogo") if k in c})
+                except (ValueError, TypeError, AttributeError) as e:
+                    return self._json(400, {"erro": f"pedido inválido: {e}"})
+                return self._json(200, {"scanner": scanner().estado(), "minerio": leitor().estado(),
+                                        "nomes": leitor_nomes().estado()})
             if u.path in ("/api/ocr", "/api/ocr-nomes"):
                 l = leitor_nomes() if u.path == "/api/ocr-nomes" else leitor()
                 try:
                     n = min(int(self.headers.get("Content-Length") or 0), 4096)
                     c = json.loads(self.rfile.read(n) or b"{}")
+                    if c.get("ignorar") and u.path == "/api/ocr-nomes":
+                        l.ignorar(str(c["ignorar"])[:60])
                     l.configurar(c.get("ativo"), c.get("regiao"), c.get("monitor"))
                 except (ValueError, TypeError, AttributeError) as e:
                     return self._json(400, {"erro": f"pedido inválido: {e}"})

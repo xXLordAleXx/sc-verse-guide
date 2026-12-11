@@ -14,7 +14,7 @@ Depois de instalar, abra o **SC Verse Guide** pelo menu Iniciar. Na primeira vez
 
 ## O que tem
 
-- **Guias:** notícias (atualizadas pela internet), mineração, salvage, combate, transporte, FPS e missões.
+- **Guias:** notícias (atualizadas pela internet), mineração, salvage, combate, transporte, FPS, missões e blueprints (lê do Game.log quais você já tem).
 - **Onde comprar/alugar:** toque no nome de um item ou nave para ver lojas e preços, as mais perto primeiro.
 - **Ao vivo** (com o jogo aberto): sua nave e seu personagem, botões que apertam as teclas do jogo, mapa de onde você esteve, consulta de jogadores na página pública da RSI e o Scanner (lê da tela, ao mesmo tempo, o número do scanner de mineração e nomes de jogadores).
 - Funciona no celular e no tablet na mesma rede Wi-Fi.

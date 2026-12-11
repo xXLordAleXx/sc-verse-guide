@@ -9,7 +9,8 @@ const TABS=[
  {id:"combate",n:"Combate",c:"#ef6b6b"},
  {id:"transporte",n:"Transporte",c:"#5fcf8f"},
  {id:"fps",n:"FPS",c:"#e8b04a"},
- {id:"missoes",n:"Missões",c:"#6fa8f0"}];
+ {id:"missoes",n:"Missões",c:"#6fa8f0"},
+ {id:"blueprints",n:"Blueprints",c:"#3d8bff"}];
 const REF="STAR-WG2Y-KGMD";
 
 // ---------- token da Ponte (link ?t=...) guardado para os próximos acessos
@@ -35,6 +36,9 @@ function scene(id,c){
   for(let i=0;i<90;i++)g+=`<circle cx="${r()*1200}" cy="${r()*520}" r="${r()*1.4+.3}" fill="#cfe" opacity="${r()*.7+.2}"/>`;
   if(id==="mineracao"){for(let i=0;i<14;i++){const x=r()*1200,y=r()*420+40,R=r()*46+10;let d="";for(let k=0;k<9;k++){const a=k/9*6.283,q=R*(.75+r()*.35);d+=(k?"L":"M")+(x+Math.cos(a)*q).toFixed(1)+" "+(y+Math.sin(a)*q).toFixed(1)}g+=`<path d="${d}Z" fill="url(#rk)" stroke="${c}" stroke-opacity=".35"/>`}
    g+=`<path d="M1200 90 L760 300" stroke="${c}" stroke-width="3" opacity=".5"/><circle cx="760" cy="300" r="10" fill="${c}" opacity=".6"/>`}
+  else if(id==="blueprints"){g+=`<defs><pattern id="bpg" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="${c}" stroke-opacity=".13"/></pattern><pattern id="bpG" width="120" height="120" patternUnits="userSpaceOnUse"><path d="M120 0H0V120" fill="none" stroke="${c}" stroke-opacity=".28"/></pattern></defs><rect width="1200" height="520" fill="url(#bpg)"/><rect width="1200" height="520" fill="url(#bpG)"/>`;
+   const cx=930,cy=250,dente=(n,R,r)=>{let d="";for(let k=0;k<n*2;k++){const a=k/(n*2)*6.283,q=k%2?r:R;d+=(k?"L":"M")+(cx+Math.cos(a)*q).toFixed(1)+" "+(cy+Math.sin(a)*q).toFixed(1)}return d+"Z"};
+   g+=`<g fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="1.5"><path d="${dente(16,150,128)}"/><circle cx="${cx}" cy="${cy}" r="70"/><circle cx="${cx}" cy="${cy}" r="26"/><path d="M${cx-190} ${cy}H${cx+190}M${cx} ${cy-190}V${cy+190}" stroke-dasharray="14 6 3 6" stroke-opacity=".4"/><path d="M${cx-150} ${cy+200}H${cx+150}M${cx-150} ${cy+192}v16M${cx+150} ${cy+192}v16" stroke-opacity=".45"/><rect x="120" y="330" width="380" height="120" stroke-opacity=".35"/><path d="M120 370H500M300 330V450" stroke-opacity=".25"/></g>`}
   else{for(let i=0;i<5;i++){const x=r()*1200,y=r()*420+50;g+=`<path d="M${x-60} ${y} L${x+40} ${y-14} L${x+70} ${y} L${x+40} ${y+14}Z" fill="${c}" opacity=".25"/>`}}
   return g+"</svg>"}
 
@@ -363,12 +367,14 @@ const ytq=(q,f)=>"https://www.youtube.com/results?search_query="+encodeURICompon
 const uec=(a,b)=>!a&&!b?"sem pagamento em aUEC":a===b||!b?fmt(a)+" aUEC":fmt(a)+" a "+fmt(b)+" aUEC";
 function filtrados(){const q=msF.q.trim().toLowerCase();
   return CAT.missoes.filter(m=>(!msF.tipo||m._c.grupo===msF.tipo)&&(!msF.sis||m.sis.includes(msF.sis))&&(!msF.leg||(msF.leg==="il")===m.il)&&(!msF.cx||(m._c.r&&m._c.r.complexa))
-    &&(!q||(m.t+" "+m.cont.join(" ")+" "+(m._c.r?m._c.r.n:"")+" "+m._c.grupo).toLowerCase().includes(q)))}
+    &&(!q||(m.t+" "+m.cont.join(" ")+" "+(m._c.r?m._c.r.n:"")+" "+m._c.grupo).toLowerCase().includes(q)||(misK(q)&&misK(m.t).includes(misK(q)))))}
 function itemMissao(m){const c=m._c,r=c.r||{n:"Outras",o:"Leia o contrato no mobiGlas para os detalhes.",kit:"—",dif:"varia"};
   const tag=(t,cor)=>`<span class="lv" style="background:color-mix(in srgb,${cor} 22%,transparent);color:${cor}">${esc(t)}</span>`;
-  return `<details class="panel mi"><summary><b>${esc(m.t)}</b> ${tag(c.grupo,"var(--acc)")}${m.il?tag("ilegal","var(--bad)"):""}${r.complexa?tag("tem guia","var(--warn)"):""}<span class="mimeta">${esc(m.cont.join(" / "))} · ${uec(m.rmin,m.rmax)}</span></summary>
+  const bps=bpDaMissao(m);
+  return `<details class="panel mi"><summary><b>${esc(m.t)}</b> ${tag(c.grupo,"var(--acc)")}${m.il?tag("ilegal","var(--bad)"):""}${r.complexa?tag("tem guia","var(--warn)"):""}${bps.length?tag("dá blueprint","#3d8bff"):""}<span class="mimeta">${esc(m.cont.join(" / "))} · ${uec(m.rmin,m.rmax)}</span></summary>
   <div class="mibody"><p><b>${esc(r.n)}.</b> ${esc(r.o)}</p>
   ${fitRows([["Nível",c.nv||r.dif],["Leve",r.kit],["Sistemas",m.sis.join(", ")||"—"],["Reputação mínima",m.rep||"nenhuma"],["Grupo",m.comp?"pode compartilhar"+(m.max>1?" (até "+m.max+" jogadores)":""):"só você"],["Prazo",m.tempo?m.tempo+" min":"sem prazo"]].concat(m.buy?[["Entrada",fmt(m.buy)+" aUEC"]]:[]).concat(m.uma?[["Repetir","só uma vez"]]:[]))}
+  ${bps.length?`<div class="mibp"><b>Blueprints:</b> ao concluir, ganha ${bps.length>1?"1 sorteada entre "+bps.length:"esta"}: ${bps.slice(0,8).map(x=>`<span class="${bpTem(x)?"bptemtxt":""}">${esc(x.n)}${bpTem(x)?" ✓":""}</span>`).join(", ")}${bps.length>8?` e mais ${bps.length-8}`:""}. <button class="go" data-bpver="${esc(m.t.replace(/…/g," ").replace(/\s+/g," ").trim())}">ver na aba Blueprints</button></div>`:""}
   <p class="milinks">${r.guia?`<a href="${esc(r.guia.u)}" target="_blank" rel="noopener">📖 ${esc(r.guia.n)}</a>`:""}${r.video?`<a href="${ytq(r.video)}" target="_blank" rel="noopener">▶ Vídeos recentes sobre isso</a>`:""}<a href="${ytq("star citizen \""+m.t.replace(/…/g,"").trim()+"\"")}" target="_blank" rel="noopener">▶ Vídeos desta missão</a></p>
   ${m.d?`<details class="midesc"><summary>Texto do contrato no jogo (inglês)</summary><p>${esc(m.d)}</p></details>`:""}</div></details>`}
 function listaMissoes(){const L=filtrados();
@@ -402,6 +408,116 @@ function missoes(){
   <section ${msSub!=="fontes"?"hidden":""}><h2>Guias e fontes</h2><div class="ships">${M2.fontes.map(f=>`<article class="panel ship"><span class="lv" style="background:color-mix(in srgb,${cor(f.tipo)} 22%,transparent);color:${cor(f.tipo)}">${esc(f.tipo)}</span><h3 style="margin-top:8px"><a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.n)}</a></h3><p class="meta">${esc(f.d)}</p></article>`).join("")}</div></section>
   <section ${msSub!=="videos"?"hidden":""}><h2>Vídeos recentes</h2><p class="meta">Cada link abre o YouTube filtrado para vídeos publicados este mês, para não cair em conteúdo de patch antigo.</p>
    <div class="ships">${M2.videos.map(v=>`<article class="panel ship"><h3><a href="${yt(v[1])}" target="_blank" rel="noopener">▶ ${esc(v[0])}</a></h3><p class="meta">Busca: ${esc(v[1])}</p></article>`).join("")}</div></section>`}
+
+// ---------- Blueprints (crafting): catálogo do patch + quais o jogador já tem (lidas do Game.log pelo app no PC)
+let BP=null,bpErro="",BPME=null,bpSub="lista",bpMax=60,bpF={q:"",cat:"",mat:"",st:"",sis:""};
+const bpK=s=>String(s??"").toLowerCase().replace(/[“”]/g,'"').replace(/’/g,"'").replace(/\s+/g," ").replace(/^[\s.:]+|[\s.:]+$/g,"");
+const misK=s=>String(s??"").replace(/\[[A-Za-z_ ]+\]/g," ").replace(/…/g," ").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const misT=s=>String(s??"").replace(/\[[A-Za-z_ ]+\]/g,"…");
+const BP_MAT={Aluminum:"Alumínio",Copper:"Cobre",Gold:"Ouro",Iron:"Ferro",Quartz:"Quartzo",Silicon:"Silício",Tin:"Estanho",Titanium:"Titânio",Tungsten:"Tungstênio",Corundum:"Corindo",Beryl:"Berilo","Pressurized Ice":"Gelo pressurizado","Yormandi Eye":"Olho de Yormandi","Saldynium (Ore)":"Saldynium (minério)"};
+const BP_MIN={Aluminum:"Aluminium","Pressurized Ice":"Ice"}; // nome na aba Mineração
+const BP_MOD={"Integrity":"integridade","Impact Force":"força de impacto","Power Pips":"pips de energia","Min Temp":"temp. mínima","Max Temp":"temp. máxima","Damage Mitigation":"proteção","Coolant Rating":"resfriamento","Max. Shield Strength":"força do escudo","Recoil Smoothness":"suavidade do recuo","Recoil Handling":"controle do recuo","Recoil Kick":"coice","Fire Rate":"cadência","Min. Assist Distance":"assistência mín.","Max. Assist Distance":"assistência máx.","Quantum Speed":"velocidade quântica","Quantum Fuel Burn":"consumo quântico","Radius":"raio","Speed":"velocidade","Efficiency":"eficiência","Radiation Dissipation":"dissipação de radiação"};
+const BP_GRP={weapons:"Armas",ammo:"Munição",armour:"Armaduras e trajes",cooler:"Resfriadores",powerplant:"Geradores",shield:"Escudos",quantumdrive:"Motores quânticos",radar:"Radares",mininglaser:"Lasers de mineração",miningmodule:"Módulos de mineração",orepod:"Pods de minério",salvage:"Salvage",refuelling:"Reabastecimento"};
+const BP_SUB={pistol:"pistola",rifle:"fuzil",smg:"submetralhadora",shotgun:"escopeta",sniper:"precisão",lmg:"metralhadora",ballistic:"balística",electron:"elétrica",laser:"laser",plasma:"plasma",distortion:"distorção",neutron:"nêutron",tachyon:"táquion",combat:"combate",engineer:"engenheiro",hunter:"caçador",stealth:"furtiva",flightsuit:"traje de voo",explorer:"explorador",environment:"ambiente",miner:"minerador",cosmonaut:"cosmonauta",salvager:"salvage",undersuit:"undersuit",radiation:"radiação",active:"ativo",passive:"passivo",nozzle:"bico",small:"pequeno",medium:"médio",large:"grande"};
+function bpCat(k){const p=k.split("/");if(p[0]==="missionitems")return["Itens de missão",""];
+  const g=(p[0]==="vehiclegear"?"Nave · ":"FPS · ")+(BP_GRP[p[1]]||p[1]||"outros");
+  const s=p[2]?(/^size(\d)$/.test(p[2])?"tamanho "+p[2].slice(4):(BP_SUB[p[2]]||p[2])):"";return[g,s]}
+const bpMat=n=>BP_MAT[n]||n;
+const bpQtd=(q,t)=>t==="i"?"× "+fmt(q):(q<1?q.toLocaleString("pt-BR",{maximumFractionDigits:3}):fmt(q))+" SCU";
+async function bpCarregar(){if(BP||bpErro==="carregando")return;bpErro="carregando";
+  for(const u of location.protocol==="file:"?["dados/blueprints.json"]:["catalogo/blueprints.json","dados/blueprints.json"]){
+    try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)continue;const j=await r.json();if(!j||!Array.isArray(j.bps))continue;
+      j.idx={};j.porMis={};j.bps.forEach((b,i)=>{j.idx[bpK(b.n)]=b;b._c=bpCat(b.k);b._mat=[...new Set(b.r.flatMap(s=>s[1].map(o=>o[2])))];
+        b.m.sort((a,c)=>c[1]-a[1]);b.m.forEach(([mi])=>{const k=misK(j.missoes[mi][0]);(j.porMis[k]=j.porMis[k]||[]).push(b)})});
+      j.bps.sort((a,c)=>(a._c[0]==='Itens de missão')-(c._c[0]==='Itens de missão')||a._c[0].localeCompare(c._c[0])||a.n.localeCompare(c.n));
+      BP=j;bpErro="";break}catch(e){}}
+  if(!BP)bpErro="não encontrei os dados das blueprints";
+  if(atual==="blueprints"||atual==="missoes")render()}
+const bpServidor=()=>LIVE.servidor===true&&LIVE.token_ok&&!!T;
+const bpManLocal=()=>{try{return JSON.parse(ls("vg-bp-man")||"{}")}catch(e){return{}}};
+async function bpMeu(){if(!bpServidor())return;try{const r=await fetch("api/blueprints?t="+encodeURIComponent(T),{cache:"no-store"});if(r.ok){const j=await r.json();const mud=JSON.stringify(j)!==JSON.stringify(BPME);BPME=j;if(mud&&atual==="blueprints")bpAtualizar()}}catch(e){}}
+async function bpMarcar(nome,tem){
+  if(bpServidor()){try{const r=await fetch("api/blueprints?t="+encodeURIComponent(T),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nome,tem})});if(r.ok)BPME=await r.json()}catch(e){}}
+  else{const m=bpManLocal();if(tem===null)delete m[bpK(nome)];else m[bpK(nome)]={n:nome,tem};ls("vg-bp-man",JSON.stringify(m))}
+  bpAtualizar()}
+// de onde vem: "log" (lida do jogo), "ini" (todo jogador tem), "mao" (marcada à mão) ou "" (não tem)
+function bpTem(b){const k=bpK(b.n);
+  const man=bpServidor()&&BPME?Object.fromEntries((BPME.manual||[]).map(x=>[bpK(x.n),x])):bpManLocal();
+  if(man[k])return man[k].tem?"mao":"";
+  if(BPME&&(BPME.log||[]).some(x=>bpK(x.n)===k))return"log";
+  return b.ini?"ini":""}
+function bpFiltrar(){const q=bpF.q.trim().toLowerCase();
+  return BP.bps.filter(b=>{if(bpF.cat&&b._c[0]!==bpF.cat)return false;if(bpF.mat&&!b._mat.includes(bpF.mat))return false;
+    if(bpF.sis&&!b.m.some(([i])=>BP.missoes[i][3].includes(bpF.sis)))return false;
+    const t=bpTem(b);if(bpF.st==="tem"&&!t)return false;if(bpF.st==="falta"&&t)return false;
+    if(q){const txt=(b.n+" "+b.f+" "+b._c.join(" ")+" "+b._mat.map(m=>m+" "+bpMat(m)).join(" ")+" "+b.m.map(([i])=>BP.missoes[i][0]+" "+BP.missoes[i][2].join(" ")).join(" ")).toLowerCase();if(!txt.includes(q)&&!(misK(q)&&b.m.some(([i])=>misK(BP.missoes[i][0]).includes(misK(q)))))return false}
+    return true})}
+function bpOrigem(t){return t==="log"?"lida do jogo":t==="ini"?"todo jogador começa com ela":t==="mao"?"marcada por você":""}
+function bpCard(b){const t=bpTem(b),qtdM=b.m.length;
+  const mats=b.r.map(s=>s[1].map(o=>`${esc(bpMat(o[2]))} ${bpQtd(o[0],o[3])}`).join(" ou ")).join(" · ");
+  const linhaMat=s=>s[1].map(o=>{const min=BP_MIN[o[2]]||o[2],mina=o[3]==="r"&&typeof groupOf==="function"&&D.mineracao&&groupOf(min);
+    return `<tr><td data-l="Parte">${esc(s[0])}</td><td data-l="Material"><b>${esc(bpMat(o[2]))}</b>${bpMat(o[2])!==o[2]?` <small class="bpen">${esc(o[2])}</small>`:""}${o[3]==="i"?` <small class="bpen">item coletado</small>`:""}${mina?` <button class="go bpmina" data-bpore="${esc(min)}">onde minerar</button>`:""}</td><td class="n" data-l="Quantidade">${bpQtd(o[0],o[3])}</td><td data-l="Qualidade mín.">${o[1]>1?"≥ "+fmt(o[1]):"qualquer"}</td><td data-l="A qualidade melhora">${s[2].length?esc(s[2].map(x=>BP_MOD[x]||x).join(", ")):"—"}</td></tr>`}).join("");
+  const mis=b.m.map(([i,p])=>{const m=BP.missoes[i];return `<li><div><b>${esc(misT(m[0]))}</b><small>${esc(m[2].join(" / "))} · ${esc(m[3].join(", ")||"—")}${m[5]?" · reputação: "+esc(m[5]):""}${m[4]?" · "+fmt(m[4])+" aUEC":""}</small></div><span class="bpch" title="Chance desta blueprint quando a missão sorteia o prêmio">${p>=100?"garantida":"~"+p+"%"}</span><button class="go" data-bpmis="${esc(misT(m[0]))}">ver missão</button></li>`}).join("");
+  return `<details class="panel mi bpc${t?" tem":""}" data-bpn="${esc(b.n)}"><summary><span class="bpico" aria-hidden="true">${t?"✓":"▢"}</span><b>${esc(b.n)}</b>
+   <span class="lv bpcat">${esc(b._c[0])}${b._c[1]?" · "+esc(b._c[1]):""}</span>${t?`<span class="lv bptem">${t==="ini"?"inicial":"você tem"}</span>`:""}
+   <span class="mimeta">${b.f&&b.f!=="Unknown"?esc(b.f)+" · ":""}${mats}${qtdM?` · ${qtdM} ${qtdM>1?"missões":"missão"}`:""}</span></summary>
+   <div class="mibody">
+   <div class="scroll"><table class="stack bptab"><thead><tr><th>Parte</th><th>Material</th><th>Quantidade</th><th>Qualidade mín.</th><th>A qualidade melhora</th></tr></thead><tbody>${b.r.map(linhaMat).join("")}</tbody></table></div>
+   <p class="meta">Tempo de fabricação: ${b.s>=60?Math.floor(b.s/60)+" min"+(b.s%60?" "+b.s%60+" s":""):b.s+" s"}. Material de qualidade maior deixa o item final melhor nos atributos da última coluna.</p>
+   <h4>${b.ini?"Todo jogador já começa com esta blueprint":"Missões que dão esta blueprint"}</h4>${qtdM?`<ul class="bpmis">${mis}</ul><p class="note">A missão sorteia uma blueprint de uma lista; "garantida" quer dizer que esta é a única da lista. Para conseguir uma específica, repita a missão.</p>`:""}
+   <p class="bpacoes">${bpBotoes(b,t)}</p>
+   </div></details>`}
+function bpBotoes(b,t){
+  if(t==="mao")return `<span class="bporig">✓ ${esc(bpOrigem(t))}</span><button class="go" data-bpauto="1">desmarcar</button>`;
+  if(t)return `<span class="bporig">✓ ${esc(bpOrigem(t))}</span><button class="go" data-bpnao="1">não tenho</button>`;
+  return `<button class="go bpsim" data-bpsim="1">✓ marcar que tenho</button>${bpTemManualNao(b)?`<button class="go" data-bpauto="1">voltar ao automático</button>`:""}`}
+function bpTemManualNao(b){const k=bpK(b.n);const man=bpServidor()&&BPME?Object.fromEntries((BPME.manual||[]).map(x=>[bpK(x.n),x])):bpManLocal();return man[k]&&!man[k].tem}
+function bpLista(){const L=bpFiltrar();
+  return `<p class="meta">${L.length} de ${BP.bps.length} blueprints</p>${L.slice(0,bpMax).map(bpCard).join("")}${L.length>bpMax?`<button class="go" data-bpmais="1">Mostrar mais ${Math.min(60,L.length-bpMax)}</button>`:""}`}
+function bpStatus(){const n=BP.bps.filter(bpTem).length,tot=BP.bps.length;
+  let leitura;
+  if(bpServidor()&&BPME){const v=BPME.varredura||{};leitura=`<b class="ok">● Lendo do jogo.</b> ${fmt((BPME.log||[]).length)} blueprint${(BPME.log||[]).length===1?"":"s"} encontrada${(BPME.log||[]).length===1?"":"s"} no Game.log${BPME.logs_lidos?` e em ${fmt(BPME.logs_lidos)} logs antigos`:""}.${v.rodando?" Lendo os logs antigos agora…":""}${v.erro?` <span class="err">Erro: ${esc(v.erro)}</span>`:""}`}
+  else if(LIVE.servidor===true)leitura=`Abra pelo link com a senha local (<code>?t=...</code>) para ver as que o jogo registrou.`;
+  else leitura=`Para ler as suas blueprints do jogo, abra o SC Verse Guide no PC. Por enquanto as marcações ficam só neste aparelho.`;
+  return `<div class="panel bpstat"><div class="status"><div><small>Disponíveis no ${esc(String(BP.versao).split("-")[0])}</small><b>${fmt(tot)}</b><small>dá para conseguir</small></div><div class="bpstem"><small>Você tem</small><b>${fmt(n)}</b><small>${tot?Math.round(n*100/tot):0}%</small></div><div><small>Faltam</small><b>${fmt(tot-n)}</b><small>para completar</small></div></div>
+   <div class="bpbar"><i style="width:${tot?n*100/tot:0}%"></i></div><p class="meta" style="margin:10px 0 0">${leitura}</p></div>`}
+function bpMateriais(){const c={};BP.bps.forEach(b=>{const t=bpTem(b);b.r.forEach(s=>s[1].forEach(o=>{const x=c[o[2]]=c[o[2]]||{n:o[2],t:o[3],bps:new Set(),falta:new Set(),qmax:0};x.bps.add(b.n);if(!t)x.falta.add(b.n);x.qmax=Math.max(x.qmax,o[1])}))});
+  const L=Object.values(c).sort((a,b)=>b.bps.size-a.bps.size);
+  return `<h2>Materiais</h2><p class="meta">Quantas blueprints usam cada material. Toque em "filtrar" para ver só as que usam ele.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Material</th><th>Tipo</th><th>Blueprints</th><th>Das que faltam</th><th>Maior qualidade pedida</th><th></th></tr></thead><tbody>
+  ${L.map(x=>{const min=BP_MIN[x.n]||x.n,mina=x.t==="r"&&D.mineracao&&groupOf(min);return `<tr><td data-l="Material"><b>${esc(bpMat(x.n))}</b>${bpMat(x.n)!==x.n?` <small class="bpen">${esc(x.n)}</small>`:""}</td><td data-l="Tipo">${x.t==="i"?"item coletado":"minério refinado"}</td><td class="n" data-l="Blueprints">${x.bps.size}</td><td class="n" data-l="Das que faltam">${x.falta.size}</td><td class="n" data-l="Qualidade">${x.qmax>1?"≥ "+fmt(x.qmax):"qualquer"}</td><td>${mina?`<button class="go" data-bpore="${esc(min)}">onde minerar</button> `:""}<button class="go" data-bpfmat="${esc(x.n)}">filtrar</button></td></tr>`}).join("")}</tbody></table></div>`}
+function bpComo(){return `<h2>Como o app sabe quais você tem</h2><div class="panel"><ul>
+  <li>O jogo não guarda a lista de blueprints num arquivo do seu PC. Mas cada vez que você ganha uma, ele escreve no <b>Game.log</b> o aviso <code>Received Blueprint: nome</code>. É o mesmo aviso que aparece no canto da tela.</li>
+  <li>Com o SC Verse Guide aberto no PC, o app lê esse aviso na hora e também passa <b>uma vez</b> pelos logs antigos da pasta <code>logbackups</code> do jogo. Tudo fica salvo no seu PC (<code>%LOCALAPPDATA%\\PonteSC\\blueprints-meus.json</code>).</li>
+  <li>Blueprints ganhas antes dos logs antigos serem apagados (o jogo e o launcher limpam essa pasta às vezes) não aparecem. Para essas, abra a blueprint e toque em <b>marcar que tenho</b>.</li>
+  <li>As 8 blueprints iniciais (fuzil P4-AR, pistola S-38, os carregadores e o traje Field Recon) todo jogador já tem.</li>
+  <li>Nada disso lê a memória do jogo nem mexe no anti-cheat: é só leitura do arquivo de texto que o próprio jogo grava.</li></ul></div>
+  <h2 style="margin-top:22px">Como fabricar</h2><div class="panel"><ul>
+  <li>Cada blueprint lista as <b>partes</b> e o material de cada uma. Minério vem refinado (SCU); gemas e partes de criatura são itens coletados.</li>
+  <li>A <b>qualidade mínima</b> é obrigatória. Acima dela, quanto melhor o material, melhor o item nos atributos da coluna "A qualidade melhora".</li>
+  <li>A lista mostra só blueprints que dá para conseguir no patch atual (por missão, ou as iniciais). O jogo tem ${fmt(BP.total_jogo||0)} receitas no total; as outras ainda não têm como ganhar.</li></ul>
+  <p class="note">Fonte: ${esc(BP.fonte)}, versão ${esc(BP.versao)}. O app no PC baixa a versão nova sozinho quando o patch muda.</p></div>`}
+function blueprints(){
+  if(!BP){bpCarregar();return `<div class="bpwrap"><div class="hero"><div><h1>Blueprints</h1></div></div>${bpErro&&bpErro!=="carregando"?`<div class="panel alert">Não consegui carregar: ${esc(bpErro)}.</div>`:`<p class="meta">Carregando as blueprints do patch…</p>`}</div>`}
+  const subs=[["lista","Todas as blueprints"],["materiais","Por material"],["como","Como funciona"]];
+  const cats=[...new Set(BP.bps.map(b=>b._c[0]))].sort(),mats=[...new Set(BP.bps.flatMap(b=>b._mat))].sort((a,b)=>bpMat(a).localeCompare(bpMat(b))),sis=[...new Set(BP.missoes.flatMap(m=>m[3]))].sort();
+  const sel=(k,rot,ops,todos)=>`<label class="mf"><span>${rot}</span><select data-bpf="${k}"><option value="">${todos||"Todos"}</option>${ops.map(o=>`<option value="${esc(o[0])}" ${bpF[k]===o[0]?"selected":""}>${esc(o[1])}</option>`).join("")}</select></label>`;
+  return `<div class="bpwrap"><div class="hero"><div><h1>Blueprints</h1><p>Todas as blueprints que dá para conseguir no patch, com os materiais de cada uma e as missões que dão. As que você já tem ficam em verde.</p>
+  <div class="note">Patch ${esc(String(BP.versao).split("-")[0])} · ${esc(BP.fonte)} · atualizado em ${esc(BP.gerado)}</div></div>${bpStatus()}</div>
+  <div class="seg" role="group" aria-label="Assunto">${subs.map(s=>`<button data-bpsub="${s[0]}" aria-pressed="${bpSub===s[0]}">${s[1]}</button>`).join("")}</div>
+  <section ${bpSub!=="lista"?"hidden":""}><div class="mfiltros"><label class="mf grow"><span>Buscar</span><input type="search" data-bpf="q" value="${esc(bpF.q)}" placeholder="nome, material, missão ou facção"></label>
+   ${sel("st","Situação",[["tem","só as que tenho"],["falta","só as que faltam"]],"Todas")}${sel("cat","Categoria",cats.map(c=>[c,c]),"Todas")}${sel("mat","Material",mats.map(m=>[m,bpMat(m)]))}${sel("sis","Sistema da missão",sis.map(s=>[s,s]))}</div>
+   <div id="bplist">${bpLista()}</div></section>
+  <section ${bpSub!=="materiais"?"hidden":""}>${bpSub==="materiais"?bpMateriais():""}</section>
+  <section ${bpSub!=="como"?"hidden":""}>${bpComo()}</section></div>`}
+// atualiza só o que muda, sem fechar as blueprints abertas
+function bpAtualizar(){if(atual!=="blueprints"||!BP)return;
+  if(bpSub!=="lista"){render();return}
+  const abertas=[...document.querySelectorAll("#bplist details[open]")].map(d=>d.dataset.bpn);
+  const st=document.querySelector(".bpwrap .bpstat");if(st)st.outerHTML=bpStatus();
+  const l=document.getElementById("bplist");if(l){l.innerHTML=bpLista();l.querySelectorAll("details").forEach(d=>{if(abertas.includes(d.dataset.bpn))d.open=true})}}
+// aba Missões: quais blueprints cada missão dá
+function bpDaMissao(m){if(!BP)return[];return BP.porMis[misK(m.t)]||[]}
 
 // ---------- aviso de atualização (o app no PC confere o GitHub Releases; sem ele não aparece)
 function updHTML(){const u=UPD;if(!u||!u.disponivel||ls("vg-upd-ok")===u.versao)return"";
@@ -442,9 +558,10 @@ function render(){
   {const nav=document.getElementById("tabs"),sel=nav.querySelector("[aria-current]");if(sel&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=sel.offsetLeft-nav.offsetLeft-(nav.clientWidth-sel.offsetWidth)/2}
   if(id!==atual)document.getElementById("scene").innerHTML=scene(id,t.c);
   atual=id;
-  const V={inicio:home,aovivo,mineracao:mining,salvage,combate,transporte,fps,missoes};
+  const V={inicio:home,aovivo,mineracao:mining,salvage,combate,transporte,fps,missoes,blueprints};
   document.getElementById("view").innerHTML=V[id]?V[id]():soon(id);
-  if(id==="mineracao")renderPing()}
+  if(id==="mineracao")renderPing();
+  if(id==="blueprints")bpMeu()}
 
 // ---------- telemetria: indicador no topo e nave detectada
 let CEL=null;
@@ -487,7 +604,8 @@ async function sondar(){
       if(r.ok){const e=await r.json();LIVE.conectado=!!e.conectado;LIVE.local=(((e.log||{}).local)||{}).nome||(((e.log||{}).local)||{}).id||"";
         const cls=(((e.quadro||{}).vehicle||{}).state||{}).class_name||"";
         detectar(e.conectado?cls:"")}
-      if(prev!==true&&atual==="aovivo")render()}
+      if(prev!==true&&atual==="aovivo")render();
+      if(prev!==true&&atual==="blueprints")bpMeu().then(()=>render())}
   }catch(e){const prev=LIVE.servidor;LIVE.servidor=false;if(prev!==false&&atual==="aovivo")render()}
   pill()}
 
@@ -508,6 +626,13 @@ document.addEventListener("click",e=>{
   if(b.tagName==="TH"&&b.dataset.tk){const k=+b.dataset.tk;trSort=[k,trSort[0]===k?-trSort[1]:(k<2?1:-1)];render();return}
   if(b.dataset.fsub){fpSub=b.dataset.fsub;render();return}
   if(b.dataset.msub){msSub=b.dataset.msub;render();return}
+  if(b.dataset.bpsub){bpSub=b.dataset.bpsub;render();return}
+  if(b.dataset.bpmais){bpMax+=60;bpAtualizar();return}
+  if(b.dataset.bpsim||b.dataset.bpnao||b.dataset.bpauto){const d=b.closest("[data-bpn]");if(d)bpMarcar(d.dataset.bpn,b.dataset.bpsim?true:b.dataset.bpnao?false:null);return}
+  if(b.dataset.bpmis){msSub="todas";msF={q:b.dataset.bpmis.replace(/…/g," ").replace(/\s+/g," ").trim(),tipo:"",sis:"",leg:"",cx:false};msMax=100;location.hash="missoes";return}
+  if(b.dataset.bpver){bpSub="lista";bpF={q:b.dataset.bpver,cat:"",mat:"",st:"",sis:""};bpMax=60;location.hash="blueprints";return}
+  if(b.dataset.bpfmat){bpSub="lista";bpF={q:"",cat:"",mat:b.dataset.bpfmat,st:"",sis:""};bpMax=60;render();return}
+  if(b.dataset.bpore){const o=b.dataset.bpore;location.hash="mineracao";setTimeout(()=>goFit(o),60);return}
   if(b.dataset.mmais){msMax+=100;document.getElementById("mlist").innerHTML=listaMissoes();return}
   if(b.dataset.csub){cbSub=b.dataset.csub;render();return}
   if(b.dataset.ccat){cbCat=b.dataset.ccat;const n=D.combate.naves.find(x=>x.cat===cbCat);if(n&&D.combate.naves.find(x=>x.id===cbShip).cat!==cbCat){cbShip=n.id}render();return}
@@ -521,6 +646,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.cat){newsCat=b.dataset.cat;render();return}
   if(b.tagName==="TH"&&b.dataset.k&&b.dataset.k!=="9"){const k=+b.dataset.k;sortD=sortK===k?-sortD:(k===0?1:-1);sortK=k;render()}});
 document.addEventListener("input",e=>{if(e.target.id==="ping")renderPing();
+  const bk=e.target.dataset&&e.target.dataset.bpf;if(bk&&BP){bpF[bk]=e.target.value;bpMax=60;document.getElementById("bplist").innerHTML=bpLista();return}
   const k=e.target.dataset&&e.target.dataset.mf;if(k&&CAT){msF[k]=e.target.type==="checkbox"?e.target.checked:e.target.value;msMax=100;document.getElementById("mlist").innerHTML=listaMissoes()}});
 window.addEventListener("hashchange",()=>{document.body.classList.remove("acoes-cheia");render()});
 // tela cheia da aba Ações (pedido vindo do painel ao vivo): no iPhone amplia o quadro dentro da página
@@ -541,6 +667,6 @@ const carregar=n=>n!=="noticias"||location.protocol==="file:"?carregar0(n):fetch
 Promise.all(["mineracao","salvage","noticias","em-breve","combate","transporte","fps","missoes","missoes-tipos","assinaturas"].map(carregar)).then(([m,s,n,eb,cb,tr,fp,ms,mt,as])=>{
   D.assin=as;D.mineracao=m;D.salvage=s;D.noticias=n;D.embreve=eb;D.combate=cb;D.transporte=tr;D.fps=fp;D.missoes=ms;D.mtipos=mt;
   document.getElementById("patch").textContent=m.patch;
-  render();sondar();setInterval(sondar,3000);ljCarregar();updCarregar();setInterval(updCarregar,3*3600e3);
+  render();sondar();setInterval(sondar,3000);ljCarregar();bpCarregar();setInterval(()=>{if(atual==="blueprints")bpMeu()},8000);updCarregar();setInterval(updCarregar,3*3600e3);
 }).catch(err=>{document.getElementById("view").innerHTML=`<div class="panel alert"><h3>Não consegui carregar os dados do guia</h3>Arquivo: ${esc(err.message)}. Abra o SC Verse Guide pelo atalho (ele serve os arquivos) em vez de abrir o index.html direto.</div>`});
 })();

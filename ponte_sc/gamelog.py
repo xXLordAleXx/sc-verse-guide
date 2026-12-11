@@ -42,6 +42,10 @@ try:
     from . import jogadores as _jog
 except ImportError:  # gamelog.py rodando sozinho
     _jog = None
+try:
+    from . import blueprints as _bp
+except ImportError:
+    _bp = None
 
 CAMINHO_PADRAO = r"C:\Program Files\Roberts Space Industries\StarCitizen\LIVE\Game.log"
 PASTA_DADOS = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "PonteSC"
@@ -321,6 +325,8 @@ class GameLog:
         if tag == "SHUDEvent_OnNotification" and (nt := RE_NOTIF.search(resto)):
             texto = nt.group(1).strip().rstrip(":").strip()
             self._jogadores(ts, texto)
+            if _bp is not None and (bp := _bp.nome_do_aviso(texto)):
+                _bp.registrar(bp, ts, self.caminho.name)   # blueprint ganha (aviso "Received Blueprint")
             if texto:
                 self._notifs.append({"hora": ts, "texto": texto})
                 return True

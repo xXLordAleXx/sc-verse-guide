@@ -5,6 +5,9 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   GET  /ao-vivo.html     painel ao vivo da Ponte SC (também usado dentro do app)
   GET  /dados/*.json     dados dos guias (mineração, salvage, notícias...)
   GET  /catalogo/missoes.json  catálogo de missões do patch LIVE (SCMDB, com cache local)
+  GET  /catalogo/blueprints.json blueprints do patch LIVE: receita e missões que dão (SCMDB, cache local)
+  GET  /api/blueprints     blueprints que o jogador tem (Game.log + logbackups + marcação à mão)
+  POST /api/blueprints     {"nome": "...", "tem": true|false|null}  marcação à mão
   GET  /api/jogadores     jogadores citados no Game.log (e POST para marcar suspeito/confiável)
   GET  /api/rsi?handle=  perfil público na RSI (cidadão + organização, cache de 24 h)
   GET  /catalogo/noticias.json notícias da página inicial (baixa a versão mais nova, 1 vez por hora)
@@ -35,6 +38,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from .catalogo import catalogo
+from . import blueprints
 from .lojas import lojas
 from .noticias import noticias
 from .atualizacao import atualizacao
@@ -269,6 +273,11 @@ def _handler(painel: Painel):
                 if dados is None:
                     return self._json(503, {"erro": "sem internet e sem catálogo salvo"})
                 return self._json(200, dados)
+            if u.path == "/catalogo/blueprints.json":
+                dados = blueprints.catalogo()
+                if dados is None:  # a página usa a cópia que vem com o app
+                    return self._json(503, {"erro": "sem internet e sem catálogo salvo"})
+                return self._json(200, dados)
             if u.path == "/catalogo/noticias.json":
                 dados = noticias()
                 if dados is None:
@@ -324,6 +333,8 @@ def _handler(painel: Painel):
                 return self._json(200, {"link": link, "qr_svg": svg})
             if u.path == "/api/jogadores":
                 return self._json(200, {"vistos": jogadores.lista()})
+            if u.path == "/api/blueprints":
+                return self._json(200, blueprints.minhas())
             if u.path == "/api/rsi":
                 h = (qs.get("handle") or [""])[0].strip()
                 if not jogadores.handle_valido(h):
@@ -429,6 +440,17 @@ def _handler(painel: Painel):
                 else:
                     jogadores.marcar(h, c.get("marca"), c.get("nota"))
                 return self._json(200, {"vistos": jogadores.lista()})
+            if u.path == "/api/blueprints":
+                try:
+                    n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                    c = json.loads(self.rfile.read(n) or b"{}")
+                    nome = str(c.get("nome", "")).strip()
+                except (ValueError, TypeError):
+                    return self._json(400, {"erro": "JSON inválido"})
+                if not nome or len(nome) > 120:
+                    return self._json(400, {"erro": "nome inválido"})
+                tem = c.get("tem")
+                return self._json(200, blueprints.marcar(nome, None if tem is None else bool(tem)))
             if u.path == "/api/repetir":
                 try:
                     n = min(int(self.headers.get("Content-Length") or 0), 4096)

@@ -218,7 +218,7 @@
   .sccard{border:1px solid var(--linha);padding:12px;background:rgba(2,10,16,.6)}
   .sccard h3{margin:0 0 8px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--holo)}
   .sccard h3 small{letter-spacing:0;text-transform:none;color:var(--mu);font-weight:400}
-  .sccard.off{opacity:.45}
+  .sccard.off{opacity:.45}.sccard h3 small a{color:var(--holo2)}
   .scmin b.num{font-size:34px;color:var(--holo);display:block}.scmin .res{margin-top:4px}
   .onchip .scign{margin-left:6px;color:var(--mu);border-left:1px solid var(--linha);padding-left:6px}
   .onchip .scign:hover{color:var(--er)}
@@ -246,6 +246,7 @@
   <button data-aba="acoes">Ações</button>
   <button data-aba="mapa">Mapa</button>
   <button data-aba="jogadores">Jogadores</button>
+  <button data-aba="minerios">Minérios</button>
   <button data-aba="bruto">Dados brutos</button>
 </nav>
 <div id="alertas" aria-live="polite"></div>
@@ -303,12 +304,8 @@
   <div id="scestado" class="onestado">carregando…</div>
   <div id="scopcoes" class="scopcoes"></div>
   <div class="scgrade">
-    <div class="sccard scmin" id="scmincard"><h3>Mineração <small>número do scanner (TAB)</small></h3><div id="scmin" class="vazio">—</div></div>
+    <div class="sccard scmin" id="scmincard"><h3>Mineração <small>número do scanner (TAB) · <a href="#" data-irminerios="1">minérios por local ›</a></small></h3><div id="scmin" class="vazio">—</div></div>
     <div class="sccard" id="scjogcard"><h3>Jogadores <small>nome com a distância embaixo</small></h3><div id="scjog" class="onrecentes"></div><div id="scperfil" hidden></div></div>
-  </div>
-  <div class="sccard" id="mhcard" style="margin-top:12px"><h3>Minérios escaneados <small>onde você achou o quê · cada rocha conta uma vez</small></h3>
-    <div class="onpre" id="mhreg"></div><div id="mhstat"></div>
-    <details class="scdet"><summary>Últimas leituras</summary><div id="mhlista" class="mhlista"></div><button class="onchip" data-mhlimpar="1" style="margin-top:6px">Apagar histórico</button></details>
   </div>
   <details class="scdet" id="scajustes"><summary>Ajustar áreas da tela</summary>
     <div class="onpre" id="scalvo"></div>
@@ -321,6 +318,12 @@
   <details class="scdet" id="ondiag"><summary>Diagnóstico (o que o leitor está vendo)</summary><div id="ondiagc" style="font-size:12px;margin-top:6px"></div></details>
   <p class="mnota">Só tira print de dois pedaços da tela e passa no OCR do Windows, sem mexer no jogo. Fica ligado até você desligar, e volta ligado quando o app abre de novo. Mineração: o número do scanner vira o minério na hora, e o nome aparece por alguns segundos ao lado da mira, no próprio jogo (precisa do jogo em "Janela sem bordas"; em tela cheia exclusiva o Windows não deixa nada aparecer por cima). O aviso não recebe clique nem tira o foco do jogo. Jogadores: só conta o nome com a distância logo embaixo (ex.: "Nome_123" e "2.3km"); textos fixos da tela (UNKNOWN…), planetas, luas, estações, cidades, lojas, torretas e códigos de nave vazia são ignorados. Se algo que não é jogador aparecer, toque no ✕ do nome e ele nunca mais é considerado. Cada nome é conferido na RSI uma única vez (no máximo 6 consultas por minuto).</p>
   <p class="mnota">Desempenho: cada volta faz 1 leitura pequena da mineração e 2 dos nomes (~1 vez por segundo). Se o jogo perder FPS, marque "Modo leve" (alterna as duas leituras, metade do trabalho) ou desmarque o que não estiver usando.</p></section></main>
+<main id="minerios" class="oculto"><section class="holo largo"><h2>Minérios encontrados <small>por local · lidos pelo Scanner · cada rocha conta uma vez</small></h2>
+  <div id="mhcard">
+    <div class="onpre" id="mhreg"></div><div id="mhstat"></div>
+    <details class="scdet"><summary>Últimas leituras</summary><div id="mhlista" class="mhlista"></div><button class="onchip" data-mhlimpar="1" style="margin-top:6px">Apagar histórico</button></details>
+  </div>
+  <p class="mnota">O local vem do Game.log (o jogo não dá coordenadas). Em órbita ou no cinturão de asteroides, vale o último lugar registrado, normalmente o planeta ou a lua mais perto. Fica guardado só no seu PC.</p></section></main>
 <main id="bruto" class="oculto"><section class="holo acoes"><pre id="json">–</pre></section></main>
 <div id="msg"></div>
 <script>
@@ -699,7 +702,6 @@ function scPintar(){
   if (onUltimo === null) onUltimo = q;   // o que já estava lido ao abrir não abre sozinho
   else if (q && q !== onUltimo){ onUltimo = q; jogPerfil(n.ultimo.handle, false, 'scperfil'); $('scperfil').hidden=false; if (!scAberta()) toast('Jogador na tela: '+n.ultimo.handle); }
   if (!scAberta()) return;
-  if (m.valor !== scPintar._v || Date.now() - mhUlt > 15000){ scPintar._v = m.valor; mhGet(); }
   $('scestado').innerHTML = !s.disponivel ? `Scanner indisponível: faltam ${esc(s.falta)}. Abra o app pelo iniciar.bat.`
     : `<button data-sc="${s.ativo?'off':'on'}" class="${s.ativo?'sel':''}">${s.ativo?'● Ligado · desligar':'Ligar scanner'}</button>
        <small>${s.ativo?(s.pausado?esc(s.pausado):`lendo${s.leve?' (modo leve)':''} · ${s.voltas} voltas · última volta ${s.ms} ms`):'Desligado. Liga uma vez e fica lendo mineração e jogadores ao mesmo tempo.'}${m.erro?' · <span class="err">mineração: '+esc(m.erro)+'</span>':''}${n.erro?' · <span class="err">nomes: '+esc(n.erro)+'</span>':''}</small>`;
@@ -726,7 +728,7 @@ function scPintar(){
   if ($('scajustes').open && !onArr && $('onpick').dataset.k !== chave){ $('onpick').dataset.k = chave; const r=L.regiao; $('onpick').innerHTML = (onTela?`<img src="${onTela}" alt="Print da tela" draggable="false">`:'<div class="vazio">Sem print ainda</div>')+`<div class="ocrbox" id="onbox" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%"></div>`; }
 }
 // ---------- histórico de minérios por região
-let MH = [], mhReg = '', mhUlt = 0, mhApagar = false;
+let MH = [], mhReg = '', mhUlt = 0, mhApagar = false, mhTimer = null;
 async function mhGet(){ try { MH = (await jogApi('/api/minerios')).lista||[]; mhUlt = Date.now(); mhPintar(); } catch(e){} }
 function mhRegiao(cod){ const l = lugar(cod); if (!l) return 'Lugar desconhecido';
   if (l.lua) return l.lua; if (l.sis && l.no && MAPA[l.sis].nos[l.no]) return MAPA[l.sis].nos[l.no].n; return l.nome || l.sis || 'Lugar desconhecido'; }
@@ -757,8 +759,9 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sco
   const g = e.target.closest('[data-scseg]'); if (g) scPost({sobrepor_s: +g.value}); });
 document.addEventListener('toggle', e => { if (e.target.id==='scajustes' && e.target.open){ $('onpick').dataset.k=''; scPintar(); onPrevia(); } if (e.target.id==='ondiag') scPintar(); }, true);
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-sc],[data-sctestar],[data-scalvo],[data-onpre],[data-onprint],[data-onmon],[data-scver],[data-scign],[data-irscanner]'); if (!b) return;
+  const b = e.target.closest('[data-sc],[data-sctestar],[data-irminerios],[data-scalvo],[data-onpre],[data-onprint],[data-onmon],[data-scver],[data-scign],[data-irscanner]'); if (!b) return;
   if (b.dataset.irscanner) document.querySelector('#abas button[data-aba=scanner]').click();
+  else if (b.dataset.irminerios){ e.preventDefault(); document.querySelector('#abas button[data-aba=minerios]').click(); }
   else if (b.dataset.sctestar){ scPost({testar_aviso:true}); toast('Aviso de teste: olhe ao lado da mira no jogo'); }
   else if (b.dataset.sc) scPost({ativo: b.dataset.sc==='on'});
   else if (b.dataset.scalvo){ onAlvo = b.dataset.scalvo; $('onpick').dataset.k=''; scPintar(); onPrevia(); }
@@ -939,7 +942,7 @@ $('listaacoes').addEventListener('click', async ev => {
 // ---------- abas
 document.querySelectorAll('#abas button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#abas button').forEach(x=>x.classList.toggle('sel', x===b));
-  for (const id of ['painel','scanner','acoes','mapa','jogadores','bruto']) $(id).classList.toggle('oculto', id!==b.dataset.aba);
+  for (const id of ['painel','scanner','acoes','mapa','jogadores','minerios','bruto']) $(id).classList.toggle('oculto', id!==b.dataset.aba);
   $('alertas').classList.toggle('oculto', b.dataset.aba!=='painel');
   document.body.classList.toggle('modo-acoes', b.dataset.aba==='acoes');
   if (b.dataset.aba!=='acoes' && cheia) telaCheia();
@@ -947,8 +950,9 @@ document.querySelectorAll('#abas button').forEach(b => b.onclick = () => {
   if (b.dataset.aba==='mapa') desenharMapa();
   clearInterval(jogTimer); if (b.dataset.aba==='jogadores'){ jogCarregar(); jogTimer=setInterval(jogCarregar,10000); }
   if (b.dataset.aba==='scanner') scGet();
+  clearInterval(mhTimer); if (b.dataset.aba==='minerios'){ mhGet(); mhTimer=setInterval(mhGet,8000); }
 });
-if (['scanner','acoes','mapa','jogadores'].includes(P.get('aba'))) document.querySelector(`#abas button[data-aba=${P.get('aba')}]`).click();
+if (['scanner','acoes','mapa','jogadores','minerios'].includes(P.get('aba'))) document.querySelector(`#abas button[data-aba=${P.get('aba')}]`).click();
 conectar();
 scGet(); setInterval(scGet, 1200);
 </script>

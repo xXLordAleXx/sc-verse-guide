@@ -1,0 +1,34 @@
+/* Ao vivo: botões em relevo (teclas de console holográficas), igual ao guia.
+   Carregado antes do <style> do ao-vivo.html; o prefixo :root dá prioridade sobre as regras de lá
+   sem precisar mexer nelas. Estados (ok, falha, perigo, trânsito…) continuam vindo do ao-vivo.html. */
+:root{--k3-top:#0d2533;--k3-bot:#03101a;--k3-borda:rgba(95,227,255,.32);--k3-luz:rgba(170,240,255,.20);--k3-base:#010508}
+:root :is(.bts button,.ctxbar button,.mapasis button,.abrirmapa,.jbusca button,.jacoes button,.jmarcas button,.onestado button,.onpre button,:where(#onajuste)>button){
+  background:linear-gradient(var(--k3-top),var(--k3-bot));border:1px solid var(--k3-borda);border-top-color:rgba(150,235,255,.5);border-bottom-color:rgba(20,70,95,.9);
+  box-shadow:inset 0 1px 0 var(--k3-luz),inset 0 -2px 0 rgba(0,0,0,.4),0 3px 0 var(--k3-base),0 6px 12px rgba(0,0,0,.5);
+  text-shadow:0 1px 0 rgba(0,0,0,.7);transform:translateY(0);transition:transform .08s,box-shadow .08s,filter .15s}
+:root :is(.bts button,.ctxbar button,.mapasis button,.abrirmapa,.jbusca button,.jacoes button,.jmarcas button,.onestado button,.onpre button,:where(#onajuste)>button):not(:disabled):hover{filter:brightness(1.25)}
+:root :is(.bts button,.ctxbar button,.mapasis button,.abrirmapa,.jbusca button,.jacoes button,.jmarcas button,.onestado button,.onpre button,:where(#onajuste)>button):not(:disabled):active{
+  transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(170,240,255,.10),inset 0 2px 8px rgba(0,0,0,.6),0 1px 0 var(--k3-base),0 2px 4px rgba(0,0,0,.4)}
+/* selecionado / ligado: tecla travada para baixo e acesa */
+:root :is(.ctxbar button.sel,.mapasis button.sel,.onpre button.sel,.bts button.ativo){
+  color:#021018;text-shadow:0 1px 0 rgba(255,255,255,.3);border-color:#2aa9c9;border-top-color:#c9f6ff;
+  background:linear-gradient(#b9f3ff,var(--holo) 55%,#2aa9c9);transform:translateY(2px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,40,60,.35),0 1px 0 #0a4a5c,0 0 16px rgba(95,227,255,.5)}
+:root .bts button.ativo small.st,:root .bts button.ativo small.tk{color:#05405a}
+:root :is(.onestado button.sel,.bts button.repetindo,.jacoes button.sel.confiavel,.jmarcas button.sel.confiavel){
+  color:#03170d;text-shadow:none;border-color:#2fae72;border-top-color:#d2ffe8;background:linear-gradient(#b8ffd9,var(--ok) 55%,#2fae72);transform:translateY(2px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 0 #0b3d26,0 0 16px rgba(95,240,168,.45)}
+:root .bts button.repetindo small.st{color:#0b3d26}
+:root :is(.bts button.armado,.jacoes button.sel.suspeito,.jmarcas button.sel.suspeito){
+  color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5);border-color:#8f2a32;border-top-color:#ff9aa3;background:linear-gradient(#ff7b86,#c23a45 55%,#7a1f26);transform:translateY(2px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 #3a0c10,0 0 16px rgba(255,95,109,.45)}
+:root .bts button:disabled{box-shadow:inset 0 1px 0 rgba(170,240,255,.06),0 2px 0 var(--k3-base)}
+/* estados de borda do ao-vivo.html continuam valendo por cima do relevo */
+:root .bts button.ok{border-color:var(--ok)}
+:root .bts button.falha{border-color:var(--er)}
+:root .bts button.perigo:not(.armado){border-color:#7a2a2a;color:#ffb3b3}
+:root .bts button.transito{border-color:var(--wa);box-shadow:inset 0 1px 0 var(--k3-luz),0 3px 0 var(--k3-base),0 0 14px rgba(255,195,90,.5)}
+/* abas do topo do Ao vivo têm canto cortado (clip-path): relevo por dentro */
+:root nav button{background:linear-gradient(#0d2533,#020a10);box-shadow:inset 0 1px 0 rgba(170,240,255,.25),inset 0 -3px 0 rgba(0,0,0,.55);text-shadow:0 1px 0 rgba(0,0,0,.7);transition:transform .08s}
+:root nav button:active{transform:translateY(1px);box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+:root nav button.sel{color:#021018;text-shadow:none;background:linear-gradient(#c9f6ff,var(--holo) 55%,#2aa9c9);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,40,60,.4),0 0 14px rgba(95,227,255,.5)}

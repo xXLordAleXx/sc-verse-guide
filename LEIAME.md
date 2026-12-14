@@ -1,7 +1,7 @@
 # SC Verse Guide — guias de Star Citizen + painel ao vivo do jogo
 
 O SC Verse Guide junta num app só os guias da comunidade (notícias, mineração, salvage,
-combate, transporte, FPS e missões) e o painel ao vivo da antiga **Ponte SC**, que continua sendo
+combate, transporte e missões) e o painel ao vivo da antiga **Ponte SC**, que continua sendo
 o motor que conversa com o jogo (pacote `ponte_sc`).
 
 ## Estrutura

@@ -8,7 +8,6 @@ const TABS=[
  {id:"salvage",n:"Salvage",c:"#e0805a"},
  {id:"combate",n:"Combate",c:"#ef6b6b"},
  {id:"transporte",n:"Transporte",c:"#5fcf8f"},
- {id:"fps",n:"FPS",c:"#e8b04a"},
  {id:"missoes",n:"Missões",c:"#6fa8f0"},
  {id:"blueprints",n:"Blueprints",c:"#3d8bff"}];
 const REF="STAR-WG2Y-KGMD";
@@ -469,7 +468,7 @@ function missoes(){
   <section ${msSub!=="todas"?"hidden":""}>${catalogoHTML()}</section>
   <section ${msSub!=="agora"?"hidden":""}><h2>Missões novas por patch</h2><div class="panel"><div class="status">${M2.novas.n.map(x=>`<div><small>Patch ${esc(x[0])}</small><b>${x[1]}</b><small>missões novas</small></div>`).join("")}</div></div>
    <h2 style="margin-top:24px">Destaque do ${esc(M2.patch)}</h2><div class="panel"><p class="meta">${esc(M2.novas.destaque)}</p><ul>${M2.novas.l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
-   <p class="note">Recompensa e requisitos de cada uma no <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>. Kit para essas missões: aba <a href="#combate">Combate</a> (naves) e <a href="#fps">FPS</a> (a pé).</p></section>
+   <p class="note">Recompensa e requisitos de cada uma no <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>. Kit para essas missões: aba <a href="#combate">Combate</a> (naves).</p></section>
   <section ${msSub!=="carreiras"?"hidden":""}><h2>Carreiras e facções</h2>${simpleTable(["Carreira","Quem contrata","Dica"],M2.carreiras)}
    <h2 style="margin-top:24px">Dicas</h2><div class="panel">${fitRows(M2.dicas)}</div></section>
   <section ${msSub!=="fontes"?"hidden":""}><h2>Guias e fontes</h2><div class="ships">${M2.fontes.map(f=>`<article class="panel ship"><span class="lv" style="background:color-mix(in srgb,${cor(f.tipo)} 22%,transparent);color:${cor(f.tipo)}">${esc(f.tipo)}</span><h3 style="margin-top:8px"><a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.n)}</a></h3><p class="meta">${esc(f.d)}</p></article>`).join("")}</div></section>

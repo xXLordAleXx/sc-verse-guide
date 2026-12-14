@@ -20,6 +20,7 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   GET  /api/acoes        ações aceitas pela versão do jogo + nomes em PT-BR
   GET  /api/scanner    Scanner unificado (mineração + nomes): estado dos dois leitores
   POST /api/scanner    {"ativo", "minerio", "nomes", "leve", "so_jogo", "sobrepor", "sobrepor_s", "testar_aviso"}
+  GET  /api/refino     pedidos de refino anotados (POST {"novo"|"editar"|"coletado"|"remover"|"limpar_coletados"})
   GET  /api/minerios   histórico de minérios lidos (com o lugar); POST {"remover": t} | {"limpar": true}
   GET  /api/ocr        leitor de assinatura (estado); POST /api/ocr {"ativo", "regiao", "monitor"}
   GET  /api/ocr/tela.jpg | /api/ocr/previa.png   print da tela / do recorte lido
@@ -350,6 +351,9 @@ def _handler(painel: Painel):
                 if r.get("ok") and (qs.get("guardar") or [""])[0] == "1":
                     jogadores.visto(r["dados"].get("handle") or h, time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()), "consultado por você")
                 return self._json(200, r)
+            if u.path == "/api/refino":
+                from . import refino
+                return self._json(200, refino.lista())
             if u.path == "/api/minerios":
                 from . import achados
                 return self._json(200, {"lista": achados.lista()})
@@ -410,6 +414,14 @@ def _handler(painel: Painel):
                 except (ValueError, TypeError, AttributeError) as e:
                     return self._json(400, {"erro": f"pedido inválido: {e}"})
                 return self._json(200, {"lista": achados.lista()})
+            if u.path == "/api/refino":
+                from . import refino
+                try:
+                    n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                    c = json.loads(self.rfile.read(n) or b"{}")
+                    return self._json(200, refino.alterar(c))
+                except (ValueError, TypeError, AttributeError, KeyError) as e:
+                    return self._json(400, {"erro": f"pedido inválido: {e}"})
             if u.path == "/api/scanner":
                 try:
                     n = min(int(self.headers.get("Content-Length") or 0), 4096)

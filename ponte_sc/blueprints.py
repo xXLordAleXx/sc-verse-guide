@@ -2,8 +2,10 @@
 
 Catálogo: montado a partir dos dados públicos do SCMDB (scmdb.net): a receita de cada
 blueprint (crafting_blueprints-<versão>.json) e as missões que dão cada uma (blueprintPools
-e blueprintRewards do merged-<versão>.json). Baixa uma vez por versão e guarda em
-%LOCALAPPDATA%\\PonteSC\\blueprints-<versão>.json. Sem internet, a página usa a cópia
+e blueprintRewards do merged-<versão>.json). Listas de prêmio que nenhuma missão usa (evento
+XenoThreat, chefes etc.) entram como "outras origens"; as receitas sem origem conhecida também
+entram, marcadas, para a busca achar. Baixa uma vez por versão e guarda em
+%LOCALAPPDATA%\\PonteSC\\blueprints-v2-<versão>.json. Sem internet, a página usa a cópia
 que vem com o app (web/dados/blueprints.json).
 
 Quais o jogador tem: o jogo não guarda essa lista num arquivo local, mas escreve no
@@ -51,9 +53,37 @@ def nome_do_aviso(texto: str) -> str | None:
 
 
 # ---------------------------------------------------------------- catálogo
-def missoes_por_blueprint(merged: dict) -> tuple[list, dict]:
-    """(lista de missões, {guid[:8]: [[índice da missão, chance %], ...]})."""
+FONTES = {"xenothreat2rewards": "Evento XenoThreat (prêmio por progresso no evento)"}
+NOMES_POOL = {"Battaglia": "missões do Battaglia", "BattagliaExclusive": "missões do Battaglia (exclusiva)",
+              "RDC_Boss": "chefe das missões RDC", "RedWind": "Red Wind"}
+
+
+def origem_do_pool(nome: str, fonte: str) -> str:
+    """Texto curto de onde vem uma blueprint que não sai de missão do mobiGlas."""
+    if fonte in FONTES:
+        return FONTES[fonte]
+    n = re.sub(r"^BP_(?:MISSION)?REWARDS?_", "", str(nome or ""))
+    return "Recompensa especial (fora do mobiGlas): " + NOMES_POOL.get(n, n.replace("_", " "))
+
+
+def outras_origens(merged: dict, usados: set) -> dict:
+    """{guid[:8]: [textos]} das listas de prêmio que nenhuma missão visível usa (eventos, chefes...)."""
+    out: dict = {}
+    for k, p in (merged.get("blueprintPools") or {}).items():
+        if k in usados:
+            continue
+        txt = origem_do_pool(p.get("name"), p.get("source") or "")
+        for x in p.get("blueprints") or []:
+            lst = out.setdefault(str(x.get("blueprintRecord", ""))[:8], [])
+            if txt not in lst:
+                lst.append(txt)
+    return out
+
+
+def missoes_por_blueprint(merged: dict) -> tuple[list, dict, dict]:
+    """(lista de missões, {guid[:8]: [[índice da missão, chance %], ...]}, {guid[:8]: [outras origens]})."""
     pools = merged.get("blueprintPools") or {}
+    usados: set = set()
     missoes: list = []
     idx: dict = {}
     bpm: dict = {}
@@ -76,6 +106,7 @@ def missoes_por_blueprint(merged: dict) -> tuple[list, dict]:
                 g[3].append(s)
         g[4] = max(g[4], c.get("rewardUEC") or 0)
         for r in c["blueprintRewards"]:
+            usados.add(r.get("blueprintPool"))
             p = pools.get(r.get("blueprintPool")) or {}
             lista = p.get("blueprints") or []
             tot = sum(x.get("weight") or 1 for x in lista) or 1
@@ -85,18 +116,22 @@ def missoes_por_blueprint(merged: dict) -> tuple[list, dict]:
                 pct = round(100 * chance * (x.get("weight") or 1) / tot) or 1
                 d = bpm.setdefault(str(x.get("blueprintRecord", ""))[:8], {})
                 d[i] = max(d.get(i, 0), pct)
-    return missoes, {g: [[i, p] for i, p in d.items()] for g, d in bpm.items()}
+    return (missoes, {g: [[i, p] for i, p in d.items()] for g, d in bpm.items()},
+            outras_origens(merged, usados))
 
 
-def resumir(crafting: dict, missoes: list, bpm: dict, versao: str) -> dict:
+def resumir(crafting: dict, missoes: list, bpm: dict, versao: str, outras: dict | None = None) -> dict:
+    """Todas as receitas do jogo. "m" = missões que dão, "o" = outras origens (eventos etc.),
+    "ini" = todo jogador tem, "x" = sem jeito conhecido de ganhar no patch (só aparece na busca
+    ou se o jogador tiver)."""
     iniciais = {chave(n) for n in INICIAIS}
+    outras = outras or {}
     bps = []
     for x in crafting.get("blueprints", []):
         g = str(x.get("guid", ""))[:8]
         m = bpm.get(g) or []
+        o = outras.get(g) or []
         ini = not m and chave(x.get("productName")) in iniciais
-        if not m and not ini:
-            continue  # sem missão que dê: ainda não dá para conseguir no LIVE
         tier = (x.get("tiers") or [{}])[0]
         b = {"g": g, "n": x.get("productName") or x.get("tag"),
              "k": "/".join(p for p in (x.get("gear"), x.get("type"), x.get("subtype")) if p),
@@ -106,8 +141,12 @@ def resumir(crafting: dict, missoes: list, bpm: dict, versao: str) -> dict:
                                           "i" if o.get("type") == "item" else "r"] for o in s.get("options") or []],
                     [md.get("propertyName") for md in s.get("modifiers") or []]] for s in tier.get("slots") or []],
              "m": m}
+        if o:
+            b["o"] = o
         if ini:
             b["ini"] = 1
+        elif not m and not o:
+            b["x"] = 1
         bps.append(b)
     return {"versao": versao, "gerado": time.strftime("%Y-%m-%d %H:%M"), "fonte": "SCMDB (scmdb.net)",
             "total_jogo": len(crafting.get("blueprints", [])), "missoes": missoes, "bps": bps}
@@ -121,7 +160,8 @@ def _ultima_live() -> str:
 
 
 def _cache_local():
-    for a in sorted(pasta_dados().glob("blueprints-*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+    arqs = sorted(pasta_dados().glob("blueprints-*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+    for a in sorted(arqs, key=lambda p: not p.name.startswith("blueprints-v2-")):
         if a.name == "blueprints-meus.json":
             continue
         try:
@@ -140,13 +180,14 @@ def catalogo() -> dict | None:
             versao = _ultima_live()
             if not re.fullmatch(r"[\w.\-]+", versao):
                 raise RuntimeError("versão inesperada")
-            destino = pasta_dados() / f"blueprints-{versao}.json"
+            # v2: inclui eventos e as receitas sem origem (antes só as de missão)
+            destino = pasta_dados() / f"blueprints-v2-{versao}.json"
             if destino.is_file():
                 dados = json.loads(destino.read_text(encoding="utf-8"))
             else:
                 crafting = json.loads(_baixar(f"crafting_blueprints-{versao}.json"))
-                missoes, bpm = missoes_por_blueprint(json.loads(_baixar(f"merged-{versao}.json")))
-                dados = resumir(crafting, missoes, bpm, versao)
+                missoes, bpm, outras = missoes_por_blueprint(json.loads(_baixar(f"merged-{versao}.json")))
+                dados = resumir(crafting, missoes, bpm, versao, outras)
                 destino.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
             _mem.update(quando=time.time(), dados=dados)
         except Exception:  # sem internet ou SCMDB fora: usa o último salvo

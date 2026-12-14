@@ -1,14 +1,14 @@
 # SC Verse Guide — guias de Star Citizen + painel ao vivo do jogo
 
 O SC Verse Guide junta num app só os guias da comunidade (notícias, mineração, salvage,
-combate, transporte, FPS e missões) e o painel ao vivo da antiga **Ponte SC**, que continua sendo
+combate, transporte e missões) e o painel ao vivo da antiga **Ponte SC**, que continua sendo
 o motor que conversa com o jogo (pacote `ponte_sc`).
 
 ## Estrutura
 
 - `ponte_sc/` motor: telemetria gRPC, leitor do Game.log, servidor web local (porta 8765).
 - `ponte_sc/web/index.html`, `app.js`, `estilo.css`: o app SC Verse Guide (abas).
-- `ponte_sc/web/ao-vivo.html`: painel ao vivo (Painel, Ações, Dados brutos), mostrado na aba "Ao vivo".
+- `ponte_sc/web/ao-vivo.html`: painel ao vivo (Painel, Scanner, Ações, Mapa, Jogadores, Minérios, Refino, Dados brutos), mostrado na aba "Ao vivo".
 - `ponte_sc/web/dados/*.json`: conteúdo dos guias. **Para atualizar um patch, edite só esses arquivos**
   (não precisa gerar o .exe de novo se rodar pelo `iniciar.bat`).
 

@@ -30,6 +30,7 @@
   nav button.sel{color:#021018;background:var(--holo);border-color:var(--holo);box-shadow:0 0 14px rgba(95,227,255,.5)}
   #alertas{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}
   .alerta{padding:6px 12px;border:1px solid var(--wa);color:var(--wa);background:rgba(255,195,90,.08);font-size:12px;letter-spacing:.08em;text-transform:uppercase;animation:pisca 1.6s ease-in-out infinite}
+  .alerta.refino{border-color:var(--ok);color:var(--ok);background:rgba(95,240,168,.08)}
   .alerta.grave{border-color:var(--er);color:#ffd0d4;background:rgba(255,95,109,.16)}
   @keyframes pisca{50%{opacity:.55}}
   @media (prefers-reduced-motion:reduce){.alerta{animation:none}}
@@ -230,6 +231,26 @@
   .mhlista small{color:var(--mu)}.mhlista button{margin-left:auto;background:none;border:0;color:var(--mu);cursor:pointer}
   details.scdet{margin-top:10px}details.scdet>summary{cursor:pointer;color:var(--mu)}
   .onpre button.sel{border-color:var(--ok);color:var(--ok)}
+  /* ----- refino */
+  nav button.refama{color:var(--wa);border-color:var(--wa)}
+  nav button.refok{color:#021018;background:var(--ok);border-color:var(--ok);box-shadow:0 0 14px rgba(95,240,168,.55);animation:pisca 1.6s ease-in-out infinite}
+  nav button.refok.sel{animation:none}
+  .refform{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-items:end}
+  .refform label{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
+  .refform input,.refform select{background:#020a10;color:var(--tx);border:1px solid var(--linha);padding:8px;font:14px inherit;font-family:inherit;color-scheme:dark}
+  .refform .tempo{display:flex;gap:6px;align-items:center}.refform .tempo input{width:70px}
+  .refbts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .refbts button,.refped button{background:#020a10;color:var(--holo);border:1px solid var(--holo2);padding:8px 14px;cursor:pointer;font:600 13px inherit;font-family:inherit}
+  .reflista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:4px}
+  .refped{border:1px solid var(--wa);background:rgba(255,195,90,.07);padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+  .refped b.est{font-size:15px}.refped small{color:var(--mu)}
+  .refped .rel{font-size:22px;font-weight:700;color:var(--wa);font-variant-numeric:tabular-nums}
+  .refped.ok{border-color:var(--ok);background:rgba(95,240,168,.10);box-shadow:0 0 16px rgba(95,240,168,.25)}
+  .refped.ok .rel{color:var(--ok)}
+  .refped.col{border-color:var(--linha);background:none;opacity:.6}.refped.col .rel{color:var(--mu);font-size:15px}
+  .refped .acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.refped .acoes button{padding:5px 10px;font-size:12px}
+  .refped .acoes button.x{border-color:var(--linha);color:var(--mu)}
+  .refbarra{height:5px;background:rgba(255,195,90,.15)}.refbarra i{display:block;height:100%;background:var(--wa)}
 </style>
 </head>
 <body>
@@ -247,6 +268,7 @@
   <button data-aba="mapa">Mapa</button>
   <button data-aba="jogadores">Jogadores</button>
   <button data-aba="minerios">Minérios</button>
+  <button data-aba="refino" id="abarefino">Refino</button>
   <button data-aba="bruto">Dados brutos</button>
 </nav>
 <div id="alertas" aria-live="polite"></div>
@@ -324,6 +346,17 @@
     <details class="scdet"><summary>Últimas leituras</summary><div id="mhlista" class="mhlista"></div><button class="onchip" data-mhlimpar="1" style="margin-top:6px">Apagar histórico</button></details>
   </div>
   <p class="mnota">O local vem do Game.log (o jogo não dá coordenadas). Em órbita ou no cinturão de asteroides, vale o último lugar registrado, normalmente o planeta ou a lua mais perto. Fica guardado só no seu PC.</p></section></main>
+<main id="refino" class="oculto"><section class="holo largo"><h2 id="reftit">Novo pedido de refino <small>anote onde deixou o minério</small></h2>
+  <div class="refform">
+    <label>Estação<select id="refest"></select></label>
+    <label>O que deixou <small style="text-transform:none;letter-spacing:0">(opcional)</small><input id="refmin" maxlength="120" placeholder="ex.: Quantainium 32 SCU"></label>
+    <label>Data e hora do pedido<input id="refdata" type="datetime-local"></label>
+    <label>Tempo do terminal <small style="text-transform:none;letter-spacing:0">(opcional)</small><span class="tempo"><input id="refh" type="number" min="0" max="999" placeholder="0"> h <input id="refm" type="number" min="0" max="59" placeholder="0"> min</span></label>
+  </div>
+  <div class="refbts"><button id="refsalvar">Abrir pedido</button><button id="refcancelar" hidden>Cancelar edição</button></div>
+  <p class="mnota">Amarelo = refinando. Verde = pronto: quando o tempo acaba ou quando o jogo avisa "Refinery Work Order has been Completed" naquela estação (o app lê esse aviso no Game.log). O jogo não grava o minério nem o tempo quando você faz o pedido, por isso a anotação é sua. Fica guardado só no seu PC.</p></section>
+  <section class="holo largo"><h2>Meus pedidos <small id="refresumo"></small></h2><div id="reflista" class="reflista"><div class="vazio">nenhum pedido ainda</div></div>
+  <div class="refbts"><button id="reflimpar" hidden>Apagar os já coletados</button></div></section></main>
 <main id="bruto" class="oculto"><section class="holo acoes"><pre id="json">–</pre></section></main>
 <div id="msg"></div>
 <script>
@@ -496,6 +529,7 @@ function alertas(e, temNave, ins, vit, amb, an){
       for (const k of Object.keys(NOMES_ALERTA)) if (String(an[k]||'').includes('MAJOR')) a.push(['grave','Alerta: '+NOMES_ALERTA[k]]);
     }
   }
+  for (const x of REF) if (refEstado(x)==='ok') a.push(['refino','Refino pronto: '+x.estacao+(x.minerio?' · '+x.minerio:'')]);
   $('alertas').innerHTML = a.map(([c,t])=>`<div class="alerta ${c}">${esc(t)}</div>`).join('');
 }
 // ---------- Game.log (sessão, servidor, local, quantum, missões)
@@ -939,10 +973,98 @@ $('listaacoes').addEventListener('click', async ev => {
   b.classList.add(ok?'ok':'falha'); setTimeout(()=>b.classList.remove('ok','falha'),900);
   toast(({OK:'✓ ok',FILTERED:'bloqueado agora',MAP_INACTIVE:'indisponível nesta posição (sentado/a pé)',FAILED:'falhou',JOGO_DESCONECTADO:'jogo desconectado',JOGO_FORA_DE_FOCO:'deixe o jogo em primeiro plano no PC',SEM_TECLA:'ação sem tecla no seu perfil',SEM_SUPORTE:'o jogo não aceita comandos externos nesta versão'})[s] || s);
 });
+// ---------- pedidos de refino (anotados pelo jogador; o aviso do Game.log marca como pronto)
+const REFINARIAS = {
+  'Stanton': ['ARC-L1 Wide Forest Station','ARC-L2 Lively Pathway Station','ARC-L4 Faint Glen Station','CRU-L1 Ambitious Dream Station',
+    'HUR-L1 Green Glade Station','HUR-L2 Faithful Dream Station','MIC-L1 Shallow Frontier Station','MIC-L2 Long Forest Station',
+    'MIC-L5 Modern Icarus Station','Pyro Gateway (Stanton)','Nyx Gateway (Stanton)','Terra Gateway (Stanton)'],
+  'Pyro': ['Checkmate Station','Orbituary','Ruin Station','Stanton Gateway (Pyro)','Nyx Gateway (Pyro)'],
+  'Nyx': ['Levski','Stanton Gateway (Nyx)','Pyro Gateway (Nyx)'],
+};
+let REF = [], refEditando = null, refDelta = 0, refArmado = null;
+const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const refAgora = () => Date.now()/1000 + refDelta;             // relógio do PC (o celular pode estar adiantado)
+const refFim = x => x.duracao_min ? x.criado + x.duracao_min*60 : null;
+function refEstado(x){ if (x.coletado) return 'col'; if (x.pronto_jogo) return 'ok'; const f = refFim(x); return f && refAgora() >= f ? 'ok' : 'ama'; }
+function refDur(s){ s = Math.max(0, Math.round(s)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), ss = s%60;
+  return h ? `${h}h ${String(m).padStart(2,'0')}min` : m ? `${m}min ${String(ss).padStart(2,'0')}s` : `${ss}s`; }
+function refData(t){ const d = new Date(t*1000), hoje = new Date(), ontem = new Date(Date.now()-864e5);
+  const hm = d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  return d.toDateString()===hoje.toDateString() ? 'hoje '+hm : d.toDateString()===ontem.toDateString() ? 'ontem '+hm : d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+hm; }
+function refLocalInput(t){ const d = new Date((t - refDelta)*1000); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16); }
+function refOpcoes(sel){
+  const todas = Object.values(REFINARIAS).flat();
+  $('refest').innerHTML = '<option value="">escolha…</option>' + Object.entries(REFINARIAS).map(([s,l])=>`<optgroup label="${s}">${l.map(n=>`<option${n===sel?' selected':''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')
+    + (sel && !todas.includes(sel) ? `<option selected>${esc(sel)}</option>` : '');
+}
+function refForm(x){
+  refEditando = x ? x.id : null;
+  refOpcoes(x ? x.estacao : lsGet('vg-ref-est',''));
+  $('refmin').value = x ? (x.minerio||'') : '';
+  $('refdata').value = refLocalInput(x ? x.criado : refAgora());
+  $('refh').value = x && x.duracao_min ? Math.floor(x.duracao_min/60) : '';
+  $('refm').value = x && x.duracao_min ? x.duracao_min%60 : '';
+  $('refsalvar').textContent = x ? 'Salvar alterações' : 'Abrir pedido';
+  $('refcancelar').hidden = !x;
+  $('reftit').firstChild.textContent = x ? 'Editar pedido ' : 'Novo pedido de refino ';
+}
+function refAvisar(){
+  const vistos = new Set(lsGet('vg-ref-avisados', [])), novos = REF.filter(x => refEstado(x)==='ok' && !vistos.has(x.id));
+  if (!novos.length) return;
+  for (const x of novos) vistos.add(x.id);
+  lsSet('vg-ref-avisados', [...vistos].slice(-300));
+  const txt = novos.length > 1 ? `${novos.length} pedidos de refino prontos` : `Refino pronto em ${novos[0].estacao}`;
+  toast('✓ '+txt);
+  try { const C = new (window.AudioContext||window.webkitAudioContext)(); [0,.18,.36].forEach((t,i)=>{ const o=C.createOscillator(), g=C.createGain(); o.frequency.value=[660,880,1100][i]; g.gain.setValueAtTime(.15,C.currentTime+t); g.gain.exponentialRampToValueAtTime(.001,C.currentTime+t+.16); o.connect(g).connect(C.destination); o.start(C.currentTime+t); o.stop(C.currentTime+t+.17); }); } catch(e){}
+  try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch(e){}
+  try { if (window.Notification && Notification.permission==='granted') new Notification('SC Verse Guide · Refino', {body: txt + (novos.length===1 && novos[0].minerio ? ' · '+novos[0].minerio : '')}); } catch(e){}
+}
+function refPintar(){
+  const n = {ama:0, ok:0}; for (const x of REF){ const s = refEstado(x); if (s in n) n[s]++; }
+  const ab = $('abarefino'); ab.classList.toggle('refok', n.ok>0); ab.classList.toggle('refama', !n.ok && n.ama>0);
+  ab.textContent = 'Refino' + (n.ok ? ` ✓${n.ok}` : n.ama ? ` (${n.ama})` : '');
+  refAvisar();
+  if ($('refino').classList.contains('oculto')) return;
+  $('refresumo').textContent = [n.ama ? n.ama+' refinando' : '', n.ok ? n.ok+' pronto'+(n.ok>1?'s':'') : ''].filter(Boolean).join(' · ');
+  const ord = {ok:0, ama:1, col:2}, lista = [...REF].sort((a,b)=> ord[refEstado(a)]-ord[refEstado(b)] || (refFim(a)??a.criado+1e9)-(refFim(b)??b.criado+1e9));
+  $('reflimpar').hidden = !REF.some(x=>x.coletado);
+  if (!lista.length){ $('reflista').innerHTML = '<div class="vazio">Nenhum pedido ainda. Ao deixar minério na refinaria, escolha a estação acima e toque em "Abrir pedido".</div>'; return; }
+  $('reflista').innerHTML = lista.map(x => {
+    const s = refEstado(x), f = refFim(x), agora = refAgora();
+    const rel = s==='col' ? 'Coletado' : s==='ok' ? '✓ OK, pronto' : f ? 'faltam '+refDur(f-agora) : 'refinando…';
+    const det = s==='ok' ? (x.pronto_jogo ? 'o jogo avisou '+refData(x.pronto_jogo) : 'tempo acabou '+refData(f))
+      : s==='ama' ? (f ? 'fica pronto '+refData(f) : 'sem tempo anotado: fica verde quando o jogo avisar') : 'coletado '+refData(x.coletado);
+    const pc = s==='ama' && f ? Math.min(100, Math.max(0, (agora-x.criado)/(f-x.criado)*100)) : null;
+    return `<div class="refped ${s}"><b class="est">${esc(x.estacao)}</b>${x.minerio?`<span>${esc(x.minerio)}</span>`:''}
+      <div class="rel">${rel}</div>${pc!==null?`<div class="refbarra"><i style="width:${pc.toFixed(1)}%"></i></div>`:''}
+      <small>pedido ${refData(x.criado)}${x.duracao_min?' · '+(x.duracao_min>=60?Math.floor(x.duracao_min/60)+'h '+String(x.duracao_min%60).padStart(2,'0')+'min':x.duracao_min+'min'):''} · ${det}</small>
+      <div class="acoes"><button data-refcol="${x.id}">${x.coletado?'Desfazer coleta':'Coletei'}</button><button data-refedit="${x.id}">Editar</button><button class="x" data-refrem="${x.id}">${refArmado===x.id?'Toque de novo':'Apagar'}</button></div></div>`;
+  }).join('');
+}
+async function refGet(){ try { const d = await jogApi('/api/refino'); REF = d.pedidos||[]; if (d.agora) refDelta = d.agora - Date.now()/1000; refPintar(); } catch(e){} }
+async function refPost(c){ const d = await jogApi('/api/refino', c); if (d.erro){ toast(d.erro); return false; } REF = d.pedidos||[]; refPintar(); return true; }
+document.addEventListener('click', async e => {
+  const b = e.target.closest('#refsalvar,#refcancelar,#reflimpar,[data-refcol],[data-refedit],[data-refrem]'); if (!b) return;
+  if (b.id==='refsalvar'){
+    const est = $('refest').value; if (!est){ toast('Escolha a estação'); return; }
+    const h = parseInt($('refh').value)||0, m = parseInt($('refm').value)||0, dur = h*60+m || null;
+    const dt = $('refdata').value ? new Date($('refdata').value).getTime()/1000 - refDelta : null;
+    const campos = {estacao: est, minerio: $('refmin').value, criado: dt || refAgora(), duracao_min: dur};
+    lsSet('vg-ref-est', est);
+    try { if (window.Notification && Notification.permission==='default') Notification.requestPermission(); } catch(err){}
+    if (await refPost(refEditando ? {editar: refEditando, ...campos} : {novo: campos})){ toast(refEditando ? 'Pedido atualizado' : 'Pedido aberto'); refForm(null); }
+  } else if (b.id==='refcancelar') refForm(null);
+  else if (b.id==='reflimpar') refPost({limpar_coletados: true});
+  else if (b.dataset.refcol) refPost({coletado: +b.dataset.refcol});
+  else if (b.dataset.refedit){ refForm(REF.find(x=>x.id===+b.dataset.refedit)); $('refino').scrollIntoView({behavior:'smooth'}); }
+  else if (b.dataset.refrem){ const id = +b.dataset.refrem; if (refArmado===id){ refArmado = null; refPost({remover: id}); } else { refArmado = id; refPintar(); setTimeout(()=>{ if (refArmado===id){ refArmado = null; refPintar(); } }, 3000); } }
+});
+refForm(null); refGet(); setInterval(refGet, 15000); setInterval(refPintar, 1000);
 // ---------- abas
 document.querySelectorAll('#abas button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#abas button').forEach(x=>x.classList.toggle('sel', x===b));
-  for (const id of ['painel','scanner','acoes','mapa','jogadores','minerios','bruto']) $(id).classList.toggle('oculto', id!==b.dataset.aba);
+  for (const id of ['painel','scanner','acoes','mapa','jogadores','minerios','refino','bruto']) $(id).classList.toggle('oculto', id!==b.dataset.aba);
   $('alertas').classList.toggle('oculto', b.dataset.aba!=='painel');
   document.body.classList.toggle('modo-acoes', b.dataset.aba==='acoes');
   if (b.dataset.aba!=='acoes' && cheia) telaCheia();
@@ -951,8 +1073,9 @@ document.querySelectorAll('#abas button').forEach(b => b.onclick = () => {
   clearInterval(jogTimer); if (b.dataset.aba==='jogadores'){ jogCarregar(); jogTimer=setInterval(jogCarregar,10000); }
   if (b.dataset.aba==='scanner') scGet();
   clearInterval(mhTimer); if (b.dataset.aba==='minerios'){ mhGet(); mhTimer=setInterval(mhGet,8000); }
+  if (b.dataset.aba==='refino'){ refGet(); refPintar(); }
 });
-if (['scanner','acoes','mapa','jogadores','minerios'].includes(P.get('aba'))) document.querySelector(`#abas button[data-aba=${P.get('aba')}]`).click();
+if (['scanner','acoes','mapa','jogadores','minerios','refino'].includes(P.get('aba'))) document.querySelector(`#abas button[data-aba=${P.get('aba')}]`).click();
 conectar();
 scGet(); setInterval(scGet, 1200);
 </script>

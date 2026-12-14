@@ -46,6 +46,10 @@ try:
     from . import blueprints as _bp
 except ImportError:
     _bp = None
+try:
+    from . import refino as _ref
+except ImportError:
+    _ref = None
 
 CAMINHO_PADRAO = r"C:\Program Files\Roberts Space Industries\StarCitizen\LIVE\Game.log"
 PASTA_DADOS = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "PonteSC"
@@ -327,6 +331,11 @@ class GameLog:
             self._jogadores(ts, texto)
             if _bp is not None and (bp := _bp.nome_do_aviso(texto)):
                 _bp.registrar(bp, ts, self.caminho.name)   # blueprint ganha (aviso "Received Blueprint")
+            if _ref is not None:
+                try:
+                    _ref.aviso_do_log(texto, _ts_seg(ts))     # "Refinery Work Order has been Completed at ..."
+                except (ValueError, OSError):
+                    pass
             if texto:
                 self._notifs.append({"hora": ts, "texto": texto})
                 return True

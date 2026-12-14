@@ -355,7 +355,7 @@
    "re": "EliminateAll|EliminateSpecific|ElimSpec|EliminateBoss|Criminals_|Outpost|SandboxCriminalKills|UnafilliatedCFP|Mercenary",
    "n": "Combate em posto / bunker",
    "o": "Missão a pé num posto, bunker ou caverna: eliminar todos os inimigos ou um alvo específico. Às vezes há aliados ou civis que não podem ser atingidos.",
-   "kit": "Kit FPS (veja a aba FPS: Bunker ou Caverna).",
+   "kit": "Kit a pé: rifle (Skarnov, P4-AR ou Karna) e SMG Lumin V para corredores e cavernas, armadura média, medgun + MedPens, granadas e munição extra (lanterna em caverna).",
    "dif": "fácil a difícil",
    "complexa": false,
    "guia": {

@@ -513,11 +513,13 @@ function bpTem(b){const k=bpK(b.n);
   if(man[k])return man[k].tem?"mao":"";
   if(BPME&&(BPME.log||[]).some(x=>bpK(x.n)===k))return"log";
   return b.ini?"ini":""}
+// conta no total: as que dá para conseguir (missão, evento, inicial) + as sem origem que o jogador já tem
+const bpConta=b=>!b.x||!!bpTem(b);
 function bpFiltrar(){const q=bpF.q.trim().toLowerCase();
-  return BP.bps.filter(b=>{if(bpF.cat&&b._c[0]!==bpF.cat)return false;if(bpF.mat&&!b._mat.includes(bpF.mat))return false;
+  return BP.bps.filter(b=>{if(b.x&&!q&&!bpTem(b))return false;if(bpF.cat&&b._c[0]!==bpF.cat)return false;if(bpF.mat&&!b._mat.includes(bpF.mat))return false;
     if(bpF.sis&&!b.m.some(([i])=>BP.missoes[i][3].includes(bpF.sis)))return false;
     const t=bpTem(b);if(bpF.st==="tem"&&!t)return false;if(bpF.st==="falta"&&t)return false;
-    if(q){const txt=(b.n+" "+b.f+" "+b._c.join(" ")+" "+b._mat.map(m=>m+" "+bpMat(m)).join(" ")+" "+b.m.map(([i])=>BP.missoes[i][0]+" "+BP.missoes[i][2].join(" ")).join(" ")).toLowerCase();if(!txt.includes(q)&&!(misK(q)&&b.m.some(([i])=>misK(BP.missoes[i][0]).includes(misK(q)))))return false}
+    if(q){const txt=(b.n+" "+b.f+" "+b._c.join(" ")+" "+b._mat.map(m=>m+" "+bpMat(m)).join(" ")+" "+b.m.map(([i])=>BP.missoes[i][0]+" "+BP.missoes[i][2].join(" ")).join(" ")+" "+(b.o||[]).join(" ")).toLowerCase();if(!txt.includes(q)&&!(misK(q)&&b.m.some(([i])=>misK(BP.missoes[i][0]).includes(misK(q)))))return false}
     return true})}
 function bpOrigem(t){return t==="log"?"lida do jogo":t==="ini"?"todo jogador começa com ela":t==="mao"?"marcada por você":""}
 function bpCard(b){const t=bpTem(b),qtdM=b.m.length;
@@ -527,11 +529,14 @@ function bpCard(b){const t=bpTem(b),qtdM=b.m.length;
   const mis=b.m.map(([i,p])=>{const m=BP.missoes[i];return `<li><div><b>${esc(misT(m[0]))}</b><small>${esc(m[2].join(" / "))} · ${esc(m[3].join(", ")||"—")}${m[5]?" · reputação: "+esc(m[5]):""}${m[4]?" · "+fmt(m[4])+" aUEC":""}</small></div><span class="bpch" title="Chance desta blueprint quando a missão sorteia o prêmio">${p>=100?"garantida":"~"+p+"%"}</span><button class="go" data-bpmis="${esc(misT(m[0]))}">ver missão</button></li>`}).join("");
   return `<details class="panel mi bpc${t?" tem":""}" data-bpn="${esc(b.n)}"><summary><span class="bpico" aria-hidden="true">${t?"✓":"▢"}</span><b>${esc(b.n)}</b>
    <span class="lv bpcat">${esc(b._c[0])}${b._c[1]?" · "+esc(b._c[1]):""}</span>${t?`<span class="lv bptem">${t==="ini"?"inicial":"você tem"}</span>`:""}
+${b.x?`<span class="lv bpsem" title="Nenhuma missão ou evento do patch dá esta blueprint">sem como ganhar no patch</span>`:b.o&&!qtdM?`<span class="lv bpev">evento / especial</span>`:""}
    <span class="mimeta">${b.f&&b.f!=="Unknown"?esc(b.f)+" · ":""}${mats}${qtdM?` · ${qtdM} ${qtdM>1?"missões":"missão"}`:""}</span></summary>
    <div class="mibody">
    <div class="scroll"><table class="stack bptab"><thead><tr><th>Parte</th><th>Material</th><th>Quantidade</th><th>Qualidade mín.</th><th>A qualidade melhora</th></tr></thead><tbody>${b.r.map(linhaMat).join("")}</tbody></table></div>
    <p class="meta">Tempo de fabricação: ${b.s>=60?Math.floor(b.s/60)+" min"+(b.s%60?" "+b.s%60+" s":""):b.s+" s"}. Material de qualidade maior deixa o item final melhor nos atributos da última coluna.</p>
-   <h4>${b.ini?"Todo jogador já começa com esta blueprint":"Missões que dão esta blueprint"}</h4>${qtdM?`<ul class="bpmis">${mis}</ul><p class="note">A missão sorteia uma blueprint de uma lista; "garantida" quer dizer que esta é a única da lista. Para conseguir uma específica, repita a missão.</p>`:""}
+   ${b.o?`<h4>Outras origens</h4><ul class="bpmis">${b.o.map(o=>`<li><div><b>${esc(o)}</b></div></li>`).join("")}</ul><p class="note">Não sai de missão comum do mobiGlas: vem de evento ou recompensa especial, que só aparece quando o evento está ativo.</p>`:""}
+   ${b.x?`<h4>Sem como ganhar no patch</h4><p class="note">O jogo tem a receita, mas nenhuma missão ou evento do patch ${esc(String(BP.versao).split("-")[0])} dá esta blueprint. Se você já tem (de um evento antigo, por exemplo), marque abaixo.</p>`:""}
+   ${b.ini||qtdM?`<h4>${b.ini?"Todo jogador já começa com esta blueprint":"Missões que dão esta blueprint"}</h4>`:""}${qtdM?`<ul class="bpmis">${mis}</ul><p class="note">A missão sorteia uma blueprint de uma lista; "garantida" quer dizer que esta é a única da lista. Para conseguir uma específica, repita a missão.</p>`:""}
    <p class="bpacoes">${bpBotoes(b,t)}</p>
    </div></details>`}
 function bpBotoes(b,t){
@@ -539,16 +544,16 @@ function bpBotoes(b,t){
   if(t)return `<span class="bporig">✓ ${esc(bpOrigem(t))}</span><button class="go" data-bpnao="1">não tenho</button>`;
   return `<button class="go bpsim" data-bpsim="1">✓ marcar que tenho</button>${bpTemManualNao(b)?`<button class="go" data-bpauto="1">voltar ao automático</button>`:""}`}
 function bpTemManualNao(b){const k=bpK(b.n);const man=bpServidor()&&BPME?Object.fromEntries((BPME.manual||[]).map(x=>[bpK(x.n),x])):bpManLocal();return man[k]&&!man[k].tem}
-function bpLista(){const L=bpFiltrar();
-  return `<p class="meta">${L.length} de ${BP.bps.length} blueprints</p>${L.slice(0,bpMax).map(bpCard).join("")}${L.length>bpMax?`<button class="go" data-bpmais="1">Mostrar mais ${Math.min(60,L.length-bpMax)}</button>`:""}`}
-function bpStatus(){const n=BP.bps.filter(bpTem).length,tot=BP.bps.length;
+function bpLista(){const L=bpFiltrar(),tot=BP.bps.filter(bpConta).length,sem=BP.bps.length-tot;
+  return `<p class="meta">${L.length} de ${tot} blueprints${sem&&!bpF.q.trim()?` · mais ${fmt(sem)} receitas sem como ganhar no patch aparecem quando você busca pelo nome`:""}</p>${L.slice(0,bpMax).map(bpCard).join("")}${L.length>bpMax?`<button class="go" data-bpmais="1">Mostrar mais ${Math.min(60,L.length-bpMax)}</button>`:""}`}
+function bpStatus(){const n=BP.bps.filter(bpTem).length,tot=BP.bps.filter(bpConta).length;
   let leitura;
   if(bpServidor()&&BPME){const v=BPME.varredura||{};leitura=`<b class="ok">● Lendo do jogo.</b> ${fmt((BPME.log||[]).length)} blueprint${(BPME.log||[]).length===1?"":"s"} encontrada${(BPME.log||[]).length===1?"":"s"} no Game.log${BPME.logs_lidos?` e em ${fmt(BPME.logs_lidos)} logs antigos`:""}.${v.rodando?" Lendo os logs antigos agora…":""}${v.erro?` <span class="err">Erro: ${esc(v.erro)}</span>`:""}`}
   else if(LIVE.servidor===true)leitura=`Abra pelo link com a senha local (<code>?t=...</code>) para ver as que o jogo registrou.`;
   else leitura=`Para ler as suas blueprints do jogo, abra o SC Verse Guide no PC. Por enquanto as marcações ficam só neste aparelho.`;
   return `<div class="panel bpstat"><div class="status"><div><small>Disponíveis no ${esc(String(BP.versao).split("-")[0])}</small><b>${fmt(tot)}</b><small>dá para conseguir</small></div><div class="bpstem"><small>Você tem</small><b>${fmt(n)}</b><small>${tot?Math.round(n*100/tot):0}%</small></div><div><small>Faltam</small><b>${fmt(tot-n)}</b><small>para completar</small></div></div>
    <div class="bpbar"><i style="width:${tot?n*100/tot:0}%"></i></div><p class="meta" style="margin:10px 0 0">${leitura}</p></div>`}
-function bpMateriais(){const c={};BP.bps.forEach(b=>{const t=bpTem(b);b.r.forEach(s=>s[1].forEach(o=>{const x=c[o[2]]=c[o[2]]||{n:o[2],t:o[3],bps:new Set(),falta:new Set(),qmax:0};x.bps.add(b.n);if(!t)x.falta.add(b.n);x.qmax=Math.max(x.qmax,o[1])}))});
+function bpMateriais(){const c={};BP.bps.forEach(b=>{if(!bpConta(b))return;const t=bpTem(b);b.r.forEach(s=>s[1].forEach(o=>{const x=c[o[2]]=c[o[2]]||{n:o[2],t:o[3],bps:new Set(),falta:new Set(),qmax:0};x.bps.add(b.n);if(!t)x.falta.add(b.n);x.qmax=Math.max(x.qmax,o[1])}))});
   const L=Object.values(c).sort((a,b)=>b.bps.size-a.bps.size);
   return `<h2>Materiais</h2><p class="meta">Quantas blueprints usam cada material. Toque em "filtrar" para ver só as que usam ele.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Material</th><th>Tipo</th><th>Blueprints</th><th>Das que faltam</th><th>Maior qualidade pedida</th><th></th></tr></thead><tbody>
@@ -562,14 +567,14 @@ function bpComo(){return `<h2>Como o app sabe quais você tem</h2><div class="pa
   <h2 style="margin-top:22px">Como fabricar</h2><div class="panel"><ul>
   <li>Cada blueprint lista as <b>partes</b> e o material de cada uma. Minério vem refinado (SCU); gemas e partes de criatura são itens coletados.</li>
   <li>A <b>qualidade mínima</b> é obrigatória. Acima dela, quanto melhor o material, melhor o item nos atributos da coluna "A qualidade melhora".</li>
-  <li>A lista mostra só blueprints que dá para conseguir no patch atual (por missão, ou as iniciais). O jogo tem ${fmt(BP.total_jogo||0)} receitas no total; as outras ainda não têm como ganhar.</li></ul>
+  <li>A lista mostra as blueprints que dá para conseguir no patch atual: por missão, por evento (como o XenoThreat) ou recompensa especial, e as iniciais. O jogo tem ${fmt(BP.total_jogo||0)} receitas no total; as que não têm como ganhar no patch só aparecem quando você busca pelo nome, ou se você já tiver.</li></ul>
   <p class="note">Fonte: ${esc(BP.fonte)}, versão ${esc(BP.versao)}. O app no PC baixa a versão nova sozinho quando o patch muda.</p></div>`}
 function blueprints(){
   if(!BP){bpCarregar();return `<div class="bpwrap"><div class="hero"><div><h1>Blueprints</h1></div></div>${bpErro&&bpErro!=="carregando"?`<div class="panel alert">Não consegui carregar: ${esc(bpErro)}.</div>`:`<p class="meta">Carregando as blueprints do patch…</p>`}</div>`}
   const subs=[["lista","Todas as blueprints"],["materiais","Por material"],["como","Como funciona"]];
-  const cats=[...new Set(BP.bps.map(b=>b._c[0]))].sort(),mats=[...new Set(BP.bps.flatMap(b=>b._mat))].sort((a,b)=>bpMat(a).localeCompare(bpMat(b))),sis=[...new Set(BP.missoes.flatMap(m=>m[3]))].sort();
+  const vis=BP.bps.filter(bpConta),cats=[...new Set(vis.map(b=>b._c[0]))].sort(),mats=[...new Set(vis.flatMap(b=>b._mat))].sort((a,b)=>bpMat(a).localeCompare(bpMat(b))),sis=[...new Set(BP.missoes.flatMap(m=>m[3]))].sort();
   const sel=(k,rot,ops,todos)=>`<label class="mf"><span>${rot}</span><select data-bpf="${k}"><option value="">${todos||"Todos"}</option>${ops.map(o=>`<option value="${esc(o[0])}" ${bpF[k]===o[0]?"selected":""}>${esc(o[1])}</option>`).join("")}</select></label>`;
-  return `<div class="bpwrap"><div class="hero"><div><h1>Blueprints</h1><p>Todas as blueprints que dá para conseguir no patch, com os materiais de cada uma e as missões que dão. As que você já tem ficam em verde.</p>
+  return `<div class="bpwrap"><div class="hero"><div><h1>Blueprints</h1><p>Todas as blueprints que dá para conseguir no patch, com os materiais de cada uma e as missões ou eventos que dão. As que você já tem ficam em verde.</p>
   <div class="note">Patch ${esc(String(BP.versao).split("-")[0])} · ${esc(BP.fonte)} · atualizado em ${esc(BP.gerado)}</div></div>${bpStatus()}</div>
   <div class="seg" role="group" aria-label="Assunto">${subs.map(s=>`<button data-bpsub="${s[0]}" aria-pressed="${bpSub===s[0]}">${s[1]}</button>`).join("")}</div>
   <section ${bpSub!=="lista"?"hidden":""}><div class="mfiltros"><label class="mf grow"><span>Buscar</span><input type="search" data-bpf="q" value="${esc(bpF.q)}" placeholder="nome, material, missão ou facção"></label>

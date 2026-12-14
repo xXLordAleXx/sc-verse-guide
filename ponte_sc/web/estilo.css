@@ -226,6 +226,8 @@ details.bpc>summary b{font-family:"Exo 2",system-ui,sans-serif;font-size:16px}
 .bpico{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;border:1px solid color-mix(in srgb,var(--acc) 60%,transparent);color:var(--acc);font-size:13px}
 .bpcat{background:color-mix(in srgb,var(--acc) 18%,transparent);color:color-mix(in srgb,var(--acc) 75%,#fff)}
 .bptem{background:color-mix(in srgb,var(--bpok) 22%,transparent);color:var(--bpok);font-weight:600}
+.bpev{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.bpsem{background:color-mix(in srgb,var(--mute) 18%,transparent);color:var(--mute)}
 details.bpc.tem{border-left-color:var(--bpok);background:linear-gradient(90deg,color-mix(in srgb,var(--bpok) 13%,transparent),transparent 55%),color-mix(in srgb,#0b1626 94%,transparent);border-color:color-mix(in srgb,var(--bpok) 45%,var(--line))}
 details.bpc.tem .bpico{background:var(--bpok);border-color:var(--bpok);color:#04140b;font-weight:800;box-shadow:0 0 8px color-mix(in srgb,var(--bpok) 70%,transparent)}
 details.bpc.tem>summary b{color:color-mix(in srgb,var(--bpok) 55%,#fff)}

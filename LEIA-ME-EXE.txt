@@ -66,10 +66,15 @@ STREAM DECK (Ulanzi, Elgato etc.)
   v_atc_request, emote_salute, emote_wave.
 
 PROBLEMAS
-  - "aguardando o jogo (UNAVAILABLE)": o jogo nao ligou a telemetria. Feche o
-    jogo e o RSI Launcher pelo Quit da bandeja (ou reinicie o PC) e entre no
-    universo antes de olhar o painel.
-  - O jogo escolhe a porta sozinho (ex.: 2942); o SC Verse Guide le no Game.log.
+  - "aguardando o jogo (UNAVAILABLE)": o jogo nao ligou a telemetria. No jogo:
+    Opcoes > Comms, FOIP, VR & Head Tracking > Game Telemetry = Sim (e Game
+    Telemetry Actions = Sim para os botoes de acao). Se continuar, feche o jogo
+    e o RSI Launcher pelo Quit da bandeja e entre no universo de novo.
+  - "Senha da telemetria errada ou faltando" (5.0): no mesmo menu clique em
+    Game Telemetry Passphrase para copiar e cole no campo que aparece na aba
+    Ao vivo. O app ja grava uma senha propria no user.cfg; so precisa colar se
+    voce clicar em Regenerate no jogo.
+  - A porta oficial do 5.0 e 2942; o app tenta tambem a do Game.log e a antiga.
     Para forcar: SCVerseGuide.exe --porta-jogo 2942
   - Jogo instalado em lugar diferente:
     SCVerseGuide.exe --exe "D:\Jogos\StarCitizen\LIVE\Bin64\StarCitizen.exe"
@@ -77,6 +82,6 @@ PROBLEMAS
     PyInstaller; restaure da quarentena ou adicione excecao.
 
 DESFAZER
-  Apague as 4 linhas "grpc.../server.game.telemetry..." do arquivo
+  Apague as linhas "grpc.../server.game.telemetry..." do arquivo
   ...\StarCitizen\LIVE\user.cfg (ou restaure user.cfg.bak-ponte) e rode no
   Prompt:  reg delete HKCU\Environment /v GRPC_CLIENT_SERVER_ENABLED /f

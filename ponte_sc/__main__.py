@@ -151,10 +151,13 @@ def cmd_iniciar(args) -> None:
     if args.porta_jogo:
         fonte_porta = lambda: args.porta_jogo
     else:
-        fonte_porta = lambda: jogo.porta_atual(i.pasta)
-    porta_jogo = fonte_porta()
+        fonte_porta = lambda: jogo.portas_candidatas(i.pasta)
+    porta_jogo = jogo.porta_atual(i.pasta) if not args.porta_jogo else args.porta_jogo
     print(f"Porta do jogo: {porta_jogo}" + (" (lida do Game.log)" if jogo.porta_do_log(i.pasta) and not args.porta_jogo else ""))
-    tele = Telemetria(fds, fonte_porta)
+    senha = lambda: jogo.senha_atual(i.pasta, caminhos.ler_config().get("senha_telemetria"))
+    if not senha():
+        print("Senha da telemetria (5.0) não encontrada: cole no app, aba Ao vivo, se a conexão pedir.")
+    tele = Telemetria(fds, fonte_porta, senha=senha)
     try:
         (caminhos.pasta_dados() / "servicos.txt").write_text("\n".join(tele.servicos) + "\n", encoding="utf-8")
     except OSError:
@@ -204,6 +207,8 @@ def cmd_iniciar(args) -> None:
         while True:
             if tele.conectado:
                 s = "conectado ao jogo"
+            elif tele.precisa_senha:
+                s = "o jogo pediu a senha da telemetria: " + (tele.erro or "")
             elif "UNAVAILABLE" in (tele.erro or "") or not tele.erro:
                 s = "aguardando o jogo: abra o Star Citizen e entre no universo (os guias já funcionam)"
             else:
@@ -224,12 +229,14 @@ def _acao_direta(nome: str, segurar: int | None) -> dict:
     if not cfg.get("exe"):
         return {"status": "SEM_CONFIG", "detalhe": "Rode o painel uma vez para registrar o jogo."}
     exe = Path(cfg["exe"])
-    t = Telemetria(protos.carregar(exe), jogo.porta_atual(exe.parent.parent))
+    pasta = exe.parent.parent
+    t = Telemetria(protos.carregar(exe), jogo.porta_atual(pasta),
+                   senha=jogo.senha_atual(pasta, cfg.get("senha_telemetria")))
     try:
         r = t.acionar(nome, segurar)
     finally:
         t.parar()
-    if r.get("status") == "SEM_SUPORTE":  # jogo sem API de comandos: aperta as teclas
+    if r.get("status") in ("SEM_SUPORTE", "ERRO_CONEXAO"):  # sem API de comandos: aperta as teclas
         from .teclado import Teclado
         r = Teclado(exe.parent.parent).acionar(nome, segurar)
     return r
@@ -294,7 +301,7 @@ def cmd_protos(args) -> None:
     from . import protos
     i = _escolher(args)
     Path(args.arquivo).write_bytes(protos.carregar(i.exe).SerializeToString())
-    print(f"Gravado {args.arquivo} — use: grpcurl -plaintext -protoset {args.arquivo} 127.0.0.1:50051 list")
+    print(f"Gravado {args.arquivo} — use: grpcurl -plaintext -protoset {args.arquivo} -H \"authorization: Bearer <senha>\" 127.0.0.1:2942 list")
 
 
 def _registrar_falhas() -> None:

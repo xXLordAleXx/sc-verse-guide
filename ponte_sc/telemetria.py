@@ -2,10 +2,14 @@
 
 Os tipos de mensagem são montados em tempo de execução a partir das definições
 extraídas do exe, então nada aqui depende de um .proto fixo.
+
+5.0+: toda chamada leva a senha (passphrase) no metadado "authorization: Bearer <senha>".
+Sem senha ou com senha errada o jogo responde UNAUTHENTICATED.
 """
 
 from __future__ import annotations
 
+import re
 import threading
 import time
 
@@ -24,9 +28,32 @@ def _para_dict(msg) -> dict:
                                          preserving_proto_field_name=True)
 
 
+AVISO_SENHA = ("Senha da telemetria errada ou faltando. No jogo: Opções > Comms, FOIP, VR & Head Tracking > "
+               "Game Telemetry Passphrase. Copie e cole no app (Ao vivo).")
+AVISO_DESLIGADA = ("O jogo ainda não tem senha da telemetria. No jogo: Opções > Comms, FOIP, VR & Head Tracking > "
+                   "Game Telemetry = Sim.")
+
+
+def _resposta_do_jogo(e) -> bool:
+    """UNAVAILABLE vindo do próprio jogo (sem senha ainda), não de conexão recusada."""
+    try:
+        d = e.details() or ""
+    except Exception:
+        return False
+    return bool(d) and not re.search(r"connect|address|refused|socket|unreachable|timeout|closed", d, re.I)
+
+
+def _portas(v) -> list[int]:
+    v = v() if callable(v) else v
+    if isinstance(v, (list, tuple)):
+        return [int(p) for p in v if p] or [2942]
+    return [int(v)]
+
+
 class Telemetria:
-    def __init__(self, fds, porta, host: str = "127.0.0.1"):
-        """porta: número fixo ou função que devolve a porta atual (relida a cada reconexão)."""
+    def __init__(self, fds, porta, host: str = "127.0.0.1", senha=None):
+        """porta: número, lista de portas ou função que devolve um dos dois (relida a cada reconexão).
+        senha: texto ou função que devolve a senha atual (None = sem senha, como no 4.x)."""
         pool = descriptor_pool.DescriptorPool()
         for f in fds.file:
             try:
@@ -50,7 +77,10 @@ class Telemetria:
                 ))
         self._host = host
         self._porta = porta if callable(porta) else (lambda: porta)
-        self.endereco = f"{host}:{self._porta()}"
+        self._senha = senha if callable(senha) else (lambda: senha)
+        self._tentativa = 0                  # índice da porta da vez na lista de candidatas
+        self.precisa_senha = False
+        self.endereco = f"{host}:{_portas(self._porta)[0]}"
         self._canal = grpc.insecure_channel(self.endereco)
         self._trava = threading.Lock()
         self._quadro: dict | None = None
@@ -76,10 +106,15 @@ class Telemetria:
         with self._trava:
             return self._quadro, self._quadro_em, self._versao
 
+    def _meta(self):
+        s = self._senha()
+        return (("authorization", f"Bearer {s}"),) if s else None
+
     def _loop(self) -> None:
         metodo, Req, Resp = self._metodos["TelemetryStream"]
         while not self._parar.is_set():
-            novo = f"{self._host}:{self._porta()}"
+            ps = _portas(self._porta)
+            novo = f"{self._host}:{ps[self._tentativa % len(ps)]}"
             if novo != self.endereco:
                 self._canal.close()
                 self.endereco, self._canal = novo, grpc.insecure_channel(novo)
@@ -87,7 +122,7 @@ class Telemetria:
                 chamada = self._canal.unary_stream(metodo, request_serializer=lambda m: m.SerializeToString(),
                                                    response_deserializer=Resp.FromString)
                 janela, n = time.time(), 0
-                for msg in chamada(Req()):
+                for msg in chamada(Req(), metadata=self._meta()):
                     if self._parar.is_set():
                         break
                     q = _para_dict(msg)
@@ -99,13 +134,21 @@ class Telemetria:
                         self._versao += 1
                         self.eventos.extend((agora, str(e)) for e in evs[:20])
                         del self.eventos[:-50]
-                    self.conectado, self.erro = True, None
+                    self.conectado, self.erro, self.precisa_senha = True, None, False
                     self.quadros += 1
                     n += 1
                     if agora - janela >= 2:
                         self.fps, janela, n = n / (agora - janela), agora, 0
             except grpc.RpcError as e:
-                self.erro = (e.code().name if hasattr(e, "code") else str(e)) + f" em {self.endereco}"
+                cod = e.code().name if hasattr(e, "code") else str(e)
+                if cod == "UNAUTHENTICATED":
+                    self.precisa_senha, self.erro = True, AVISO_SENHA
+                elif cod == "UNAVAILABLE" and _resposta_do_jogo(e):
+                    self.precisa_senha, self.erro = True, AVISO_DESLIGADA
+                else:
+                    self.erro = cod + f" em {self.endereco}"
+                    if cod in ("UNAVAILABLE", "UNIMPLEMENTED"):
+                        self._tentativa += 1          # porta errada: tenta a próxima candidata
             except Exception as e:
                 self.erro = str(e)[:200]
             finally:
@@ -121,7 +164,7 @@ class Telemetria:
                 setattr(req, k, v)
         f = self._canal.unary_unary(metodo, request_serializer=lambda m: m.SerializeToString(),
                                     response_deserializer=Resp.FromString)
-        return _para_dict(f(req, timeout=timeout))
+        return _para_dict(f(req, timeout=timeout, metadata=self._meta()))
 
     def listar_acoes(self) -> list[dict]:
         """[{action_name, category, holdable}, ...] da versão do jogo em execução."""
@@ -137,6 +180,13 @@ class Telemetria:
         if "TriggerGameAction" not in self._metodos:
             return {"status": "SEM_SUPORTE"}
         try:
-            return self._unario("TriggerGameAction", {"action_name": acao, "hold_ms": segurar_ms})
+            r = self._unario("TriggerGameAction", {"action_name": acao, "hold_ms": segurar_ms})
         except grpc.RpcError as e:
-            return {"status": "ERRO_CONEXAO", "detalhe": e.code().name if hasattr(e, "code") else str(e)}
+            cod = e.code().name if hasattr(e, "code") else str(e)
+            if cod in ("UNIMPLEMENTED", "PERMISSION_DENIED", "FAILED_PRECONDITION"):
+                return {"status": "SEM_SUPORTE", "detalhe": cod}  # ações desligadas no jogo: usa as teclas
+            return {"status": "ERRO_CONEXAO", "detalhe": cod}
+        st = str(r.get("status", "")).replace("TRIGGER_GAME_ACTION_STATUS_", "")
+        if st:
+            r["status"] = st                   # 5.0: OK, UNKNOWN_ACTION, MAP_INACTIVE, RATE_LIMITED...
+        return r

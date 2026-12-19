@@ -1,6 +1,6 @@
 {
-"patch": "LIVE 4.10.3",
-"revisado": "06/12/2026",
+"patch": "LIVE 5.0",
+"revisado": "19/12/2026",
 "fonte": "Grids oficiais do Cargo Grid Viewer (sc-cargo.space), conferidos em 06/12/2026",
 "_grids": "[x, z, largura, comprimento, altura, maior caixa, nível]; unidades em SCU (1 SCU = cubo de 1,25 m)",
 "categorias": [

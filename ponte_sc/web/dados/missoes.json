@@ -1,14 +1,18 @@
 {
- "patch": "4.10.3",
- "revisado": "06/12/2026",
+ "patch": "5.0",
+ "revisado": "19/12/2026",
  "fonte": "SCMDB (scmdb.net), notas de patch oficiais, guias da comunidade",
- "build": "4.10.3-live.13220821",
+ "build": "5.0.0-live.13468618",
  "evento": {
-  "n": "Ship Battles V3",
-  "p": "Evento ativo no LIVE segundo o SCMDB. Também há o RSI Discovery Month com missões da Northrock."
+  "n": "Luminalia 2956",
+  "p": "Evento de fim de ano até 22/12, com missões de entrega de presentes. No 5.0 os contratos de Luminalia passaram a mostrar destinatário e marcadores antes de chegar."
  },
  "novas": {
   "n": [
+   [
+    "5.0",
+    334
+   ],
    [
     "4.10.3",
     12
@@ -22,14 +26,14 @@
     74
    ]
   ],
-  "destaque": "Missões da InterSec Defense Solutions contra os Vanduul (sistema Nyx), chegaram no 4.10.3:",
+  "destaque": "O 5.0 trouxe os quadros de contratos (Career Boards) nos Guild Halls de Nyx I e contratos pessoais nos hubs: a maioria das 334 missões novas aparece só nesses quadros. Quem mais ganhou missões:",
   "l": [
-   "Counterstrike Against Vanduul Raiders",
-   "Vanduul Strike Group Detected",
-   "Intercept Vanduul Fleet",
-   "Seek and Destroy Super Stingers",
-   "Retake Boarded Vessel",
-   "Living Vanduul Sample"
+   "Shubin Interstellar: mineração com quantidades menores",
+   "Adagio Holdings: salvage e recuperação de componentes",
+   "Hockrow Agency: investigação e pessoas desaparecidas (uma dá a MISC Pelican)",
+   "Bounty Hunters Guild e Eckhart Security: recompensas (alto risco agora dá 4.000 de reputação)",
+   "FTL Courier, Covalex e Ling Family: entregas e carga com ranks e pré-requisitos",
+   "Northrock, Cornerstone, Rayari e Wikelo: contratos novos ou religados"
   ]
  },
  "carreiras": [
@@ -51,7 +55,7 @@
   [
    "Transporte",
    "Red Wind Linehaul, Covalex",
-   "Entregas e carga; reputação libera contratos maiores"
+   "Entregas e carga; no 5.0 Covalex e FTL ganharam ranks com pré-requisitos (libera em ordem)"
   ],
   [
    "Mineração",
@@ -61,7 +65,7 @@
   [
    "Investigação / outros",
    "Hockrow Agency, Vaughn, Adagio Holdings, Bit Zeros",
-   "Cadeias de missão com história e reputação própria"
+   "Cadeias de missão com história; Hockrow tem missão nova que dá a MISC Pelican (Hockrow nível 4)"
   ],
   [
    "Exploração",
@@ -137,8 +141,12 @@
  ],
  "dicas": [
   [
-   "Reputação",
-   "Cada facção tem trilha própria; fazer missões dela libera contratos maiores e mais bem pagos"
+   "Reputação no 5.0",
+   "Contrato de carreira dá reputação com a guilda e com a facção ao mesmo tempo. Contratos acima do seu rank ficam travados até você subir. Contrato feito pela metade dá reputação proporcional."
+  ],
+  [
+   "Quadros de contrato",
+   "Em Nyx I procure os Guild Halls nos hubs: cada guilda tem seu quadro. O ícone de alcance mostra se o serviço é local, no planeta, no sistema ou entre sistemas."
   ],
   [
    "Grupo",

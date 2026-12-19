@@ -27,8 +27,10 @@ No GitHub, `.github/workflows/build.yml` gera os .exe a cada push e publica o in
 
 ## Como funciona
 
-O próprio Star Citizen traz um servidor de telemetria (gRPC) que escuta só em `127.0.0.1:50051`.
-A Ponte SC:
+O próprio Star Citizen traz um servidor de telemetria (gRPC) que escuta só no próprio PC.
+Desde o 5.0 essa API é oficial (SDK da CIG): porta `127.0.0.1:2942`, liga em
+**Opções > Comms, FOIP, VR & Head Tracking > Game Telemetry** e toda chamada leva uma senha
+(**Game Telemetry Passphrase**). A Ponte SC:
 
 1. liga esse servidor (algumas linhas no `user.cfg` + uma variável de ambiente);
 2. lê as definições da API de dentro do `StarCitizen.exe` instalado (continua funcionando após patches);
@@ -41,13 +43,15 @@ A Ponte SC:
 2. Descompacte esta pasta em um lugar fixo, ex.: `C:\PonteSC`.
 3. Dê dois cliques em **`configurar.bat`**. Ele:
    - acrescenta ao `user.cfg` de cada canal (LIVE, PTU…) as linhas abaixo, guardando um backup `user.cfg.bak-ponte`;
-   - grava `GRPC_CLIENT_SERVER_ENABLED=true` para o seu usuário.
+   - grava `GRPC_CLIENT_SERVER_ENABLED=true` para o seu usuário (só o 4.x precisava).
    ```
    grpc.client.server.enabled = 1
-   grpc.client.server.port = 50051
    server.game.telemetry.enabled = 1
    server.game.telemetry.trigger.actions.enabled = 1
+   server.game.telemetry.passphrase = scverse-<aleatória>
    ```
+   A senha é gerada uma vez e o app usa a mesma. Se você trocar a senha no menu do jogo
+   (Regenerate), cole a nova no app: a aba **Ao vivo** mostra um campo quando o jogo recusa a senha.
    Se o jogo estiver em `C:\Program Files`, pode ser preciso rodar como Administrador
    (botão direito → Executar como administrador) só nesta etapa.
 4. **Feche o RSI Launcher por completo** (ícone na bandeja → Quit) e abra o jogo de novo.

@@ -2,26 +2,34 @@
 
 O jogo traz um servidor gRPC embutido (127.0.0.1 apenas). Para ligá-lo:
   * linhas no user.cfg do canal (LIVE, PTU...)
-  * variável de ambiente GRPC_CLIENT_SERVER_ENABLED=true para o usuário do Windows
+  * variável de ambiente GRPC_CLIENT_SERVER_ENABLED=true para o usuário do Windows (4.x)
 Depois é preciso fechar o RSI Launcher por completo e abrir o jogo de novo.
+
+A partir do 5.0 a API é oficial (SDK da CIG): o jogo escuta em 127.0.0.1:2942, liga pelo menu
+Opções > Comms, FOIP, VR & Head Tracking > Game Telemetry e exige uma senha (passphrase) em toda
+chamada, no cabeçalho "authorization: Bearer <senha>". A senha pode vir do user.cfg
+(server.game.telemetry.passphrase), que o app preenche sozinho, ou ser colada no app.
 """
 
 from __future__ import annotations
 
 import os
 import re
+import secrets
 import string
 import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-PORTA_PADRAO = 50051
+PORTA_PADRAO = 2942          # porta oficial do 5.0 (SDK da CIG)
+PORTAS_ANTIGAS = (50051,)    # o app gravava esta no user.cfg até a v2.5
 VAR_AMBIENTE = "GRPC_CLIENT_SERVER_ENABLED"
 
+CHAVE_SENHA = "server.game.telemetry.passphrase"
+
 CONFIG_NECESSARIA = {
-    "grpc.client.server.enabled": "1",
-    "grpc.client.server.port": str(PORTA_PADRAO),
+    "grpc.client.server.enabled": "1",   # só o 4.x precisa; no 5.0 não atrapalha
     "server.game.telemetry.enabled": "1",
     # necessário só para ENVIAR ações (trem de pouso, VTOL, energia...)
     "server.game.telemetry.trigger.actions.enabled": "1",
@@ -122,12 +130,17 @@ def ler_cfg(caminho: Path) -> dict[str, str]:
     return out
 
 
-def porta_de(caminho: Path) -> int:
-    try:
-        p = int(ler_cfg(caminho).get("grpc.client.server.port", ""))
-        return p if 1 <= p <= 65535 else PORTA_PADRAO
-    except ValueError:
-        return PORTA_PADRAO
+def porta_de(caminho: Path) -> int | None:
+    """Porta escrita no user.cfg (None se não tiver)."""
+    cfg = ler_cfg(caminho)
+    for k in ("server.game.telemetry.port", "grpc.client.server.port"):
+        try:
+            p = int(cfg.get(k, ""))
+        except ValueError:
+            continue
+        if 1 <= p <= 65535:
+            return p
+    return None
 
 
 _PORTA_LOG = re.compile(rb"GameTelemetryService\]?:?\s*127\.0\.0\.1:(\d{2,5})")
@@ -150,18 +163,64 @@ def porta_do_log(pasta_canal: Path) -> int | None:
 
 
 def porta_atual(pasta_canal: Path) -> int:
-    return porta_do_log(pasta_canal) or porta_de(pasta_canal / "user.cfg")
+    return porta_do_log(pasta_canal) or porta_de(pasta_canal / "user.cfg") or PORTA_PADRAO
+
+
+def portas_candidatas(pasta_canal: Path) -> list[int]:
+    """Portas a tentar, na ordem: a do Game.log, a do user.cfg, a oficial (2942) e a antiga (50051).
+    O app troca de porta sozinho quando a conexão não abre."""
+    out: list[int] = []
+    for p in (porta_do_log(pasta_canal), porta_de(pasta_canal / "user.cfg"), PORTA_PADRAO, *PORTAS_ANTIGAS):
+        if p and p not in out:
+            out.append(p)
+    return out
+
+
+# ------------------------------------------------------------------ senha da telemetria (5.0+)
+
+_SENHA_OK = re.compile(r"^[\x20-\x7e]{1,128}$")
+
+
+def senha_valida(s: str | None) -> str | None:
+    s = (s or "").strip()
+    return s if _SENHA_OK.match(s) else None
+
+
+def senha_do_cfg(caminho: Path) -> str | None:
+    return senha_valida(ler_cfg(caminho).get(CHAVE_SENHA))
+
+
+_ATTR = re.compile(r'<Attr\s+name="([^"]*)"\s+value="([^"]*)"', re.I)
+
+
+def senha_do_perfil(pasta_canal: Path) -> str | None:
+    """Senha que o jogo gerou e guardou nas opções do perfil (attributes.xml), se der para achar."""
+    arq = pasta_canal / "user" / "client" / "0" / "Profiles" / "default" / "attributes.xml"
+    try:
+        texto = arq.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return None
+    for nome, valor in _ATTR.findall(texto):
+        n = nome.lower()
+        if "telemetry" in n and "pass" in n:
+            return senha_valida(valor)
+    return None
+
+
+def senha_atual(pasta_canal: Path, manual: str | None = None) -> str | None:
+    """Senha para mandar ao jogo: a colada no app, senão a do user.cfg, senão a do perfil."""
+    return senha_valida(manual) or senha_do_cfg(pasta_canal / "user.cfg") or senha_do_perfil(pasta_canal)
 
 
 def faltando(caminho: Path) -> dict[str, str]:
     atual = ler_cfg(caminho)
     falta = {}
     for k, v in CONFIG_NECESSARIA.items():
-        if k == "grpc.client.server.port":
-            if k not in atual:      # qualquer porta escolhida pelo jogador serve
-                falta[k] = v
-        elif atual.get(k) != v:
+        if atual.get(k) != v:
             falta[k] = v
+    if not senha_valida(atual.get(CHAVE_SENHA)):
+        # 5.0+: senha fixa no user.cfg, assim o app sabe qual é sem o jogador copiar do menu
+        falta[CHAVE_SENHA] = "scverse-" + secrets.token_hex(12)
     return falta
 
 

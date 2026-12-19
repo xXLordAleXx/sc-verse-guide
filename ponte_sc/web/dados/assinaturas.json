@@ -1,6 +1,6 @@
 {
- "patch": "4.10.3 LIVE",
- "fonte": "Arquivos do jogo 4.10.3 (datamine da Star Citizen Wiki, via Jokers Gambit), conferido com SCMINER",
+ "patch": "5.0 LIVE",
+ "fonte": "Arquivos do jogo 4.10.3 (datamine da Star Citizen Wiki, via Jokers Gambit), conferido com SCMINER e GrimHEX no 5.0 (valores iguais)",
  "nota": "Assinatura = valor de um item × quantidade. Sugestão da comunidade, pode mudar a cada patch.",
  "nave": {
   "rotulo": "Rocha (nave)",

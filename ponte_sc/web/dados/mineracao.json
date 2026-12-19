@@ -1,12 +1,12 @@
 {
- "patch": "LIVE 4.10.3",
- "revisado": "01/12/2026",
- "_minerios": "nome, assinatura base, preço aUEC/SCU, instabilidade, resistência (0 muito baixa..4 extrema)",
+ "patch": "LIVE 5.0",
+ "revisado": "19/12/2026",
+ "_minerios": "nome, assinatura base, preço aUEC/SCU, instabilidade, resistência (0 muito baixa..4 extrema). Preços base do servidor no 5.0 (SCMINER); assinaturas não mudaram no 5.0",
  "minerios": [
   [
    "Quantainium",
    3170,
-   200000,
+   160000,
    4,
    4
   ],
@@ -20,7 +20,7 @@
   [
    "Savrilium",
    3200,
-   null,
+   130000,
    4,
    4
   ],
@@ -41,56 +41,56 @@
   [
    "Lindinium",
    3400,
-   24000,
+   51000,
    4,
    4
   ],
   [
    "Beryl",
    3540,
-   4700,
+   20000,
    2,
    3
   ],
   [
    "Taranite",
    3555,
-   22000,
+   27500,
    3,
    3
   ],
   [
    "Borase",
    3570,
-   25000,
+   27000,
    0,
    2
   ],
   [
    "Gold",
    3585,
-   32000,
+   33000,
    3,
    3
   ],
   [
    "Bexalite",
    3600,
-   18000,
+   29000,
    3,
    3
   ],
   [
    "Laranite",
    3825,
-   9100,
+   8900,
    2,
    3
   ],
   [
    "Aslarite",
    3840,
-   null,
+   5100,
    3,
    3
   ],
@@ -104,42 +104,42 @@
   [
    "Tungsten",
    3870,
-   10000,
+   9750,
    0,
    1
   ],
   [
    "Agricium",
    3885,
-   11000,
+   9767,
    2,
    3
   ],
   [
    "Torite",
    3900,
-   7900,
+   7700,
    3,
    2
   ],
   [
    "Hephaestanite",
    4180,
-   4000,
+   4800,
    2,
    1
   ],
   [
    "Tin",
    4195,
-   4000,
+   4250,
    0,
    1
   ],
   [
    "Quartz",
    4210,
-   1700,
+   4400,
    1,
    1
   ],
@@ -153,14 +153,14 @@
   [
    "Copper",
    4240,
-   3700,
+   3800,
    1,
    1
   ],
   [
    "Silicon",
    4255,
-   2200,
+   2400,
    1,
    1
   ],
@@ -174,7 +174,7 @@
   [
    "Aluminium",
    4285,
-   3800,
+   3750,
    0,
    1
   ],
@@ -688,8 +688,8 @@
      ],
      [
       "Alvos",
-      "Aphorite, Dolivine, Hadanite",
-      "Rotas curtas e conhecidas"
+      "Aphorite, Dolivine, Hadanite; no 5.0, Glacosite e Feynmaline em Nyx I",
+      "Nyx I tem depósitos novos para veículo de solo"
      ],
      [
       "Bônus",
@@ -699,7 +699,7 @@
      [
       "Venda",
       "Sacola → elevador de carga",
-      "Fluxo estável desde o 4.10"
+      "No 5.0 a energia da mineração de solo enche no ritmo certo (antes quebrava a rocha quase na hora)"
      ]
     ],
     "duros": {
@@ -855,18 +855,23 @@
   ],
   [
    "Nyx",
-   "Glacian Ring",
-   "Ferro, Lindinium, Savrilium"
+   "Glaciem Ring",
+   "Torite, Ferro, Gelo, Bexalite, Lindinium (10%) e Savrilium (raro)"
   ],
   [
    "Nyx",
-   "Keger Belt",
-   "Alumínio, Lindinium, Savrilium, Corundum"
+   "Nyx I (novo no 5.0)",
+   "Rochas de nave em todo lugar com pedras: Beryl, Bexalite, Gold, Agricium, Laranite, Torite e comuns. ROC: Glacosite e Feynmaline. Mão: Aphorite, Dolivine, Hadanite, Janalite, Sadaryx"
   ],
   [
    "Nyx",
-   "QV Rockbreaker",
-   "Siderox para craftar cabeças"
+   "Keeger Belt",
+   "Torite, Alumínio, Lindinium, Savrilium, Corundum"
+  ],
+  [
+   "Nyx",
+   "Breaker Stations (geodo grande)",
+   "Savrilium e Torite; Siderox para craftar cabeças"
   ]
  ],
  "refino": [

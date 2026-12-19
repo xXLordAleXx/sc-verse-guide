@@ -25,6 +25,7 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   GET  /api/ocr        leitor de assinatura (estado); POST /api/ocr {"ativo", "regiao", "monitor"}
   GET  /api/ocr/tela.jpg | /api/ocr/previa.png   print da tela / do recorte lido
   POST /api/acao         {"acao": "...", "segurar_ms": 0, "confirmar": false}
+  POST /api/telemetria   {"senha": "..."}  senha (passphrase) da telemetria do 5.0; "" volta à do user.cfg
 """
 
 from __future__ import annotations
@@ -169,6 +170,8 @@ class Painel:
             "conectado": self.tele.conectado,
             "fps": round(self.tele.fps, 1),
             "erro": self.tele.erro,
+            "precisa_senha": bool(getattr(self.tele, "precisa_senha", False)),
+            "porta_jogo": getattr(self.tele, "endereco", ""),
             "idade_s": round(time.time() - em, 1) if em else None,
             "versao": v,
             "eventos": [e for _, e in self.tele.eventos[-10:]],
@@ -226,6 +229,8 @@ class Painel:
         try:
             if api:
                 r = self.tele.acionar(nome, segurar_ms)
+                if r.get("status") == "SEM_SUPORTE" and self.teclado is not None:
+                    r = self.teclado.acionar(nome, segurar_ms)  # ações desligadas no jogo: aperta as teclas
             elif self.teclado is not None:
                 r = self.teclado.acionar(nome, segurar_ms)  # aperta as teclas do perfil do jogador
             else:
@@ -470,6 +475,25 @@ def _handler(painel: Painel):
                     return self._json(400, {"erro": "nome inválido"})
                 tem = c.get("tem")
                 return self._json(200, blueprints.marcar(nome, None if tem is None else bool(tem)))
+            if u.path == "/api/telemetria":
+                # 5.0+: senha (passphrase) da telemetria colada pelo jogador; "" apaga e volta à do user.cfg
+                try:
+                    n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                    c = json.loads(self.rfile.read(n) or b"{}")
+                except (ValueError, TypeError):
+                    return self._json(400, {"erro": "JSON inválido"})
+                from . import caminhos, jogo
+                bruto = str(c.get("senha") or "").strip()
+                senha = jogo.senha_valida(bruto)
+                if bruto and not senha:
+                    return self._json(400, {"erro": "A senha só aceita letras, números e símbolos comuns (até 128)."})
+                cfg = caminhos.ler_config()
+                if senha:
+                    cfg["senha_telemetria"] = senha
+                else:
+                    cfg.pop("senha_telemetria", None)
+                caminhos.salvar_config(cfg)
+                return self._json(200, {"ok": True, "salva": bool(senha)})
             if u.path == "/api/repetir":
                 try:
                     n = min(int(self.headers.get("Content-Length") or 0), 4096)

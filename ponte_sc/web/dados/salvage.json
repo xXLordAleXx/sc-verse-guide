@@ -1,6 +1,6 @@
 {
- "patch": "LIVE 4.10.3",
- "revisado": "01/12/2026",
+ "patch": "LIVE 5.0",
+ "revisado": "19/12/2026",
  "naves": [
   {"id":"salvation","n":"Salvation","classe":["salvation"],"m":"RSI · 1 tripulante · nave de entrada","info":[["Classe","Leve","Material estrutural: Rubble"],["Fornece","RMC + Rubble","RMC vende direto; Rubble vai para a refinaria"],["Cabeças","2 braços S2","1 slot de módulo S1 em cada"],["Carga","Grade de 6 SCU","Caixas de 1 SCU, empacotadas sozinhas"],["Fratura","Até uma Freelancer","Naves maiores, só raspagem"],["Preço","1.185.030 aUEC","Teach's, Levski · aluguel 31.185 em várias estações"]],
    "fit":[["Braço 1","Hart","De fábrica: 100% de aproveitamento"],["Braço 2","Hart","Mantenha; o Comer só aproveita 80%"]],"tip":"O processador interno empacota o material: dá para trabalhar sem sair da cadeira."},

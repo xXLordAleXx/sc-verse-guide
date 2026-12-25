@@ -1,7 +1,7 @@
 {
  "patch": "LIVE 5.0",
- "revisado": "19/12/2026",
- "fonte": "Builds da comunidade no Erkul (erkul.games/browse, filtro 5.0.x), conferidos em 19/12/2026. Naves sem build 5.0 ainda mostram o fit do 4.10 com aviso",
+ "revisado": "25/12/2026",
+ "fonte": "Builds da comunidade no Erkul (erkul.games/browse, filtro 5.0.x), conferidos em 19/12 e 25/12/2026. Naves sem build 5.0 ainda mostram o fit do 4.10 com aviso",
  "_componentes": "ordem do Erkul: escudo(s) · usina(s) · resfriador(es) · radar · quantum · motor de salto",
  "categorias": [
   {
@@ -128,28 +128,24 @@
    "m": "Aegis · 4 S3 · caça furtivo · componentes S1 · cerca de 4,3 mi aUEC",
    "fits": [
     {
-     "t": "PvE",
-     "derivado": true,
-     "nome": "Sabre laser (sugestão)",
-     "autor": "SC Verse Guide",
-     "base": "Arrow 4.10.3 v1 e Gladius Energy 4.10.3 v1 (mesmas armas S3 e componentes S1)",
-     "v": "4.10.3",
-     "armas": "4× NDB-30 Repeater (S3)",
-     "misseis": "2× Thunderbolt III + 2× Arrester III (S3), como de fábrica",
-     "comp": "2× 7SA 'Concord' · 2× Breton · 2× Ultra-Flow · SNSR7 · Atlas",
-     "nota": "Munição infinita para bounty. Confira no Erkul se a energia fecha com 4 NDB."
+     "t": "PvP",
+     "nome": "Sabre_todaface",
+     "autor": "shaandor",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "4× Dominance-3 Scattergun (S3)",
+     "misseis": "2× Thunderbolt III (S3) · 2× Arrester III (S3)",
+     "comp": "2× Shimmer · DeltaMax · SonicLite · 2× VaporBlock · Ecouter · Zephyr · Explorer",
+     "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 3 votos no Erkul."
     },
     {
-     "t": "PvP",
-     "derivado": true,
-     "nome": "Sabre furtivo (sugestão)",
-     "autor": "SC Verse Guide",
-     "base": "Anvil Arrow Stealth + PvP 4.10.3 (Nightwolf_ger)",
-     "v": "4.10.3",
-     "armas": "4× Mantis GT-220 Gatling (S3)",
-     "misseis": "4× Thunderbolt III (S3)",
-     "comp": "2× Mirage · 2× SonicLite · 2× HeatSafe · SNSR7 · Spectre",
-     "nota": "Componentes furtivos casam com a proposta da Sabre: chegar antes de aparecer no radar."
+     "t": "PvE",
+     "nome": "Aegis Sabre 5.0",
+     "autor": "BlckGoat",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "2× M5A (S3) · 2× NDB-30 (S3)",
+     "misseis": "2× Thunderbolt III (S3) · 2× Arrester III (S3)",
+     "comp": "2× Mirage · 2× Slipstream · SnowBlind · V801-11 · Spectre · Explorer",
+     "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 1 voto no Erkul."
     }
    ]
   },
@@ -299,25 +295,23 @@
    "fits": [
     {
      "t": "PvE",
-     "nome": "ANVIL Hurricane 4.10",
-     "autor": "Shauni",
-     "v": "4.10.0",
-     "armas": "2× C-788 Cannon (S4) no piloto · 4× Attrition-3 Repeater (S3) na torreta",
+     "nome": "Hurricane (v5.0, updated by Lucik)",
+     "autor": "Lucik, Radiant Heretic",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "2× M6A (S4) · 4× 11-Series Broadsword (S3)",
      "misseis": "4× Dominator II (S2)",
-     "comp": "FR-76 · 2× JS-300 · 2× VaporBlock · V801-11 · FoxFire",
-     "nota": "Build da comunidade. O autor prefere Attrition à CF-337: mais dano por tiro e menos dispersão. NDB na torreta vai bem contra IA."
+     "comp": "FR-76 · 2× QuadraCell · 2× Ultra-Flow · Abetti · Atlas · Explorer",
+     "nota": "Misto: lasers tiram o escudo e balísticas fazem o estrago no casco, a combinação mais forte do 5.0. 3 votos no Erkul."
     },
     {
-     "t": "PvP",
-     "derivado": true,
-     "nome": "Hurricane balístico (sugestão)",
-     "autor": "SC Verse Guide",
-     "base": "Builds PvP do patch com Deadbolt IV (Titan PVP) e GT-220 (Super Hornet PVP)",
-     "v": "4.10.3",
-     "armas": "2× Deadbolt IV Cannon (S4) no piloto · 4× Mantis GT-220 (S3) na torreta",
-     "misseis": "4× Dominator II (S2)",
-     "comp": "FR-76 · 2× JS-300 · 2× VaporBlock · V801-11 · FoxFire",
-     "nota": "Deadbolt para o dano alto do piloto e gatlings na torreta para caças rápidos. Precisa de artilheiro."
+     "t": "PvP e PvE",
+     "nome": "Obikadokey - Hurricane",
+     "autor": "Obikadokey",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "2× CF-447 Rhino (S4) · 4× NDB-30 (S3)",
+     "misseis": "4× Ignite II (S2)",
+     "comp": "FR-76 · 2× JS-300 · 2× Glacier · V801-11 · Expedition · Explorer",
+     "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 2 votos no Erkul."
     }
    ]
   },
@@ -366,24 +360,24 @@
    "m": "Drake · 4 S3 do piloto + torreta · melhor multitripulação barata · cerca de 2 mi aUEC",
    "fits": [
     {
-     "t": "PvP e PvE",
-     "nome": "Cutlass Black 4.10.2 v1",
+     "t": "PvE",
+     "nome": "Cutlass Black 5.0",
      "autor": "XFY小肥羊",
-     "v": "4.10.2",
-     "armas": "6× Mantis GT-220 Gatling (S3)",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "6× CF-337 Panther (S3)",
      "misseis": "6× Raptor IV (S4)",
-     "comp": "7MA 'Lorica' · Genoa · 2× FullFrost · FullSpec · Hemera",
-     "nota": "O build de Cutlass mais votado do patch."
+     "comp": "7MA 'Lorica' · Genoa · 2× FullFrost · SNS-R7x · Hemera · Excelsior",
+     "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 84 votos no Erkul."
     },
     {
-     "t": "PvE",
-     "nome": "Cutlass Black - Laser Repeater",
-     "autor": "DrGeisi",
-     "v": "4.10.1",
-     "armas": "6× CF-337 Panther Repeater (S3)",
-     "misseis": "12× Arrester III (S3)",
-     "comp": "7MA 'Lorica' · Genoa · 2× IceBox · SNS-R7x · Hemera",
-     "nota": "Lasers para bounty solo sem se preocupar com munição."
+     "t": "PvP",
+     "nome": "Cutlass Black 5.0",
+     "autor": "Saexia",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "2× Mantis GT-220 Gatling (S3) · 4× M5A (S3)",
+     "misseis": "48× Pioneer I (S1)",
+     "comp": "7MA 'Lorica' · Genoa · IceBox · V801-12 · Hemera · Excelsior",
+     "nota": "Misto: lasers tiram o escudo e balísticas fazem o estrago no casco, a combinação mais forte do 5.0. 16 votos no Erkul."
     }
    ]
   },
@@ -472,14 +466,14 @@
    "m": "C.O. · 2 S2 + 2 S1 · inicial barata e rápida",
    "fits": [
     {
-     "t": "PvE",
-     "nome": "Mustang Alpha 4.10.1",
-     "autor": "Matthias76",
-     "v": "4.10.3",
-     "armas": "2× M4A (S2) · 2× 9-Series Longsword (S1)",
+     "t": "PvP",
+     "nome": "Mustang Vindicator",
+     "autor": "Meeps",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "2× NDB-28 (S2) · 2× M3A (S1)",
      "misseis": "—",
-     "comp": "2× 7SA 'Concord' · WhiteRose · 2× Gelid · Abetti · Atlas",
-     "nota": "Laser com munição infinita, bom para as primeiras recompensas."
+     "comp": "2× Mirage · DeltaMax · 2× VaporBlock · SNSR7 · FoxFire · Explorer",
+     "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 7 votos no Erkul."
     }
    ]
   },
@@ -549,13 +543,13 @@
    "fits": [
     {
      "t": "PvE",
-     "nome": "Anvil C8X Pisces Expedition",
-     "autor": "Mallepiet",
-     "v": "4.10.3",
-     "armas": "2× CF-117 Bulldog (S1) · 2× FL-11 (S1)",
-     "misseis": "2× Marksman I",
-     "comp": "Shimmer · Regulus · Bracer · Ecouter · Expedition",
-     "nota": "Não é nave de combate; isto é só para se defender."
+     "nome": "Explo Mk-I",
+     "autor": "Solus Vagus",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "2× Attrition-1 (S1) · 2× M3A (S1)",
+     "misseis": "1× Spark I (S1) · 1× Marksman I (S1)",
+     "comp": "7SA 'Concord' · Regulus · Ultra-Flow · V801-11 · Atlas · Explorer",
+     "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 4 votos no Erkul."
     }
    ]
   },
@@ -600,24 +594,14 @@
    "m": "Aopoa · 2 S4 · Xi'an ágil",
    "fits": [
     {
-     "t": "PvP",
-     "nome": "Khartu-al 4.10.3 v1",
-     "autor": "XFY小肥羊",
-     "v": "4.10.3",
-     "armas": "2× AD4B Ballistic (S4)",
-     "misseis": "—",
-     "comp": "2× 7SA 'Concord' · Breton · 2× FlashFreeze · V801-11 · Atlas",
-     "nota": "Build meta: gatlings balísticas S4."
-    },
-    {
      "t": "PvE",
-     "nome": "Aopoa Khartu-al",
-     "autor": "Obikadokey",
-     "v": "4.10.2",
-     "armas": "2× CF-447 Rhino (S4)",
+     "nome": "Khartu-al-Live 5.0",
+     "autor": "Drako2222",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "2× Revenant Gatling (S4)",
      "misseis": "—",
-     "comp": "2× ForceWall · DynaFlux · 2× Polar · Capston · Eos",
-     "nota": "Laser, munição infinita."
+     "comp": "2× ForceWall · DynaFlux · 2× Polar · V801-11 · FoxFire · Explorer",
+     "nota": "Balística: forte depois que o escudo cai, mas o escudo do 5.0 segura boa parte do dano balístico. Volte para rearmar. 0 votos no Erkul."
     }
    ]
   },
@@ -674,14 +658,14 @@
    "m": "Esperia · 24 mísseis S3",
    "fits": [
     {
-     "t": "PvP e PvE",
-     "nome": "Talon Shrike v2",
+     "t": "PvP",
+     "nome": "Talon Shrike 5.0",
      "autor": "XFY小肥羊",
-     "v": "4.10.2",
-     "armas": "2× Suckerpunch-L (S2)",
-     "misseis": "24× Thunderbolt III",
-     "comp": "2× Shimmer · Slipstream · 2× VaporBlock · Prophet · Colossus",
-     "nota": "Barco de mísseis: dispare de longe e saia."
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "2× M4A (S2)",
+     "misseis": "24× Thunderbolt III (S3)",
+     "comp": "2× Shimmer · Slipstream · 2× VaporBlock · Abetti · Zephyr · Explorer",
+     "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 10 votos no Erkul."
     }
    ]
   },
@@ -717,14 +701,14 @@
    "m": "Drake · 1 S4 + 2 S3 + 2 S1 · muito poder de fogo",
    "fits": [
     {
-     "t": "PvE",
-     "nome": "Buccaneer Stealth",
-     "autor": "Matthias76",
-     "v": "4.10.3",
-     "armas": "1× Deadbolt IV (S4) · 2× Mantis GT-220 (S3) · 2× 9-Series Longsword (S1)",
-     "misseis": "4× Dominator II",
-     "comp": "Shimmer · SonicLite · 2× HeatSafe · Abetti · Zephyr",
-     "nota": "Mistura de laser e balística, barata."
+     "t": "PvP e PvE",
+     "nome": "Drake Buccaneer 5.0",
+     "autor": "Saexia",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "1× Deadbolt IV (S4) · 2× Tarantula GT-870 Mark 1 (S1) · 2× Tarantula GT-870 Mark 3 (S3)",
+     "misseis": "1× Thunderbolt III (S3) · 4× Pioneer I (S1)",
+     "comp": "7SA 'Concord' · JS-300 · Polar · V801-11 · FoxFire · Explorer",
+     "nota": "Balística: forte depois que o escudo cai, mas o escudo do 5.0 segura boa parte do dano balístico. Volte para rearmar. 5 votos no Erkul."
     }
    ]
   },
@@ -761,24 +745,14 @@
    "m": "Anvil · 4 S2 + 2 S1 · caçador de recompensas leve",
    "fits": [
     {
-     "t": "PvP e PvE",
-     "nome": "ANVIL Hawk 4.10",
-     "autor": "Shauni",
-     "v": "4.10.0",
-     "armas": "4× NDB-28 (S2) · 2× DR Model-XJ1 (S1)",
-     "misseis": "—",
-     "comp": "2× FR-66 · JS-300 · 2× VaporBlock · SNSR7 · FoxFire",
-     "nota": "Sem NDB? Attrition ou Ardor servem. JS-300 sai de Buccaneer."
-    },
-    {
      "t": "PvE",
-     "nome": "Hawk Stealth buyable",
-     "autor": "Patalaw",
-     "v": "4.10.3",
-     "armas": "4× SW16BR2 Sawbuck (S2) · 2× SW16BR1 Buzzsaw (S1)",
+     "nome": "Hawk - 5.0 - NDB",
+     "autor": "Kyloki",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "2× NDB-26 (S1) · 4× NDB-28 (S2)",
      "misseis": "—",
-     "comp": "2× Cloak · DeltaMax · 2× VaporBlock · Prophet · Rush",
-     "nota": "Tudo comprável em loja."
+     "comp": "2× FR-66 · JS-300 · 2× VaporBlock · SNSR7 · Spectre · Explorer",
+     "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 4 votos no Erkul."
     }
    ]
   },
@@ -913,23 +887,23 @@
    "fits": [
     {
      "t": "PvP e PvE",
-     "nome": "BDSM",
+     "nome": "BDND",
      "autor": "Lord Retrospect",
-     "v": "4.10.3",
-     "armas": "4× Mantis GT-220 (S3)",
-     "misseis": "6× Dominator II",
-     "comp": "Sukoran · 2× SonicLite · 2× HeatSafe · V801-11 · Beacon",
-     "nota": "Build meta com gatlings Mantis."
+     "v": "5.0.0-LIVE.13486822",
+     "armas": "4× NDB-30 (S3)",
+     "misseis": "6× Dominator II (S2)",
+     "comp": "Sukoran · 2× SonicLite · 2× HeatSafe · V801-11 · Beacon · Explorer",
+     "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 7 votos no Erkul."
     },
     {
      "t": "PvE",
-     "nome": "Banu Defender By SPARNEO",
-     "autor": "NEO",
-     "v": "4.10.3",
+     "nome": "Banu Defender Sniper",
+     "autor": "kurashinno",
+     "v": "5.0.0-LIVE.13468618",
      "armas": "4× Singe (S3)",
-     "misseis": "6× Rattler II",
-     "comp": "7MA 'Lorica' · 2× Breton · Polar · V801-11 · Atlas",
-     "nota": "Barata, boa para dogfight."
+     "misseis": "6× Dominator II (S2)",
+     "comp": "Obscura · 2× DeltaMax · 2× VaporBlock · Abetti · Zephyr · Explorer",
+     "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 2 votos no Erkul."
     }
    ]
   },
@@ -1091,24 +1065,24 @@
    "m": "Crusader · 1 S7 gatling",
    "fits": [
     {
-     "t": "PvP",
-     "nome": "Crusader Ares Inferno 4.10.3",
-     "autor": "Saexia",
-     "v": "4.10.3",
-     "armas": "1× SF7B (S7)",
-     "misseis": "4× Raptor IV · 12× Arrester III",
-     "comp": "2× 7MA 'Lorica' · 2× Maelstrom · IceDive · V801-12 · Huracan",
-     "nota": "Arma fixa: mire com a nave inteira."
+     "t": "PvE",
+     "nome": "Ares Star Fighter Inferno 5.0",
+     "autor": "XFY小肥羊",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "1× SF7B Gatling (S7)",
+     "misseis": "20× Thunderbolt III (S3)",
+     "comp": "2× 7MA 'Lorica' · 2× Genoa · 3× Aufeis · V801-12 · Hemera · Excelsior",
+     "nota": "Balística: forte depois que o escudo cai, mas o escudo do 5.0 segura boa parte do dano balístico. Volte para rearmar. 63 votos no Erkul."
     },
     {
-     "t": "PvE",
-     "nome": "Ares Inferno",
-     "autor": "Meeps",
-     "v": "4.10.3",
-     "armas": "1× SF7B (S7)",
-     "misseis": "2× Stalker V · 12× Arrester III",
-     "comp": "2× Umbra · 2× GammaMax · 3× NightFall · SNS-R7x · SunFire",
-     "nota": "Caça a naves grandes."
+     "t": "PvP",
+     "nome": "Crusader Ares Inferno 5.0",
+     "autor": "Saexia",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "1× SF7B Gatling (S7)",
+     "misseis": "4× Raptor IV (S4) · 12× Arrester III (S3)",
+     "comp": "2× 7MA 'Lorica' · 2× Maelstrom · IceDive · V801-12 · Huracan · Excelsior",
+     "nota": "Balística: forte depois que o escudo cai, mas o escudo do 5.0 segura boa parte do dano balístico. Volte para rearmar. 4 votos no Erkul."
     }
    ]
   },
@@ -1124,23 +1098,23 @@
    "fits": [
     {
      "t": "PvP",
-     "nome": "Crusader Ares Ion 4.10.3",
+     "nome": "Crusader Ares Ion 5.0",
      "autor": "Saexia",
-     "v": "4.10.3",
+     "v": "5.0.0-LIVE.13468618",
      "armas": "1× SF7E (S7)",
-     "misseis": "4× Raptor IV · 12× Thunderbolt III",
-     "comp": "2× 7MA 'Lorica' · 2× Maelstrom · IceDive · V801-12 · Huracan",
-     "nota": "Tiros lentos e fortes; bom contra naves grandes."
+     "misseis": "4× Raptor IV (S4) · 12× Thunderbolt III (S3)",
+     "comp": "2× 7MA 'Lorica' · 2× Maelstrom · IceDive · V801-12 · Huracan · Excelsior",
+     "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 6 votos no Erkul."
     },
     {
      "t": "PvE",
-     "nome": "Ares Ion",
-     "autor": "Léo da Sapphira",
-     "v": "4.10.3",
+     "nome": "Budget Ares Ion loadout (5.0)",
+     "autor": "oxygenxx",
+     "v": "5.0.0-LIVE.13486822",
      "armas": "1× SF7E (S7)",
-     "misseis": "16× Rattler II · 12× Arrester III",
-     "comp": "2× FullStop · 2× Maelstrom · 3× Arctic · Epier · Crossfield",
-     "nota": "Variante com mais mísseis."
+     "misseis": "16× Rattler II (S2) · 12× Thunderbolt III (S3)",
+     "comp": "2× CoverAll · 2× Bolide · 2× IceBox · V801-12 · Hemera · Excelsior",
+     "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 1 voto no Erkul."
     }
    ]
   },
@@ -1209,14 +1183,24 @@
    "m": "Aegis · Vanguard de guerra eletrônica",
    "fits": [
     {
-     "t": "PvP e PvE",
-     "nome": "AEGIS Sentinel all-rounder 4.10",
-     "autor": "Shauni",
-     "v": "4.10.3",
-     "armas": "1× AD5B Ballistic (S5) · 2× Ardor-3 (S3) · 4× GVSR (S2)",
-     "misseis": "8× Dominator II · 4× Thunderbolt III",
-     "comp": "2× 7MA 'Lorica' · Genoa · Breton · 2× IceBox · SNS-R7x · SunFire",
-     "nota": "Escudo, usina e quantum compráveis."
+     "t": "PvP",
+     "nome": "Vanguard Live 5.0 PVP General",
+     "autor": "Black8y",
+     "v": "5.0.0-LIVE.13486822",
+     "armas": "1× CF-557 Galdereen (S5) · 4× GVSR (S2)",
+     "misseis": "8× Dominator II (S2) · 4× Thunderbolt III (S3)",
+     "comp": "2× FR-76 · JS-400 · JS-300 · 2× NightFall · SNS-R7x · XL-1 · Excelsior",
+     "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 2 votos no Erkul."
+    },
+    {
+     "t": "PvE",
+     "nome": "Vanguard Live 5.0 PVE",
+     "autor": "Black8y",
+     "v": "5.0.0-LIVE.13486822",
+     "armas": "1× M7A (S5) · 4× MVSA (S2)",
+     "misseis": "8× Dominator II (S2) · 4× Thunderbolt III (S3)",
+     "comp": "2× FR-76 · JS-400 · JS-300 · 2× NightFall · SNS-R7x · Hemera · Excelsior",
+     "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 1 voto no Erkul."
     }
    ]
   },
@@ -1337,13 +1321,13 @@
    "fits": [
     {
      "t": "PvE",
-     "nome": "Luxury Connie",
-     "autor": "Vev",
-     "v": "4.10.3",
-     "armas": "4× M7A (S5) · 4× SW16BR3 Shredder (S3) · 1× M2C Swarm (S1)",
-     "misseis": "28× TaskForce I",
-     "comp": "7CA 'Nargun' · 2× Genoa · 2× IceBox · SNS-R7x · Hemera",
-     "nota": "Barata e com bom dano."
+     "nome": "Phoenix (v5.0 updated by Lucik)",
+     "autor": "Lucik, Radiant Heretic",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "2× Deadbolt V (S5) · 2× M7A (S5) · 4× NDB-30 (S3) · 1× MRX \"Torrent\" (S1)",
+     "misseis": "28× TaskForce I (S1)",
+     "comp": "FR-86 · 2× JS-400 · 2× Snowpack · FullSpec · Hemera · Excelsior",
+     "nota": "Misto: lasers tiram o escudo e balísticas fazem o estrago no casco, a combinação mais forte do 5.0. 3 votos no Erkul."
     }
    ]
   },
@@ -1358,13 +1342,13 @@
    "fits": [
     {
      "t": "PvE",
-     "nome": "Constellation Taurus",
-     "autor": "nihilegus",
-     "v": "4.10.2",
-     "armas": "2× Attrition-5 (S5) · 2× M7A (S5) · 2× Mantis GT-220 (S3)",
-     "misseis": "24× Tempest II",
-     "comp": "7CA 'Nargun' · 2× Diligence · 2× Aufeis · SNS-R7x · Huracan",
-     "nota": "M7A para dano alto, Attrition para alvos ágeis."
+     "nome": "Constellation Mk IV Taurus 5.0",
+     "autor": "XFY小肥羊",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "4× M7A (S5) · 2× CF-337 Panther (S3)",
+     "misseis": "24× Dominator II (S2)",
+     "comp": "7CA 'Nargun' · 2× Genoa · 2× FullFrost · SNS-R7x · Hemera · Excelsior",
+     "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 52 votos no Erkul."
     }
    ]
   },
@@ -1379,13 +1363,13 @@
    "fits": [
     {
      "t": "PvE",
-     "nome": "daily runner",
-     "autor": "5cr4tch",
-     "v": "4.10.3",
-     "armas": "6× Tarantula GT-870 Mk3 (S3) · 2× C-788 (S4)",
+     "nome": "Valkyrie",
+     "autor": "Nosferatu",
+     "v": "5.0.0-LIVE.13468618",
+     "armas": "2× M5A Raider Camo (S3) · 2× AD4B Ballistic Gatling (S4) · 4× CF-337 Panther (S3)",
      "misseis": "—",
-     "comp": "4× 7MA 'Lorica' · 2× Lotus · 2× IceBox · V801-12 · Odyssey",
-     "nota": "Para desembarque de tropas e apoio."
+     "comp": "4× FR-76 · 2× JS-400 · 2× Avalanche · V801-12 · XL-1 · Excelsior",
+     "nota": "Misto: lasers tiram o escudo e balísticas fazem o estrago no casco, a combinação mais forte do 5.0. 5 votos no Erkul."
     }
    ]
   },

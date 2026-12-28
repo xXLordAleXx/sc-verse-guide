@@ -47,4 +47,19 @@ jobs:
           body: |
             Baixe o **SCVerseGuide-Setup.exe** abaixo (em Assets), dê dois cliques e clique em Instalar.
             O Windows pode avisar "O Windows protegeu o computador" (o instalador não é assinado): clique em "Mais informações" e depois em "Executar assim mesmo".
-            Conteúdo para o patch LIVE 4.10.3. Tudo é sugestão da comunidade.
+            Conteúdo para o patch LIVE 5.0.x. Tudo é sugestão da comunidade.
+
+            ### Ligar a telemetria do jogo (aba Ao vivo)
+
+            Desde o Star Citizen 5.0 a telemetria é opcional e vem desligada. Sem ela os guias funcionam, mas a aba **Ao vivo** não mostra os dados da nave e do personagem.
+
+            **Como verificar:** entre no universo com o SC Verse Guide aberto e olhe o indicador no topo do app. **"ao vivo"** quer dizer que está tudo certo; **"jogo desconectado"** quer dizer que falta ligar.
+
+            **Como ligar:**
+
+            1. No jogo, abra **Options (Opções) > Comms, FOIP, VR & Head Tracking**.
+            2. Coloque **Game Telemetry** em **Yes (Sim)**. Vale na hora.
+            3. Coloque também **Game Telemetry Actions** em **Yes (Sim)**, para os botões de comando do app.
+            4. Se a aba Ao vivo pedir a **senha da telemetria**, copie a **Game Telemetry Passphrase** nesse mesmo menu, cole no campo do app e clique em **Salvar**. Se um dia você clicar em **Regenerate** no jogo, cole a senha nova.
+
+            Ainda desconectado? Feche o jogo e o RSI Launcher (ícone perto do relógio > Quit) e abra de novo.

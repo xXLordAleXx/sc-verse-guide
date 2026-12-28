@@ -8,7 +8,7 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   GET  /catalogo/blueprints.json blueprints do patch LIVE: receita e missões que dão (SCMDB, cache local)
   GET  /api/blueprints     blueprints que o jogador tem (Game.log + logbackups + marcação à mão)
   POST /api/blueprints     {"nome": "...", "tem": true|false|null}  marcação à mão
-  GET  /api/jogadores     jogadores citados no Game.log (e POST para marcar suspeito/confiável)
+  GET  /api/jogadores     jogadores citados no Game.log (e POST para marcar suspeito/confiável o jogador e a organização dele)
   GET  /api/rsi?handle=  perfil público na RSI (cidadão + organização, cache de 24 h)
   GET  /catalogo/noticias.json notícias da página inicial (baixa a versão mais nova, 1 vez por hora)
   GET  /catalogo/lojas.json    onde comprar/alugar naves e equipamentos (UEX Corp, cache de 12 h)
@@ -330,7 +330,7 @@ def _handler(painel: Painel):
                         svg = None
                 return self._json(200, {"link": link, "qr_svg": svg})
             if u.path == "/api/jogadores":
-                return self._json(200, {"vistos": jogadores.lista()})
+                return self._json(200, {"vistos": jogadores.lista(), "orgs": jogadores.orgs_marcadas()})
             if u.path == "/api/blueprints":
                 return self._json(200, blueprints.minhas())
             if u.path == "/api/rsi":
@@ -461,16 +461,19 @@ def _handler(painel: Painel):
                 try:
                     n = min(int(self.headers.get("Content-Length") or 0), 4096)
                     c = json.loads(self.rfile.read(n) or b"{}")
-                    h = str(c.get("handle", "")).strip()
-                except (ValueError, TypeError):
+                    h = str(c.get("org") or c.get("handle") or "").strip()
+                except (ValueError, TypeError, AttributeError):
                     return self._json(400, {"erro": "JSON inválido"})
                 if not jogadores.handle_valido(h):
                     return self._json(400, {"erro": "nome inválido"})
-                if c.get("remover"):
+                feito = None
+                if c.get("org"):
+                    feito = jogadores.marcar_org(h, c.get("marca"))
+                elif c.get("remover"):
                     jogadores.remover(h)
                 else:
-                    jogadores.marcar(h, c.get("marca"), c.get("nota"))
-                return self._json(200, {"vistos": jogadores.lista()})
+                    feito = jogadores.marcar(h, c.get("marca"), c.get("nota"))
+                return self._json(200, {"vistos": jogadores.lista(), "orgs": jogadores.orgs_marcadas(), "feito": feito})
             if u.path == "/api/blueprints":
                 try:
                     n = min(int(self.headers.get("Content-Length") or 0), 4096)

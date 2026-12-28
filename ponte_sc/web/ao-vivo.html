@@ -196,6 +196,8 @@
   .jnome small{display:block;color:var(--mu);font-size:12px}.jnome .jorg{display:inline;color:var(--holo2)}
   .jh{color:var(--mu);font-size:12px;text-align:right;white-space:nowrap}.jh small{display:block}
   .jmarcas{display:flex;gap:4px}
+  .jorgbox{flex-wrap:wrap}.jorgbox>div{flex:1 1 180px;min-width:0}.jorgm{align-items:center;margin-left:auto}
+  .jherda.suspeito{color:var(--er)}.jherda.confiavel{color:var(--ok)}
   .jmarcas button{background:var(--fd);border:1px solid var(--linha);color:var(--mu);width:34px;height:34px;cursor:pointer}
   .onpainel{margin-top:14px;padding-top:12px;border-top:1px solid var(--linha)}
   .onpainel h3{margin:0 0 8px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--holo)}
@@ -354,7 +356,7 @@
   <div class="jbusca"><input id="jbusca" placeholder="Nome no jogo (handle)" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"><button id="jbuscar">Consultar</button></div>
   <div id="jperfil" hidden></div>
   <div class="onpainel"><h3>Ler nomes na tela</h3><p class="mnota">O leitor de nomes agora faz parte do <b>Scanner</b>, junto com o número da mineração: liga uma vez e ele lê as duas coisas. <button class="onchip" data-irscanner="1">Abrir Scanner</button></p></div>
-  <p class="mnota">O jogo não informa quantos jogadores estão na instância nem quem está perto ou no seu campo de visão. Para isso seria preciso ler a memória ou a rede do jogo, o que é contra os termos de uso e pode dar banimento, então o app não faz. Dá para consultar qualquer nome que você vir no jogo (chat, scanner, marcador) e marcar como suspeito ou confiável: a marcação fica só no seu PC.</p></section>
+  <p class="mnota">O jogo não informa quantos jogadores estão na instância nem quem está perto ou no seu campo de visão. Para isso seria preciso ler a memória ou a rede do jogo, o que é contra os termos de uso e pode dar banimento, então o app não faz. Dá para consultar qualquer nome que você vir no jogo (chat, scanner, marcador) e marcar como suspeito ou confiável: a marcação vale para toda a organização principal dele, inclusive quem aparecer depois, e fica só no seu PC. Mudar a marcação de outro membro muda só ele.</p></section>
   <section class="holo"><h2>Jogadores vistos <small>Game.log e consultas</small></h2><div id="jlista" class="jlista"></div></section></main>
 <main id="scanner" class="oculto"><section class="holo largo"><h2>Scanner <small>mineração + jogadores · um interruptor só</small></h2>
   <div id="scestado" class="onestado">carregando…</div>
@@ -717,16 +719,32 @@ function atualizarTrilha(g){
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-abrirmapa]')) document.querySelector('#abas button[data-aba=mapa]').click(); });
 // ---------- jogadores (só o que o Game.log cita + perfil público da RSI)
-let JOG = [], jogTimer = null, jogAberto = '';
+let JOG = [], JORGS = {}, jogTimer = null, jogAberto = '';
 async function jogApi(caminho, corpo){
   const r = await fetch(caminho+(caminho.includes('?')?'&':'?')+'t='+encodeURIComponent(T), corpo?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)}:{cache:'no-store'});
   return r.json();
 }
-async function jogCarregar(){ try { const d = await jogApi('/api/jogadores'); JOG = d.vistos||[]; jogLista(); } catch(e){} }
+async function jogCarregar(){ try { const d = await jogApi('/api/jogadores'); jogRecebe(d); } catch(e){} }
+function jogRecebe(d){ JOG = d.vistos||[]; JORGS = d.orgs||{}; jogLista(); jogSinc(); }
+const jogDe = h => JOG.find(x=>x.handle.toLowerCase()===String(h).toLowerCase())||{};
+const orgMarca = sid => (JORGS[String(sid||'').toUpperCase()]||{}).marca||'';
+// acerta os botões dos perfis abertos (aba Jogadores e Scanner) com a marcação que vale agora
+function jogSinc(){
+  document.querySelectorAll('#jperfil [data-jmarca],#scperfil [data-jmarca]').forEach(x=>{ x.className = jogDe(x.dataset.jh).marca===x.dataset.jmarca?'sel '+x.dataset.jmarca:''; });
+  document.querySelectorAll('#jperfil [data-jorgm],#scperfil [data-jorgm]').forEach(x=>{ x.className = orgMarca(x.dataset.jsid)===x.dataset.jorgm?'sel '+x.dataset.jorgm:''; });
+}
+const MNOME = {suspeito:'suspeita', confiavel:'confiável'};
+function jogAviso(f){
+  if (!f) return;
+  if (f.acao==='org') toast(`Organização [${f.sid}] marcada como ${MNOME[f.marca_org]}: vale para todos dela`);
+  else if (f.acao==='org_limpa') toast(`Organização [${f.sid}] sem marcação`);
+  else if (f.acao==='excecao') toast(`Só este jogador mudou. A organização [${f.sid}] continua ${MNOME[f.marca_org]}`);
+  else if (f.acao==='pendente'){ toast('Marcado. Procurando a organização dele na RSI…'); setTimeout(jogCarregar, 4000); }
+}
 const MARCA = {suspeito:['⚠ suspeito','er'], confiavel:['✓ confiável','ok']};
 function jogLista(){
   $('jlista').innerHTML = JOG.length ? JOG.map(j=>`<div class="jitem ${j.marca||''}">
-    <button class="jnome" data-jver="${esc(j.handle)}">${j.avatar?`<img src="${esc(j.avatar)}" alt="">`:'<span class="jav">👤</span>'}<span><b>${esc(j.handle)}</b>${j.org?` <small class="jorg">[${esc(j.org)}]</small>`:''}<small>${esc(j.motivo||'')}${j.onde?' · '+esc(lugar(j.onde)?lugar(j.onde).nome:j.onde):''}</small></span></button>
+    <button class="jnome" data-jver="${esc(j.handle)}">${j.avatar?`<img src="${esc(j.avatar)}" alt="">`:'<span class="jav">👤</span>'}<span><b>${esc(j.handle)}</b>${j.org?` <small class="jorg">[${esc(j.org)}]</small>`:''}<small>${j.herdada?`<span class="jherda ${j.marca}">marcado pela organização</span> · `:''}${esc(j.motivo||'')}${j.onde?' · '+esc(lugar(j.onde)?lugar(j.onde).nome:j.onde):''}</small></span></button>
     <span class="jh num">${j.ultimo?quando(j.ultimo):''}${j.vezes>1?`<small>${j.vezes}×</small>`:''}</span>
     <span class="jmarcas">${Object.entries(MARCA).map(([k,[t]])=>`<button data-jmarca="${k}" data-jh="${esc(j.handle)}" class="${j.marca===k?'sel '+k:''}" title="${t}">${t.split(' ')[0]}</button>`).join('')}<button data-jrem="${esc(j.handle)}" title="Tirar da lista">✕</button></span></div>`).join('')
     : '<div class="vazio">Ninguém ainda. Os nomes entram aqui quando o Game.log cita outro jogador (ex.: você entrou na tripulação da nave dele) ou quando você consulta alguém acima.</div>';
@@ -736,12 +754,12 @@ async function jogPerfil(h, forcar, alvo){
   try {
     const r = await jogApi('/api/rsi?handle='+encodeURIComponent(h)+'&guardar=1'+(forcar?'&forcar=1':''));
     if (!r.ok){ box.innerHTML = `<div class="vazio">${esc(r.erro||'não encontrado')}</div>`; return; }
-    const p = r.dados, o = p.org||{}, j = JOG.find(x=>x.handle.toLowerCase()===(p.handle||h).toLowerCase())||{};
+    const p = r.dados, o = p.org||{}, j = jogDe(p.handle||h);
     box.innerHTML = `<div class="jcard">${p.avatar?`<img class="javatar" src="${esc(p.avatar)}" alt="">`:''}<div>
       <h3>${esc(p.nome||p.handle)} <small>${esc(p.handle||h)}</small></h3>
       ${p.selo?`<div class="jsel">${esc(p.selo)}</div>`:''}
       <div class="jdados">${[['Alistado desde',p.alistado],['País/estado',p.local],['Idiomas',p.idiomas],['Registro',p.registro]].filter(x=>x[1]).map(x=>`<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join('')}</div>
-      <div class="jorgbox">${o.oculta?'<b>Organização principal oculta</b> pelo próprio jogador.':o.sid?`${o.logo?`<img src="${esc(o.logo)}" alt="">`:''}<div><b>${esc(o.nome||o.sid)}</b> <small>[${esc(o.sid)}]</small><br><small>${[o.rank&&('cargo: '+o.rank),o.membros&&(o.membros.toLocaleString('pt-BR')+' membros'),o.compromisso,o.foco&&o.foco.length&&('foco: '+o.foco.join(' e '))].filter(Boolean).map(esc).join(' · ')}</small></div>`:'Sem organização principal.'}</div>
+      <div class="jorgbox">${o.oculta?'<b>Organização principal oculta</b> pelo próprio jogador.':o.sid?`${o.logo?`<img src="${esc(o.logo)}" alt="">`:''}<div><b>${esc(o.nome||o.sid)}</b> <small>[${esc(o.sid)}]</small><br><small>${[o.rank&&('cargo: '+o.rank),o.membros&&(o.membros.toLocaleString('pt-BR')+' membros'),o.compromisso,o.foco&&o.foco.length&&('foco: '+o.foco.join(' e '))].filter(Boolean).map(esc).join(' · ')}</small></div><span class="jmarcas jorgm"><small>toda a organização</small>${Object.entries(MARCA).map(([k,[t]])=>`<button data-jorgm="${k}" data-jsid="${esc(o.sid)}" class="${orgMarca(o.sid)===k?'sel '+k:''}" title="Organização inteira: ${t}" aria-label="Organização inteira: ${t}">${t.split(' ')[0]}</button>`).join('')}</span>`:'Sem organização principal.'}</div>
       ${o.foco&&o.foco.some(f=>/pira|bounty|mercen|security/i.test(f))?`<div class="javiso">Foco da organização: ${esc(o.foco.join(' e '))}. ${o.foco.some(f=>/pira/i.test(f))?'Piratas costumam atacar cargueiros e mineradores.':'Pode ser caçador de recompensas ou segurança.'}</div>`:''}
       <div class="jacoes">${Object.entries(MARCA).map(([k,[t]])=>`<button data-jmarca="${k}" data-jh="${esc(p.handle||h)}" class="${j.marca===k?'sel '+k:''}">${t}</button>`).join('')}
         <a href="https://robertsspaceindustries.com/citizens/${encodeURIComponent(p.handle||h)}" target="_blank" rel="noopener">Ver na RSI ↗</a>${o.sid?` <a href="https://robertsspaceindustries.com/orgs/${encodeURIComponent(o.sid)}" target="_blank" rel="noopener">Organização ↗</a>`:''}
@@ -751,14 +769,16 @@ async function jogPerfil(h, forcar, alvo){
   } catch(e){ box.innerHTML = '<div class="vazio">Não consegui consultar agora.</div>'; }
 }
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-jver],[data-jmarca],[data-jrem],[data-jatual],#jbuscar'); if (!b) return;
+  const b = e.target.closest('[data-jver],[data-jmarca],[data-jorgm],[data-jrem],[data-jatual],#jbuscar'); if (!b) return;
   if (b.id==='jbuscar'){ const h=$('jbusca').value.trim(); if (h) jogPerfil(h); return; }
   if (b.dataset.jver){ jogPerfil(b.dataset.jver); $('jperfil').scrollIntoView({behavior:'smooth',block:'nearest'}); return; }
   if (b.dataset.jatual){ jogPerfil(b.dataset.jatual, true); return; }
-  if (b.dataset.jrem){ const d = await jogApi('/api/jogadores', {handle:b.dataset.jrem, remover:true}); JOG=d.vistos||[]; jogLista(); return; }
-  if (b.dataset.jmarca){ const j = JOG.find(x=>x.handle.toLowerCase()===b.dataset.jh.toLowerCase())||{};
-    const d = await jogApi('/api/jogadores', {handle:b.dataset.jh, marca: j.marca===b.dataset.jmarca?'':b.dataset.jmarca}); JOG=d.vistos||[]; jogLista();
-    if (jogAberto && jogAberto.toLowerCase()===b.dataset.jh.toLowerCase()) document.querySelectorAll('#jperfil [data-jmarca]').forEach(x=>{ const jj=JOG.find(y=>y.handle.toLowerCase()===b.dataset.jh.toLowerCase())||{}; x.className = jj.marca===x.dataset.jmarca?'sel '+x.dataset.jmarca:''; }); }
+  if (b.dataset.jrem){ const d = await jogApi('/api/jogadores', {handle:b.dataset.jrem, remover:true}); jogRecebe(d); return; }
+  const m = b.dataset.jmarca, om = b.dataset.jorgm;
+  if (m || om){
+    const d = await jogApi('/api/jogadores', m ? {handle:b.dataset.jh, marca: jogDe(b.dataset.jh).marca===m?'':m}
+                                              : {org:b.dataset.jsid, marca: orgMarca(b.dataset.jsid)===om?'':om});
+    jogRecebe(d); jogAviso(d.feito); }
 });
 document.addEventListener('keydown', e => { if (e.key==='Enter' && e.target.id==='jbusca') $('jbuscar').click(); });
 // ---------- Scanner: um interruptor para mineração + nomes (OCR do Windows)

@@ -11,6 +11,14 @@ O que dá e o que não dá:
   a mesma que qualquer pessoa vê no navegador, sem login.
 
 Guarda a lista e as marcações (suspeito/confiável) em %LOCALAPPDATA%\\PonteSC\\jogadores.json.
+
+Marcação por organização: marcar um jogador marca também a organização principal dele, e todos os
+jogadores dela (os da lista e os que aparecerem depois) herdam a marcação.
+- "marca" de cada jogador guarda só o que foi marcado à mão nele, e vale mais que a da organização.
+  "neutro" = desmarcado à mão, mesmo com a organização marcada.
+- "orgs_marca" guarda {SID: {"marca", "por"}}; "por" é o jogador que deu origem à marcação: mudar ou
+  tirar a marcação dele muda a organização. Mudar a de outro membro é exceção só dele.
+- Organização oculta pelo jogador, e as secundárias, não entram.
 """
 from __future__ import annotations
 
@@ -29,6 +37,7 @@ UA = "Mozilla/5.0 (SCVerseGuide/2.0; app local de fã)"
 RE_HANDLE = re.compile(r"^[A-Za-z0-9_-]{2,40}$")
 CACHE_S = 24 * 3600
 MAX = 150
+MARCAS = ("suspeito", "confiavel")
 
 _trava = threading.Lock()
 _dados: dict | None = None
@@ -46,7 +55,32 @@ def _carregar() -> dict:
         except (OSError, ValueError):
             _dados = {}
         _dados.setdefault("vistos", {})
+        if "orgs_marca" not in _dados:
+            _migrar()
     return _dados
+
+
+def _migrar():
+    """1ª vez com marcação por organização: aproveita os jogadores já marcados. Se dois da mesma
+    organização têm marcações diferentes, a organização fica sem marcação."""
+    _dados["orgs_marca"] = {}
+    por_org: dict[str, list] = {}
+    for k, j in _dados["vistos"].items():
+        if j.get("marca") not in MARCAS:
+            continue
+        if k not in _dados.get("perfis", {}):
+            j["org_pendente"] = True
+        elif (sid := _sid(k)):
+            por_org.setdefault(sid, []).append(j)
+    for sid, js in por_org.items():
+        if len({j["marca"] for j in js}) == 1:
+            _dados["orgs_marca"][sid] = {"marca": js[0]["marca"], "por": js[0]["handle"]}
+
+
+def _sid(k: str) -> str:
+    """Organização principal (sigla em maiúsculas) no perfil já guardado, ou ""."""
+    p = _dados.get("perfis", {}).get(k) or {}
+    return (((p.get("dados") or {}).get("org") or {}).get("sid") or "").upper()
 
 
 def _salvar():
@@ -83,17 +117,60 @@ def visto(handle: str, quando: str, motivo: str, onde: str | None = None):
 
 
 def marcar(handle: str, marca: str | None = None, nota: str | None = None) -> dict:
+    """Marca o jogador e, junto, a organização dele. Devolve o que aconteceu com a organização:
+    {"acao": "org" | "org_limpa" | "excecao" | "pendente" | "", "sid", "marca_org"}."""
     with _trava:
-        d = _carregar()["vistos"]
+        dados = _carregar()
+        d, orgs = dados["vistos"], dados["orgs_marca"]
         k = handle.lower()
         j = d.get(k) or {"handle": handle, "primeiro": None, "ultimo": None, "vezes": 0, "motivo": "adicionado por você"}
+        d[k] = j
+        r = {"acao": "", "sid": "", "marca_org": ""}
         if marca is not None:
-            j["marca"] = marca if marca in ("suspeito", "confiavel") else ""
+            marca = marca if marca in MARCAS else ""
+            sid = _sid(k)
+            o = orgs.get(sid)
+            origem = bool(o) and (o.get("por") or "").lower() == k
+            j.pop("org_pendente", None)
+            j["marca"] = marca
+            if marca and not sid:
+                if k not in dados.get("perfis", {}):
+                    j["org_pendente"] = True   # ainda não sabemos a organização: aplica quando o perfil chegar
+                    r["acao"] = "pendente"
+            elif marca and (not o or origem):
+                orgs[sid] = {"marca": marca, "por": j["handle"]}
+                r["acao"] = "org"
+            elif not marca and origem:
+                orgs.pop(sid)
+                r["acao"] = "org_limpa"
+            elif o and marca != o["marca"]:
+                j["marca"] = marca or "neutro"
+                r["acao"] = "excecao"
+            r["sid"], r["marca_org"] = sid, (orgs.get(sid) or {}).get("marca", "")
         if nota is not None:
             j["nota"] = str(nota)[:200]
-        d[k] = j
         _salvar()
-        return j
+        return r
+
+
+def marcar_org(sid: str, marca: str) -> dict:
+    """Marca ou desmarca a organização inteira. As exceções feitas à mão em cada jogador continuam."""
+    with _trava:
+        dados = _carregar()
+        orgs, sid = dados["orgs_marca"], sid.upper()
+        antes = orgs.pop(sid, None)
+        if marca in MARCAS:
+            orgs[sid] = {"marca": marca, "por": ""}
+            dono = dados["vistos"].get(((antes or {}).get("por") or "").lower())
+            if dono and dono.get("marca") == antes["marca"]:
+                dono["marca"] = ""   # quem deu origem acompanha a organização
+        _salvar()
+        return {"acao": "org" if marca in MARCAS else "org_limpa", "sid": sid, "marca_org": marca if marca in MARCAS else ""}
+
+
+def orgs_marcadas() -> dict:
+    with _trava:
+        return {sid: dict(o) for sid, o in _carregar()["orgs_marca"].items()}
 
 
 def remover(handle: str):
@@ -103,16 +180,71 @@ def remover(handle: str):
 
 
 def lista() -> list:
+    """Jogadores vistos. "marca" já é a que vale (a dele ou a herdada); "herdada" diz se veio da organização."""
+    v = []
     with _trava:
-        v = list(_carregar()["vistos"].values())
-        perfis = _carregar().get("perfis", {})
-    for j in v:
-        p = perfis.get(j["handle"].lower())
-        if p and p.get("dados"):
-            pd = p["dados"]
-            j["org"] = (pd.get("org") or {}).get("sid")
-            j["avatar"] = pd.get("avatar")
+        dados = _carregar()
+        for k, g in dados["vistos"].items():
+            j = dict(g)
+            p = dados.get("perfis", {}).get(k)
+            if p and p.get("dados"):
+                j["org"] = (p["dados"].get("org") or {}).get("sid")
+                j["avatar"] = p["dados"].get("avatar")
+            propria = g.get("marca") or ""
+            da_org = (dados["orgs_marca"].get(_sid(k)) or {}).get("marca", "")
+            j["herdada"] = bool(da_org) and not propria
+            j["marca"] = "" if propria == "neutro" else propria or da_org
+            v.append(j)
+    _descobrir_orgs()
     return sorted(v, key=lambda j: j.get("ultimo") or "", reverse=True)
+
+
+_tentados: set[str] = set()
+_descobrindo = False
+
+
+def _descobrir_orgs():
+    """Quem veio do Game.log ainda não tem perfil guardado, então não se sabe a organização dele.
+    Com alguma organização marcada (ou marcação esperando), lê o perfil público de cada um, uma vez, devagar."""
+    global _descobrindo
+    with _trava:
+        if _descobrindo or not _proximo_sem_perfil():
+            return
+        _descobrindo = True
+    threading.Thread(target=_descobrir, daemon=True).start()
+
+
+def _proximo_sem_perfil() -> str | None:
+    d = _carregar()
+    faltam = [(k, j) for k, j in d["vistos"].items() if k not in d.get("perfis", {}) and k not in _tentados]
+    if not d["orgs_marca"]:
+        faltam = [x for x in faltam if x[1].get("org_pendente")]
+    if not faltam:
+        return None
+    return max(faltam, key=lambda x: (bool(x[1].get("org_pendente")), x[1].get("ultimo") or ""))[1]["handle"]
+
+
+def _descobrir():
+    global _descobrindo
+    while True:
+        with _trava:
+            h = _proximo_sem_perfil()
+            if not h:
+                _descobrindo = False
+                return
+            _tentados.add(h.lower())
+        try:
+            perfil(h, nunca_repetir=True)
+        except Exception:
+            pass
+        time.sleep(2)
+
+
+def _aplicar_pendente(k: str):
+    """O perfil de um jogador marcado antes de sabermos a organização acabou de chegar (chamar com a trava)."""
+    j = _dados["vistos"].get(k)
+    if j and j.pop("org_pendente", None) and j.get("marca") in MARCAS and (sid := _sid(k)):
+        _dados["orgs_marca"].setdefault(sid, {"marca": j["marca"], "por": j["handle"]})
 
 
 # ----------------------------------------------------------------- página pública da RSI
@@ -235,10 +367,13 @@ def perfil(handle: str, forcar: bool = False, nunca_repetir: bool = False) -> di
         r = {"ok": True, "dados": p, "t": time.time(), "quando": time.strftime("%Y-%m-%d %H:%M")}
     except urllib.error.HTTPError as e:
         r = {"ok": False, "erro": "jogador não encontrado na RSI" if e.code == 404 else f"RSI respondeu {e.code}", "t": time.time()}
+        if e.code != 404 and cache and cache.get("ok"):
+            return r   # RSI com problema: não troca o perfil bom que já temos
     except Exception as e:
         return {"ok": False, "erro": f"sem acesso à RSI agora ({type(e).__name__})"}
     with _trava:
         _carregar()["perfis"][k] = r
+        _aplicar_pendente(k)
         perfis = _dados["perfis"]
         if len(perfis) > 3000:
             for kk in sorted(perfis, key=lambda x: perfis[x].get("t", 0))[:300]:

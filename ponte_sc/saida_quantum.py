@@ -1,15 +1,16 @@
-"""Aviso de saída do quantum: conta o tempo até um ponto da rota (ex.: Aaron Halo) e avisa a hora de sair.
+"""Aviso de saída do quantum: conta o tempo até um ponto que o jogo não marca e avisa a hora de sair.
 
 Só avisa, com voz, som e texto. Quem sai do quantum é o jogador: os termos de desenvolvedor da CIG
 (seção 4) proíbem que a telemetria dispare qualquer ação no jogo. Não ligar isto ao teclado nem ao
 TriggerGameAction.
 
 O jogo informa os metros que faltam até o destino (vehicle.state.quantum_travel.remaining_distance_m).
-As posições dos lugares dizem em que distância restante cada rota cruza o cinturão.
+O mapa 3D (web/mapa3d) escolhe a rota e manda as posições: de onde sair, para onde mirar e o ponto. Um ponto
+fora das retas entre destinos do jogo pede dois saltos; a posição real em que a pessoa saiu do primeiro
+(destino + distância que faltava) corrige a conta do segundo.
 """
 from __future__ import annotations
 
-import json
 import math
 import threading
 import time
@@ -21,36 +22,21 @@ from .caminhos import ler_config, salvar_config
 
 GM = 1e9                       # 1 Gm = 1 milhão de km
 TOLERANCIA_ROTA = 0.05         # salto com tamanho 5% diferente do da rota escolhida = outra rota
+FOLGA_ROTA = 0.3               # ... ou 0,3 Gm, para saltos curtos
+PERTO_DO_PONTO = 1.0           # saiu a menos de 1 Gm do combinado: vale como etapa feita
 CONTAGEM = (10, 3, 2, 1, 0)    # segundos antes do ponto
-PADRAO = {"ligado": False, "modo": "rota", "de": "ARC-L1 Wide Forest Station", "para": "CRU-L4 Shallow Fields Station",
-          "faixa": 5, "cruzamento": 0, "distancia_gm": 14.3, "antecedencia_s": 0.5, "voz": True, "som": True, "tela": True}
-
-DADOS = json.loads((Path(__file__).parent / "web" / "dados" / "rotas-cinturao.json").read_text(encoding="utf-8"))
-PONTOS = {p["nome"]: p["pos"] for p in DADOS["pontos"]}
-FAIXAS = {f["n"]: f for f in DADOS["faixas"]}
+PADRAO = {"ligado": False, "modo": "ponto", "ponto": None, "distancia_gm": 14.3, "antecedencia_s": 0.5,
+          "voz": True, "som": True, "tela": True, "vel_gm_s": None}
 
 
-def cruzamentos(de: str, para: str, faixa: int) -> tuple[float, list[dict]]:
-    """(tamanho da rota, trechos dentro da faixa), em Gm que faltam até o destino, na ordem da viagem."""
-    o, d, f = PONTOS[de], PONTOS[para], FAIXAS[faixa]
-    tam = math.dist(o, d)
-    if tam < 0.5:              # mesmo planeta: não passa pelo cinturão
-        return tam, []
-    u = [(a - b) / tam for a, b in zip(o, d)]      # do destino para a origem
-    b = sum(x * y for x, y in zip(d, u))
-    cortes = [0.0, tam]
-    for r in (f["de"], f["ate"]):
-        delta = b * b - (sum(x * x for x in d) - r * r)
-        if delta > 0:
-            cortes += [x for x in (-b - math.sqrt(delta), -b + math.sqrt(delta)) if 0 < x < tam]
-    cortes.sort()
-    achados = []
-    for x, y in zip(cortes, cortes[1:]):
-        meio = (x + y) / 2
-        p = [d[i] + u[i] * meio for i in range(3)]
-        if y > x and f["de"] <= math.hypot(*p) <= f["ate"] and abs(p[2]) <= DADOS["espessura"] / 2:
-            achados.append({"entra": y, "alvo": meio, "sai": x})
-    return tam, achados[::-1]
+def na_rota(a, b, x) -> dict:
+    """Ponto da reta a -> b mais perto de x: quanto falta até b ali, por quanto passa longe e o tamanho da rota (Gm)."""
+    tam = math.dist(a, b)
+    if tam < 1e-3:
+        return {"alvo": 0.0, "erro": math.dist(b, x), "tamanho": tam}
+    u = [(p - q) / tam for p, q in zip(a, b)]              # do destino para a origem
+    falta = min(tam, max(0.0, sum((x[i] - b[i]) * u[i] for i in range(3))))
+    return {"alvo": falta, "erro": math.dist([b[i] + u[i] * falta for i in range(3)], x), "tamanho": tam}
 
 
 class SaidaQuantum:
@@ -61,10 +47,13 @@ class SaidaQuantum:
         self.cfg = dict(PADRAO)
         try:
             self.cfg.update(self._validar(ler_config().get("saida_quantum") or {}))
-        except (ValueError, TypeError, AttributeError):
+        except (ValueError, TypeError, AttributeError, KeyError):
             pass
         self._sons: dict[str, Path] = {}
         self._geracao = 0
+        self.etapa = 0                         # salto atual da rota até o ponto
+        self.aqui: list[float] | None = None   # onde a pessoa saiu do último salto (Gm)
+        self.concluido = False
         self.tem_voz: bool | None = None       # None = ainda preparando
         self._zerar()
         self.ultimo: dict | None = None        # como foi a última saída
@@ -81,44 +70,55 @@ class SaidaQuantum:
             if k in c:
                 r[k] = bool(c[k])
         if "modo" in c:
-            if c["modo"] not in ("rota", "distancia"):
+            if c["modo"] not in ("ponto", "distancia"):
                 raise ValueError("modo")
             r["modo"] = c["modo"]
-        for k in ("de", "para"):
-            if k in c:
-                if c[k] not in PONTOS:
-                    raise ValueError("lugar desconhecido")
-                r[k] = c[k]
-        if "faixa" in c:
-            if int(c["faixa"]) not in FAIXAS:
-                raise ValueError("faixa")
-            r["faixa"] = int(c["faixa"])
-        if "cruzamento" in c:
-            r["cruzamento"] = max(0, min(3, int(c["cruzamento"])))
-        for k, lo, hi in (("distancia_gm", 0.01, 500.0), ("antecedencia_s", 0.0, 5.0)):
-            if k in c:
+        if "ponto" in c:
+            r["ponto"] = SaidaQuantum._ler_ponto(c["ponto"])
+        for k, lo, hi in (("distancia_gm", 0.01, 500.0), ("antecedencia_s", 0.0, 5.0), ("vel_gm_s", 0.0, 5.0)):
+            if c.get(k) is not None:
                 v = float(c[k])
                 if not lo <= v <= hi:             # também recusa NaN
                     raise ValueError(k)
                 r[k] = v
         return r
 
+    @staticmethod
+    def _ler_ponto(p: dict | None) -> dict | None:
+        """{"nome", "alvo": [x,y,z], "etapas": [{"de", "para", "a": [x,y,z], "b": [x,y,z]}, ...]}, em Gm."""
+        if p is None:
+            return None
+
+        def pos(v):
+            v = [float(n) for n in v]
+            if len(v) != 3 or not all(abs(n) <= 500 for n in v):     # também recusa NaN
+                raise ValueError("posição")
+            return v
+        etapas = [{"de": str(e["de"])[:80], "para": str(e["para"])[:80], "a": pos(e["a"]), "b": pos(e["b"])}
+                  for e in p["etapas"]]
+        if not 1 <= len(etapas) <= 2:
+            raise ValueError("etapas")
+        return {"nome": str(p.get("nome", ""))[:80], "alvo": pos(p["alvo"]), "etapas": etapas}
+
     def configurar(self, c: dict) -> None:
         novo = self._validar(c)
         with self._trava:
-            if {"de", "para", "faixa"} & novo.keys():
-                novo.setdefault("cruzamento", 0)
             sons = any(novo.get(k, self.cfg[k]) != self.cfg[k] for k in ("voz", "som"))
             alvo = any(novo.get(k, self.cfg[k]) != self.cfg[k]
-                       for k in ("ligado", "modo", "de", "para", "faixa", "cruzamento", "distancia_gm"))
+                       for k in ("ligado", "modo", "distancia_gm")) or "ponto" in novo
             self.cfg.update(novo)
-            cfg = ler_config()
-            cfg["saida_quantum"] = self.cfg
-            salvar_config(cfg)
+            self._salvar()
+            if "ponto" in novo:
+                self.etapa, self.aqui, self.concluido = 0, None, False
             if alvo:
                 self._zerar()
         if sons:
             self._preparar()
+
+    def _salvar(self) -> None:
+        cfg = ler_config()
+        cfg["saida_quantum"] = self.cfg
+        salvar_config(cfg)
 
     def _preparar(self) -> None:
         """Monta os sons em segundo plano (a voz do Windows leva alguns segundos na primeira vez)."""
@@ -128,12 +128,14 @@ class SaidaQuantum:
 
         def montar():
             frases = {"prepare": "Prepare para sair do quantum", "saia": "Saia agora!",
-                      "rota": "Rota diferente da escolhida. Sem aviso neste salto."}
+                      "rota": "Rota diferente da escolhida. Sem aviso neste salto.",
+                      "etapa": "Primeiro salto feito. Agora mire no próximo destino e salte de novo."}
             falas = {k: voz.fala(t) for k, t in frases.items()} if com_voz else {}
             curto = voz.bipe(880, 0.12) if com_som else None
             longo = voz.bipe(1320, 0.35) if com_som else None
             partes = {"prepare": (curto, falas.get("prepare")), "tique": (curto,),
-                      "saia": (longo, falas.get("saia")), "rota": (falas.get("rota"),)}
+                      "saia": (longo, falas.get("saia")), "rota": (falas.get("rota"),),
+                      "etapa": (falas.get("etapa"),)}
             sons = {}
             try:
                 for k, ps in partes.items():
@@ -152,11 +154,13 @@ class SaidaQuantum:
         """Ponto escolhido: metros que faltam até o destino quando a nave deve sair."""
         c = self.cfg
         if c["modo"] == "distancia":
-            return {"alvo": c["distancia_gm"], "entra": None, "sai": None, "tamanho": None}
-        tam, cr = cruzamentos(c["de"], c["para"], c["faixa"])
-        if not cr:
+            return {"alvo": c["distancia_gm"], "erro": None, "tamanho": None}
+        p = c["ponto"]
+        if not p or self.concluido:
             return None
-        return {**cr[min(c["cruzamento"], len(cr) - 1)], "tamanho": tam}
+        et = p["etapas"]
+        x = et[self.etapa + 1]["a"] if self.etapa + 1 < len(et) else p["alvo"]
+        return na_rota(self.aqui or et[self.etapa]["a"], et[self.etapa]["b"], x)
 
     # ------------------------------------------------------------ durante o salto
     def _zerar(self) -> None:
@@ -165,6 +169,7 @@ class SaidaQuantum:
         self.restante: float | None = None
         self._amostras: deque = deque(maxlen=40)
         self._dados: set[int] = set()
+        self._vel_max = 0.0
 
     def _avisar(self, som: str, titulo: str = "", detalhe: str = "", segundos: float = 2.0) -> None:
         if som in self._sons:
@@ -186,7 +191,7 @@ class SaidaQuantum:
                 self._fim(alvo)
             if not self._amostras:
                 tam = alvo["tamanho"]
-                if tam and abs(restante / GM - tam) > tam * TOLERANCIA_ROTA:
+                if tam and abs(restante / GM - tam) > max(FOLGA_ROTA, tam * TOLERANCIA_ROTA):
                     self.fase = "rota_diferente"
                     self._avisar("rota", "Rota diferente da escolhida", "sem aviso neste salto", 4)
                 else:
@@ -201,6 +206,7 @@ class SaidaQuantum:
             if t1 <= t0 or r0 <= r1:
                 return
             vel = (r0 - r1) / (t1 - t0)
+            self._vel_max = max(self._vel_max, vel)
             self.falta_s = (r1 - ponto) / vel - (agora - t1) - self.cfg["antecedencia_s"]
             novos = [s for s in CONTAGEM if self.falta_s <= s and s not in self._dados]
             if not novos:
@@ -216,11 +222,30 @@ class SaidaQuantum:
                 self._avisar("tique", str(s), "sair do quantum", 1)
 
     def _fim(self, alvo: dict | None) -> None:
+        c, feita = self.cfg, False
         if alvo and self.fase in ("contando", "avisado") and self.restante is not None:
             r = self.restante / GM
-            self.ultimo = {"restante_gm": r, "alvo_gm": alvo["alvo"], "avisou": self.fase == "avisado",
-                           "dentro": None if alvo["entra"] is None else alvo["sai"] <= r <= alvo["entra"]}
+            self.ultimo = {"restante_gm": r, "alvo_gm": alvo["alvo"], "avisou": self.fase == "avisado", "distancia_gm": None}
+            if c["modo"] == "ponto":
+                et = c["ponto"]["etapas"][self.etapa]
+                a, b, tam = self.aqui or et["a"], et["b"], alvo["tamanho"]
+                self.aqui = [b[i] + (a[i] - b[i]) * r / tam for i in range(3)]
+                self.ultimo["distancia_gm"] = math.dist(self.aqui, c["ponto"]["alvo"])
+                if abs(r - alvo["alvo"]) <= PERTO_DO_PONTO:      # senão a pessoa parou no caminho: a etapa continua
+                    feita = True
+                    if self.etapa + 1 < len(c["ponto"]["etapas"]):
+                        self.etapa += 1
+                    else:
+                        self.concluido = True
+            if 0.005 < self._vel_max / GM < 5:
+                c["vel_gm_s"] = round(self._vel_max / GM, 4)
+                try:
+                    self._salvar()
+                except OSError:
+                    pass
         self._zerar()
+        if feita and not self.concluido:
+            self._avisar("etapa", "Mire em " + c["ponto"]["etapas"][self.etapa]["para"], "e salte de novo", 6)
 
     def _laco(self) -> None:
         while True:
@@ -248,8 +273,7 @@ class SaidaQuantum:
 
     def estado(self) -> dict:
         with self._trava:
-            c = dict(self.cfg)
-            cr = cruzamentos(c["de"], c["para"], c["faixa"])[1] if c["modo"] == "rota" else []
-            return {"cfg": c, "alvo": self.alvo(), "cruzamentos": cr, "fase": self.fase, "falta_s": self.falta_s,
+            return {"cfg": dict(self.cfg), "alvo": self.alvo(), "etapa": self.etapa, "aqui": self.aqui,
+                    "concluido": self.concluido, "fase": self.fase, "falta_s": self.falta_s,
                     "restante_gm": None if self.restante is None else self.restante / GM,
                     "ultimo": self.ultimo, "tem_voz": self.tem_voz}

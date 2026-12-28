@@ -410,12 +410,12 @@ def _handler(painel: Painel):
                     return self._json(400, {"erro": f"pedido inválido: {e}"})
             if u.path == "/api/saida-quantum":
                 try:
-                    n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                    n = min(int(self.headers.get("Content-Length") or 0), 8192)
                     c = json.loads(self.rfile.read(n) or b"{}")
                     painel.saida.configurar(c)
                     if c.get("testar"):
                         painel.saida.testar()
-                except (ValueError, TypeError, AttributeError) as e:
+                except (ValueError, TypeError, AttributeError, KeyError) as e:
                     return self._json(400, {"erro": f"pedido inválido: {e}"})
                 return self._json(200, painel.saida.estado())
             if u.path == "/api/scanner":

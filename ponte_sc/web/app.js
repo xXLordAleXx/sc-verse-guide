@@ -4,6 +4,7 @@
 const TABS=[
  {id:"inicio",n:"Início",c:"#5ad1d6"},
  {id:"aovivo",n:"Ao vivo",c:"#5fcf8f"},
+ {id:"naves",n:"Naves",c:"#e2b85c"},
  {id:"mineracao",n:"Mineração",c:"#c77ddb"},
  {id:"salvage",n:"Salvage",c:"#e0805a"},
  {id:"combate",n:"Combate",c:"#ef6b6b"},
@@ -24,7 +25,7 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 let ship=ls("vg-ship")||"prospector", svShip=ls("vg-sv")||"vulture", cbShip=ls("vg-cb")||"gladius", cbModo="Todos", cbSub="naves", trShip=ls("vg-tr")||"c2-hercules", trSub="mapa", trSort=[2,-1], fpSub="loadouts", msSub="todas", cbCat="";
 let CAT=null, catErro="", msF={q:"",tipo:"",sis:"",leg:"",cx:false};
 let UPD=null; // aviso de versão nova (catalogo/atualizacao.json)
-let newsCat="Tudo", sortK=2, sortD=-1, mSub="naves", svSub="naves";
+let nvShip=ls("vg-nv")||"titan", nvGrupo="", nvModo="", nvDet="", newsCat="Tudo", sortK=2, sortD=-1, mSub="naves", svSub="naves";
 
 // ---------- estado ao vivo (Ponte SC)
 const LIVE={servidor:null,token_ok:false,conectado:false,nave:"",classe:"",detectada:null,uec:null};
@@ -111,7 +112,7 @@ function ljAbrir(k){ljAberto=k;const e=typeof k==="object"?k:LJk[k],md=document.
       if(d.loja)h+=`<p class="note">Também existe na <a href="${esc(d.loja)}" target="_blank" rel="noopener">loja oficial da RSI</a> (dinheiro real, opcional${d.c?"; dá para comprar no jogo com aUEC":""}). Novo jogador? Use o código de indicação <b>${REF}</b> ao criar a conta e ganhe bônus.</p>`}
     h+=`<p class="note ljfonte">Dados da comunidade · <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX Corp</a> · atualizado em ${esc((d.d||LJ.gerado||"").split(" ")[0].split("-").reverse().join("/"))}. Os preços mudam: confira no terminal.</p>`}
   cx.innerHTML=h;md.hidden=false}
-async function ljCarregar(){for(const u of["catalogo/lojas.json","dados/lojas.json"]){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){const j=await r.json();if(j&&j.itens){LJ=j;ljIndexar();if(["mineracao","salvage","combate","transporte"].includes(atual))render();return}}}catch(e){}}}
+async function ljCarregar(){for(const u of["catalogo/lojas.json","dados/lojas.json"]){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){const j=await r.json();if(j&&j.itens){LJ=j;ljIndexar();if(["naves","mineracao","salvage","combate","transporte"].includes(atual))render();return}}}catch(e){}}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-lj],[data-ljn],[data-ljsis],[data-ljmais],#ljfechar,#ljmodal");if(!b)return;
   if(b.dataset.ljmais){ljTudo=true;ljAbrir(ljAberto);return}
   if(b.dataset.ljn){e.stopPropagation();ljSis="";ljTudo=false;ljAbrir({t:"nave",n:b.dataset.ljn});return}
@@ -179,11 +180,13 @@ function salvage(){
    <p class="note">Ferros-velhos e Grim HEX pagam menos, mas não têm segurança: úteis para quem carrega carga ilegal ou tem CrimeStat.</p></section>`}
 
 // ---------- combate
+const corFit=t=>t==="PvP"?"var(--bad)":t==="PvE"?"var(--good)":"var(--hud)";
+const fitCard=f=>`<article class="panel ship"><span class="lv" style="background:color-mix(in srgb,${corFit(f.t)} 22%,transparent);color:${corFit(f.t)}">${esc(f.t)}</span>${f.derivado?` <span class="lv" style="background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)">Sugestão SC Verse Guide</span>`:""}${/^4\./.test(f.v||"")?` <span class="lv" style="background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)" title="O 5.0 mudou dano, escudos e blindagem. Confira no Erkul.">Antes do 5.0</span>`:""}<h3 style="margin-top:8px">${esc(f.nome)}</h3><div class="meta">${f.derivado?`montado por analogia com: ${esc(f.base)}`:`build da comunidade · por ${esc(f.autor)} · salvo no ${esc(f.v)}`}</div>
+     ${fitRows([["Armas",f.armas],...(f.misseis?[["Mísseis",f.misseis]]:[]),["Componentes",f.comp,"escudo · usina · resfriador · radar · quantum · motor de salto"]],1)}<p class="note">${esc(f.nota)}</p></article>`;
 function combate(){
   const C=D.combate,sh=C.naves.find(x=>x.id===cbShip)||C.naves[0];const cat=cbCat&&C.naves.some(n=>n.cat===cbCat)?cbCat:sh.cat;
   const subs=[["naves","Fits por nave"],["armas","Armas do meta"],["dicas","Dicas PvP e PvE"]];
   const fits=sh.fits.filter(f=>cbModo==="Todos"||f.t.includes(cbModo));
-  const cor=t=>t==="PvP"?"var(--bad)":t==="PvE"?"var(--good)":"var(--hud)";
   return `<div class="hero"><div><h1>Combate</h1><p>Fits de naves para PvP e PvE montados pela comunidade, do caça inicial à gunship. Escolha a nave e o tipo de luta.</p>
   <div class="note">Sugestões da comunidade · patch ${esc(C.patch)} · revisado em ${esc(C.revisado)} · ${esc(C.fonte)}</div></div>
   <div class="panel"><h3 style="font-size:18px;color:var(--acc)">Resumo do meta</h3><ul class="kit" style="margin-top:8px">${C.dicas.slice(0,3).map(x=>`<li><span>${esc(x[0])}</span><div>${esc(x[1])}</div></li>`).join("")}</ul></div></div>
@@ -193,12 +196,46 @@ function combate(){
    <div class="meta" style="margin:14px 0 6px">${esc((C.categorias.find(c=>c.id===cat)||{}).n||"")}</div><div class="tier picker" role="group" aria-label="Naves">${C.naves.filter(n=>n.cat===cat).map(x=>`<button data-cship="${x.id}" aria-pressed="${x.id===sh.id}">${esc(x.n)}</button>`).join("")}</div>
    <p class="meta">${esc(sh.m)}</p>${ljBotao(sh.n)}
    <div class="tier" role="group" aria-label="Tipo de luta">${["Todos","PvP","PvE"].map(m=>`<button data-cmodo="${m}" aria-pressed="${cbModo===m}">${m}</button>`).join("")}</div>
-   <div class="ships">${fits.length?fits.map(f=>`<article class="panel ship"><span class="lv" style="background:color-mix(in srgb,${cor(f.t)} 22%,transparent);color:${cor(f.t)}">${esc(f.t)}</span>${f.derivado?` <span class="lv" style="background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)">Sugestão SC Verse Guide</span>`:""}${/^4\./.test(f.v||"")?` <span class="lv" style="background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)" title="O 5.0 mudou dano, escudos e blindagem. Confira no Erkul.">Antes do 5.0</span>`:""}<h3 style="margin-top:8px">${esc(f.nome)}</h3><div class="meta">${f.derivado?`montado por analogia com: ${esc(f.base)}`:`build da comunidade · por ${esc(f.autor)} · salvo no ${esc(f.v)}`}</div>
-     ${fitRows([["Armas",f.armas],["Mísseis",f.misseis],["Componentes",f.comp,"escudo · usina · resfriador · radar · quantum · motor de salto"]],1)}<p class="note">${esc(f.nota)}</p></article>`).join(""):`<p class="note">Sem fit ${esc(cbModo)} para esta nave ainda. Veja "Todos".</p>`}</div>
+   <div class="ships">${fits.length?fits.map(fitCard).join(""):`<p class="note">Sem fit ${esc(cbModo)} para esta nave ainda. Veja "Todos".</p>`}</div>
    <p class="note">Monte e confira no <a href="https://www.erkul.games/browse" target="_blank" rel="noopener">Erkul</a> antes de comprar: energia, preço e onde vender cada peça. Fits marcados "Antes do 5.0" foram salvos no 4.10: o 5.0 mudou dano, escudos e blindagem, então confira antes de comprar. ${esc(C.nota_derivados||"")}</p></section>
   <section ${cbSub!=="armas"?"hidden":""}><h2>Armas do meta</h2>${simpleTable(["Arma","Tipo","Tamanho","Por que aparece nos builds"],C.armas,[],[0])}
    <p class="note">Lista tirada dos builds mais votados do patch no Erkul. Stats e lojas: SPViewer e UEX Corp.</p></section>
   <section ${cbSub!=="dicas"?"hidden":""}><h2>Dicas PvP e PvE</h2><div class="panel">${fitRows(C.dicas)}</div></section>`}
+
+// ---------- naves (história, para que serve e fits, tudo numa página por nave)
+// os fits continuam nos arquivos de cada assunto; naves.json só aponta para eles (ref)
+function navesFits(sh){
+  const r=sh.ref||{};let h="";
+  const cb=(r.combate||[]).flatMap(id=>(D.combate.naves.find(x=>x.id===id)||{fits:[]}).fits).concat(sh.fits||[]);
+  if(cb.length)h+=`<div class="ships">${cb.map(fitCard).join("")}</div>`;
+  const mn=(r.mineracao||[]).map(id=>M().naves.find(x=>x.id===id)).filter(Boolean);
+  if(mn.length){
+    const mo=mn.find(x=>x.id===nvModo)||mn[0],F=fitsDe(mo),G=M().grupos,g=G.find(x=>x.id===nvGrupo)||G[0],f=F[g.id];
+    h+=`${mn.length>1?`<div class="tier" role="group" aria-label="Tripulação">${mn.map(x=>`<button data-nvmodo="${x.id}" aria-pressed="${x.id===mo.id}">${esc(x.n)}</button>`).join("")}</div>`:""}
+    ${mo.kit?`<article class="panel ship gen" style="margin-bottom:14px"><h3>Montagem versátil</h3><div class="meta">Para sair sem alvo definido. Indo atrás de um tipo de minério, escolha abaixo.</div>${fitRows(mo.kit,1)}${mo.kitNote?`<p class="note">${esc(mo.kitNote)}</p>`:""}</article>`:""}
+    <div class="tier" role="group" aria-label="Tipo de minério">${G.map(x=>`<button data-nvgrupo="${x.id}" aria-pressed="${x.id===g.id}">${esc(x.n.split(" · ")[0])}</button>`).join("")}</div>
+    <article class="panel ship${f&&f.na?" na":""}"><h3>${esc(g.n)}</h3><div class="meta">${esc(g.d)}</div><div class="chips">${g.o.map(o=>`<span>${esc(nomePT(o))}</span>`).join("")}</div>${f&&f.na?`<p class="nope">${esc(f.na)}</p>`:fitRows(f,1)}</article>`}
+  const sv=(r.salvage||[]).map(id=>D.salvage.naves.find(x=>x.id===id)).filter(Boolean);
+  h+=sv.map(x=>`<article class="panel ship gen"><h3>Fit de salvage</h3>${fitRows(x.fit,1)}${x.tip?`<div class="tip">${esc(x.tip)}</div>`:""}</article>`).join("");
+  if(r.transporte)h+=`<button class="go nvmapa" data-tship="${esc(r.transporte)}" data-nvmapa="1">Ver o mapa de carga desta nave</button>`;
+  return h||`<p class="note">Ainda sem fit para esta nave.</p>`}
+function naves(){
+  const N=D.naves,sh=N.naves.find(x=>x.id===nvShip)||N.naves[0],lista=N.naves.filter(x=>x.cat===sh.cat);
+  const pr=LJ&&LJ.naves[sh.loja],menor=l=>l&&l.length?Math.min(...l.map(x=>x[0])):null,compra=pr&&menor(pr.c),alug=pr&&menor(pr.a);
+  const ficha=[...sh.ficha,...(compra?[["Compra a partir de",fmt(compra)+" aUEC"]]:[]),...(alug?[["Aluguel de 1 dia a partir de",fmt(alug)+" aUEC"]]:[])];
+  return `<div class="livehead"><h1>Naves</h1><p>Escolha pelo que você quer fazer e veja a história, o melhor uso e os fits de cada nave.</p></div>
+  <div class="catgrid nvcats" role="group" aria-label="Categoria">${N.categorias.map(c=>{const n=N.naves.filter(x=>x.cat===c.id);return n.length?`<button class="catbtn" data-nvcat="${c.id}" aria-pressed="${c.id===sh.cat}"><b>${esc(c.n)}</b><small>${esc(c.d)}</small></button>`:""}).join("")}</div>
+  ${lista.length>1?`<div class="tier picker" role="group" aria-label="Naves">${lista.map(x=>`<button data-nvship="${x.id}" aria-pressed="${x.id===sh.id}">${esc(x.n)}</button>`).join("")}</div>`:""}
+  ${LIVE.detectada&&LIVE.nave&&nvDet===sh.id?`<span class="detect">● Nave detectada no jogo: ${esc(LIVE.nave)}</span>`:""}
+  <article id="nvdet">
+  <div class="panel nvtopo${sh.img?" comfoto":""}"><div class="nvtit"><small>${esc(sh.f)}</small><h2>${esc(sh.n)}</h2><p>${esc(sh.frase)}</p>${ljBotao(sh.loja)}</div>
+   ${sh.img?`<img src="${esc(sh.img)}" alt="${esc(sh.n)}" loading="lazy">`:""}
+   <dl class="nvficha">${ficha.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</dl></div>
+  <div class="nvduas"><section><h2>No que ela se encaixa</h2><div class="panel"><ul class="nvusos">${[...sh.usos].sort((a,b)=>b[1]-a[1]).map(u=>`<li class="u${u[1]}"><b>${esc(u[0])}</b><span class="nvnota"><i aria-hidden="true">${[1,2,3].map(k=>`<em class="${k<=u[1]?"on":""}"></em>`).join("")}</i>${esc(N.notas[u[1]])}</span><p>${esc(u[2])}</p></li>`).join("")}</ul>
+   <p class="nvsim"><b>Ideal para:</b> ${esc(sh.ideal)}</p><p class="nvnao"><b>Escolha outra se:</b> ${esc(sh.evite)}</p></div></section>
+  <section><h2>História</h2><div class="panel nvhist">${sh.historia.map(p=>`<p>${esc(p)}</p>`).join("")}<p class="nvfonte">Fonte: ${sh.fontes.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(" · ")}</p></div></section></div>
+  <section><h2>Fits sugeridos</h2>${navesFits(sh)}</section></article>
+  <p class="note">Patch ${esc(N.patch)} · revisado em ${esc(N.revisado)}. As notas de uso são avaliação do SC Verse Guide. ${esc(N.fonte)}</p>`}
 
 // ---------- transporte (mapa de carga)
 
@@ -629,7 +666,7 @@ function render(){
   {const nav=document.getElementById("tabs"),sel=nav.querySelector("[aria-current]");if(sel&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=sel.offsetLeft-nav.offsetLeft-(nav.clientWidth-sel.offsetWidth)/2}
   if(id!==atual)document.getElementById("scene").innerHTML=scene(id,t.c);
   atual=id;
-  const V={inicio:home,aovivo,mineracao:mining,salvage,combate,transporte,fps,missoes,blueprints};
+  const V={inicio:home,aovivo,naves,mineracao:mining,salvage,combate,transporte,fps,missoes,blueprints};
   document.getElementById("view").innerHTML=V[id]?V[id]():soon(id);
   if(id==="blueprints")bpMeu()}
 
@@ -663,7 +700,9 @@ function detectar(classe){
   const m=acha(M().naves),s=acha(D.salvage.naves),k=acha(D.combate.naves),tr=acha(D.transporte.naves);
   LIVE.detectada=m||s||k||tr||null;
   if(m){ship=m.id}if(s){svShip=s.id}if(k){cbShip=k.id;cbCat=k.cat}if(tr){trShip=tr.id}
-  if((m&&atual==="mineracao")||(s&&atual==="salvage")||(k&&atual==="combate")||(tr&&atual==="transporte"))render()}
+  const nv=D.naves.naves.find(x=>{const q=x.ref||{};return (m&&(q.mineracao||[]).includes(m.id))||(s&&(q.salvage||[]).includes(s.id))||(k&&(q.combate||[]).includes(k.id))||(tr&&q.transporte===tr.id)});
+  nvDet=nv?nv.id:"";if(nv){nvShip=nv.id;nvModo=""}
+  if((nv&&atual==="naves")||(m&&atual==="mineracao")||(s&&atual==="salvage")||(k&&atual==="combate")||(tr&&atual==="transporte"))render()}
 async function sondar(){
   if(location.protocol==="file:"){LIVE.servidor=false;return}
   try{
@@ -693,6 +732,11 @@ document.addEventListener("click",e=>{
   if(b.dataset.trdretry){trdErro="";trdCarregar(true);render();return}
   if(b.dataset.trmodo){trF.modo=b.dataset.trmodo;ls("vg-trmodo",trF.modo);render();return}
   if(b.dataset.trdjogo){trF.manual=false;ls("vg-saldo-man","0");render();return}
+  if(b.dataset.nvcat){const n=D.naves.naves.find(x=>x.cat===b.dataset.nvcat);if(n){nvShip=n.id;nvModo="";ls("vg-nv",nvShip)}render();return}
+  if(b.dataset.nvship){nvShip=b.dataset.nvship;nvModo="";ls("vg-nv",nvShip);render();return}
+  if(b.dataset.nvgrupo){nvGrupo=b.dataset.nvgrupo;render();return}
+  if(b.dataset.nvmodo){nvModo=b.dataset.nvmodo;render();return}
+  if(b.dataset.nvmapa){trShip=b.dataset.tship;ls("vg-tr",trShip);trSub="mapa";location.hash="transporte";return}
   if(b.dataset.tship){trShip=b.dataset.tship;ls("vg-tr",trShip);if(b.dataset.tver)trSub="mapa";render();return}
   if(b.tagName==="TH"&&b.dataset.tk){const k=+b.dataset.tk;trSort=[k,trSort[0]===k?-trSort[1]:(k<2?1:-1)];render();return}
   if(b.dataset.fsub){fpSub=b.dataset.fsub;render();return}
@@ -732,7 +776,7 @@ window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.d
 const carregar0=n=>fetch("dados/"+n+".json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(n);return r.json()});
 // notícias: o app no PC baixa a versão mais nova da internet; sem ele (ou sem internet) usa a cópia que veio junto
 const carregar=n=>n!=="noticias"||location.protocol==="file:"?carregar0(n):fetch("catalogo/noticias.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!Array.isArray(j.noticias))throw 0;return j}).catch(()=>carregar0(n));
-Promise.all(["mineracao","salvage","noticias","em-breve","combate","transporte","fps","missoes","missoes-tipos","assinaturas"].map(carregar)).then(([m,s,n,eb,cb,tr,fp,ms,mt,as])=>{
+Promise.all(["mineracao","salvage","noticias","em-breve","combate","transporte","fps","missoes","missoes-tipos","assinaturas","naves"].map(carregar)).then(([m,s,n,eb,cb,tr,fp,ms,mt,as,nv])=>{D.naves=nv;
   D.assin=as;D.mineracao=m;D.salvage=s;D.noticias=n;D.embreve=eb;D.combate=cb;D.transporte=tr;D.fps=fp;D.missoes=ms;D.mtipos=mt;
   document.getElementById("patch").textContent=m.patch;
   render();sondar();setInterval(sondar,3000);ljCarregar();bpCarregar();setInterval(()=>{if(atual==="blueprints")bpMeu()},8000);updCarregar();setInterval(updCarregar,3*3600e3);

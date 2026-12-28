@@ -1,0 +1,111 @@
+{
+ "patch": "LIVE 5.0",
+ "revisado": "28/12/2026",
+ "fonte": "História: Galactapedia da RSI e Star Citizen Wiki. Fits: os mesmos conferidos no Erkul, no SCMINER e na Wiki para as abas do app.",
+ "_ref": "ref aponta para os fits da nave em combate.json, mineracao.json ou salvage.json e para o mapa em transporte.json; fits só fica aqui quando a nave não está em nenhum deles",
+ "_usos": "[atividade, nota 0..3, por quê]. A nota é avaliação do SC Verse Guide",
+ "notas": ["Não serve", "Quebra um galho", "Boa", "Ótima"],
+ "categorias": [
+  {"id": "inicio", "n": "Para começar", "d": "Baratas e fazem de tudo um pouco"},
+  {"id": "caca", "n": "Caças", "d": "Combate entre naves"},
+  {"id": "bomb", "n": "Bombardeiros", "d": "Contra naves grandes"},
+  {"id": "multi", "n": "Multiuso", "d": "Carga, combate e grupo"},
+  {"id": "mineracao", "n": "Mineração", "d": "Quebrar rocha e vender minério"},
+  {"id": "salvage", "n": "Salvage", "d": "Raspar e desmontar cascos"},
+  {"id": "carga", "n": "Carga", "d": "Transporte e trade"}
+ ],
+ "naves": [
+  {
+   "id": "titan", "cat": "inicio", "n": "Avenger Titan", "f": "Aegis Dynamics", "loja": "Avenger Titan",
+   "ref": {"combate": ["titan"]},
+   "frase": "A primeira nave que luta de verdade e ainda leva carga.",
+   "ficha": [["Tripulação", "1"], ["Carga", "8 SCU"], ["Armas", "1 S4 + 2 S3"], ["Mísseis", "4 S2"]],
+   "usos": [["Caça a recompensas", 3, "O canhão S4 do nariz dá conta dos contratos iniciais"], ["Entregas e carga leve", 2, "8 SCU, com caixas de até 4 SCU"], ["Viagem longa", 2, "Tem cama e acesso aos componentes por dentro"], ["PvP", 1, "Aguenta pouco contra caças dedicados"]],
+   "ideal": "Quem tem uma nave só e quer testar combate e entrega antes de se especializar.",
+   "evite": "Quer viver de carga: 8 SCU enchem rápido.",
+   "historia": ["O Avenger nasceu em 2760 como caça de porta-aviões da Marinha da UEE. Quando chegaram caças mais especializados, ele ganhou uma segunda vida como nave de patrulha policial.", "Na versão Titan, a Aegis tirou boa parte da cabine traseira para abrir um porão de carga. O resultado é um cargueiro leve que mantém as armas e a blindagem do caça original."],
+   "fontes": [["Galactapedia: Titan", "https://robertsspaceindustries.com/galactapedia/article/V7gMyBEKv3-titan"], ["Galactapedia: Avenger", "https://robertsspaceindustries.com/galactapedia/article/ReJanvr73r-avenger"]]
+  },
+  {
+   "id": "gladius", "cat": "caca", "n": "Gladius", "f": "Aegis Dynamics", "loja": "Gladius",
+   "ref": {"combate": ["gladius"]},
+   "frase": "O caça leve mais equilibrado para aprender a lutar.",
+   "ficha": [["Tripulação", "1"], ["Carga", "Sem grade de carga"], ["Armas", "3 S3"], ["Destaque", "Velocidade e manobra"]],
+   "usos": [["PvP", 3, "Ágil e simples de pilotar, boa escola de dogfight"], ["Caça a recompensas", 3, "Três S3 resolvem alvos leves e médios"], ["Escolta", 3, "Foi feita para interceptar e escoltar"], ["Naves grandes", 1, "Falta poder contra a blindagem nova do 5.0"], ["Carga", 0, "Não tem grade de carga"]],
+   "ideal": "Quem quer combate puro, sozinho ou na escolta de um grupo.",
+   "evite": "Precisa ganhar dinheiro com carga ou enfrentar naves grandes.",
+   "historia": ["O primeiro Gladius é de 2579, criado para substituir os interceptadores Stiletto. A Aegis atualizou o projeto várias vezes, do Mark I ao Mark VI atual.", "Com a chegada do F7A Hornet e do F8 Lightning, a Marinha passou a leiloar os Gladius antigos. Os que os civis compram são modelos militares aposentados, sem as armas secretas."],
+   "fontes": [["Star Citizen Wiki: Gladius", "https://starcitizen.tools/Gladius"]]
+  },
+  {
+   "id": "eclipse", "cat": "bomb", "n": "Eclipse", "f": "Aegis Dynamics", "loja": "Eclipse",
+   "ref": {"combate": ["eclipse"]},
+   "frase": "Chega sem ser vista, solta três torpedos e vai embora.",
+   "ficha": [["Tripulação", "1"], ["Carga", "Sem grade de carga"], ["Torpedos", "3 S9"], ["Armas", "2 S2"]],
+   "usos": [["Naves grandes", 3, "Três torpedos S9, a melhor resposta à blindagem do 5.0"], ["Ataque furtivo", 3, "Motores escondidos e armas guardadas no casco"], ["Operação em grupo", 2, "Rende mais com caças segurando a defesa do alvo"], ["Dogfight", 0, "Pouco ágil e só com duas S2"]],
+   "ideal": "Quem joga em grupo e quer derrubar naves grandes.",
+   "evite": "Quer uma nave para o dia a dia ou vai lutar contra caças.",
+   "historia": ["A Eclipse foi encomendada em segredo no governo Coley, por medo de uma nova guerra fria com os Xi'an. O projeto acabou servindo contra os Vanduul: a Marinha perdia gente demais em combate direto com as naves capitais deles.", "Depois de dois anos de testes ela entrou em serviço e somou mais de 36 operações. Só foi liberada para civis em boa situação quando o projeto deixou de ser secreto."],
+   "fontes": [["Star Citizen Wiki: Eclipse", "https://starcitizen.tools/Eclipse"]]
+  },
+  {
+   "id": "cutlass", "cat": "multi", "n": "Cutlass Black", "f": "Drake Interplanetary", "loja": "Cutlass Black",
+   "ref": {"combate": ["cutlass"], "transporte": "cutlass-black"},
+   "frase": "O canivete suíço: carga, combate e espaço para os amigos.",
+   "ficha": [["Tripulação", "Piloto + torreta"], ["Carga", "46 SCU"], ["Armas", "4 S3 do piloto + 2 S3 na torreta"], ["Extra", "Raio trator e rampa para veículo"]],
+   "usos": [["Fazer de tudo", 3, "Cabe carga, veículo e gente na mesma nave"], ["Caça a recompensas", 2, "Melhora muito com alguém na torreta"], ["Carga média", 2, "46 SCU, com caixas de até 16 SCU"], ["Levar a ROC para minerar", 2, "A ROC sobe pela rampa traseira"], ["PvP", 1, "Grande e lenta perto de um caça"]],
+   "ideal": "Quem quer uma nave só para jogar com mais uma ou duas pessoas.",
+   "evite": "Já sabe que vai fazer só uma atividade: uma especializada rende mais.",
+   "historia": ["A Cutlass foi a aposta da Drake para um caça barato que a UEE queria dar às milícias distantes. Perdeu a concorrência para o hoje esquecido Wildcat, e a equipe de Jan Dredge refez o projeto para civis.", "Virou um fenômeno: em cinco anos a Drake era a quinta maior fabricante de naves. Barata, fácil de repor e com porão grande, ela também caiu no gosto de contrabandistas e piratas, e virou a cara deles."],
+   "fontes": [["Star Citizen Wiki: Cutlass Black", "https://starcitizen.tools/Cutlass_Black"]]
+  },
+  {
+   "id": "prospector", "cat": "mineracao", "n": "Prospector", "f": "MISC", "loja": "Prospector",
+   "ref": {"mineracao": ["prospector"]},
+   "frase": "A referência para minerar sozinho.",
+   "ficha": [["Tripulação", "1"], ["Minério", "4 contêineres de 12 SCU"], ["Laser", "1 S1 trocável"], ["Armas", "2 S1"]],
+   "usos": [["Mineração solo", 3, "Um laser S1 trocável, sem depender de ninguém"], ["Minérios duros", 2, "Com Helix I e o módulo certo, nas rochas pequenas e médias"], ["Rochas extremas", 0, "O laser S1 não tem poder: use a MOLE"], ["Combate", 0, "Duas S1 só para se defender"]],
+   "ideal": "Quem quer viver de mineração sem precisar de tripulação.",
+   "evite": "O alvo são rochas grandes ou extremas.",
+   "historia": ["A Prospector saiu do Cold Boot, uma equipe da MISC que recebeu nove Freelancers para transformar no que quisesse. O projeto começou em 2910 com o apelido de \"O Minerador\", e dois protótipos fracassaram antes de dar certo.", "O lançamento foi um desastre para as ações da empresa. Até que Chloe Raznick, dona de uma das primeiras unidades, achou uma jazida enorme em Ferron II, o Filão Chessex. As vendas explodiram em poucos dias."],
+   "fontes": [["Star Citizen Wiki: Prospector", "https://starcitizen.tools/Prospector"]]
+  },
+  {
+   "id": "mole", "cat": "mineracao", "n": "MOLE", "f": "Argo Astronautics", "loja": "MOLE",
+   "ref": {"mineracao": ["mole", "molecrew"]},
+   "frase": "Três lasers S2 para quebrar o que a Prospector não consegue.",
+   "ficha": [["Tripulação", "1 a 4"], ["Minério", "8 contêineres de 12 SCU por vez"], ["Laser", "3 torretas S2"], ["Carga", "32 SCU"]],
+   "usos": [["Mineração em grupo", 3, "Três torretas independentes ou somadas na mesma rocha"], ["Rochas extremas", 3, "Os lasers S2 têm o poder que falta às naves S1"], ["Mineração solo", 2, "Funciona trocando de estação conforme a rocha"], ["Combate", 0, "Armas fixas e pouca blindagem: leve escolta"]],
+   "ideal": "Grupos de até quatro pessoas, ou solo que quer rocha grande.",
+   "evite": "Vai para área perigosa sem escolta.",
+   "historia": ["A Argo começou em 2243 fazendo peças para trens magnéticos. Só virou fabricante de naves industriais séculos depois, com o sucesso das pequenas naves utilitárias MPUV.", "A MOLE estreou na feira aeroespacial IAE de 2949. O nome é a sigla em inglês de \"extrator a laser com vários operadores\", e o lema resume a ideia: muitas mãos deixam o trabalho leve."],
+   "fontes": [["Galactapedia: MOLE", "https://robertsspaceindustries.com/galactapedia/article/0rxZXQBB3a-mole"], ["Star Citizen Wiki: Argo", "https://starcitizen.tools/Argo_Astronautics"]]
+  },
+  {
+   "id": "vulture", "cat": "salvage", "n": "Vulture", "f": "Drake Interplanetary", "loja": "Vulture",
+   "ref": {"salvage": ["vulture"]},
+   "frase": "A referência para fazer salvage sozinho.",
+   "ficha": [["Tripulação", "1"], ["Carga", "12 SCU"], ["Raspagem", "2 cabeças S2"], ["Fratura", "Até uma Mercury Star Runner"]],
+   "usos": [["Salvage solo", 3, "Duas cabeças de raspagem e raio trator na mesma nave"], ["Renda sem combate", 3, "O RMC raspado vende direto, sem refinaria"], ["Cascos grandes", 1, "Raspa, mas enche rápido e não fratura os maiores"], ["Combate", 0, "Fuja: não é nave de luta"]],
+   "ideal": "Quem quer ganhar dinheiro sozinho e com calma.",
+   "evite": "Quer desmontar naves grandes: veja MOTH ou Reclaimer.",
+   "historia": ["Em 2895 o cargueiro Empire Slipper se perdeu numa região cheia de radiação, com metais e obras de arte a bordo. A Drake adaptou um protótipo da Cutlass com braços externos e recuperou a carga em 36 missões, sem ninguém sair da nave.", "O protótipo ficou guardado até o salvage virar moda, nos anos 2930. Dele nasceu a Vulture, lançada em 2938 com uma procura maior do que a fábrica conseguia atender."],
+   "fontes": [["Star Citizen Wiki: Vulture", "https://starcitizen.tools/Vulture"]]
+  },
+  {
+   "id": "c2", "cat": "carga", "n": "C2 Hercules", "f": "Crusader Industries", "loja": "C2 Hercules Starlifter",
+   "ref": {"transporte": "c2-hercules"},
+   "fits": [
+    {"t": "Defesa", "nome": "C2 Hercules Starlifter 5.0", "autor": "Matthias76", "v": "5.0.0-LIVE.13486822", "armas": "2× M6A (S4) · 2× Deadbolt IV (S4) · 2× M7A (S5)", "misseis": "", "comp": "2× 5CA 'Akura' · 2× TigerLilly · 2× Cryo-Star XL · FullSpec · Erebos · Exodus", "nota": "Misto de laser e balística para se defender na rota. 16 votos no Erkul."},
+    {"t": "Furtivo", "nome": "C2 Stealth", "autor": "Matthias76", "v": "5.0.0-LIVE.13486822", "armas": "4× Deadbolt IV (S4) · 2× Deadbolt V (S5)", "misseis": "", "comp": "2× ARMOR · 2× IonSurge Pro · 2× Cryo-Star XL · FullSpec · Ranger · Exodus", "nota": "Só balística, marcado pelo autor como furtivo e para carga. A munição acaba. 13 votos no Erkul."}
+   ],
+   "frase": "Porão enorme, com rampa na frente e atrás.",
+   "ficha": [["Tripulação", "Piloto + torretas"], ["Carga", "696 SCU"], ["Armas", "2 S5 + 4 S4"], ["Extra", "Leva até tanques"]],
+   "usos": [["Trade de grande volume", 3, "696 SCU, com caixas de até 32 SCU"], ["Levar veículos", 3, "As duas rampas aceitam até um tanque Nova"], ["Missões de carga", 3, "Cabem vários contratos na mesma viagem"], ["Combate", 1, "Consegue se defender, mas é alvo grande"], ["Primeira nave", 0, "Cara, e um porão cheio perdido pesa no bolso"]],
+   "ideal": "Quem já tem capital e quer viver de carga ou mover veículos do grupo.",
+   "evite": "Ainda não tem saldo para encher o porão.",
+   "historia": ["A C2 é a versão civil da família Hercules, que a Crusader criou com estrutura de padrão militar. Ela troca um pouco das armas por muito mais espaço de carga.", "Virou padrão entre equipes de corrida, construtoras, mineradoras e até turnês de shows. A Hercules foi a primeira nave do jogo pensada para carregar tanques."],
+   "fontes": [["Galactapedia: C2 Hercules", "https://robertsspaceindustries.com/galactapedia/article/0QxYEKvorl-c2-hercules"], ["Star Citizen Wiki: C2 Hercules", "https://starcitizen.tools/C2_Hercules_Starlifter"]]
+  }
+ ]
+}

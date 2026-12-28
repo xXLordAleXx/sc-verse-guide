@@ -50,6 +50,34 @@ def _portas(v) -> list[int]:
     return [int(v)]
 
 
+class SemTelemetria:
+    """Ocupa o lugar da Telemetria quando não há jogo (ou o exe não traz o serviço): os guias abrem mesmo assim."""
+    conectado = False
+    precisa_senha = False
+    fps = 0.0
+    endereco = ""
+
+    def __init__(self, motivo: str):
+        self.erro = motivo
+        self.servicos: list[str] = []
+        self.eventos: list[tuple[float, str]] = []
+        self._metodos: dict = {}
+
+    def iniciar(self) -> None:
+        pass
+
+    parar = iniciar
+
+    def ultimo(self) -> tuple[None, float, int]:
+        return None, 0.0, 0
+
+    def listar_acoes(self) -> list[dict]:
+        return []
+
+    def acionar(self, acao: str, segurar_ms: int | None = None) -> dict:
+        return {"status": "SEM_SUPORTE"}
+
+
 class Telemetria:
     def __init__(self, fds, porta, host: str = "127.0.0.1", senha=None):
         """porta: número, lista de portas ou função que devolve um dos dois (relida a cada reconexão).

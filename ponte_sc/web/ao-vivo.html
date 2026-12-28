@@ -255,6 +255,12 @@
   .refped .acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.refped .acoes button{padding:5px 10px;font-size:12px}
   .refped .acoes button.x{border-color:var(--linha);color:var(--mu)}
   .refbarra{height:5px;background:rgba(255,195,90,.15)}.refbarra i{display:block;height:100%;background:var(--wa)}
+  /* ----- aviso de saída do quantum */
+  #cinturao [hidden]{display:none!important}
+  .sqplaca{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border:1px solid var(--linha);padding:12px 14px;margin-top:12px}
+  .sqplaca b{font-size:34px;color:var(--holo);font-variant-numeric:tabular-nums}
+  .sqplaca.perto{border-color:var(--wa)}.sqplaca.perto b{color:var(--wa)}
+  .sqplaca.ja{border-color:var(--ok);background:rgba(95,240,168,.12)}.sqplaca.ja b{color:var(--ok)}
 </style>
 </head>
 <body>
@@ -272,6 +278,7 @@
   <button data-aba="mapa">Mapa</button>
   <button data-aba="jogadores">Jogadores</button>
   <button data-aba="minerios">Minérios</button>
+  <button data-aba="cinturao">Cinturão</button>
   <button data-aba="refino" id="abarefino">Refino</button>
   <button data-aba="bruto">Dados brutos</button>
 </nav>
@@ -368,6 +375,26 @@
   <p class="mnota">Amarelo = refinando. Verde = pronto: quando o tempo acaba ou quando o jogo avisa "Refinery Work Order has been Completed" naquela estação (o app lê esse aviso no Game.log). O jogo não grava o minério nem o tempo quando você faz o pedido, por isso a anotação é sua. Fica guardado só no seu PC.</p></section>
   <section class="holo largo"><h2>Meus pedidos <small id="refresumo"></small></h2><div id="reflista" class="reflista"><div class="vazio">nenhum pedido ainda</div></div>
   <div class="refbts"><button id="reflimpar" hidden>Apagar os já coletados</button></div></section></main>
+<main id="cinturao" class="oculto"><section class="holo largo"><h2>Aviso de saída do quantum <small>para parar no cinturão, que não tem marcação no mapa</small></h2>
+  <div class="onestado"><button id="sqligar">…</button><small id="sqvoz"></small></div>
+  <div class="scopcoes">
+    <label><input type="checkbox" data-sq="voz"> Voz</label>
+    <label><input type="checkbox" data-sq="som"> Bipes</label>
+    <label><input type="checkbox" data-sq="tela"> Texto na tela do jogo</label>
+  </div>
+  <div class="refform">
+    <label>Ponto de saída<select data-sq="modo"><option value="rota">Aaron Halo (Stanton)</option><option value="distancia">Distância que eu escolher</option></select></label>
+    <label class="sqrota">Saindo de<select data-sq="de"></select></label>
+    <label class="sqrota">Destino do salto<select data-sq="para"></select></label>
+    <label class="sqrota">Faixa do cinturão<select data-sq="faixa"></select></label>
+    <label class="sqrota" id="sqcruz">Passagem<select data-sq="cruzamento"></select></label>
+    <label class="sqdist">Sair quando faltarem (Gm)<input data-sq="distancia_gm" type="number" min="0.01" max="500" step="0.01"></label>
+    <label>Avisar antes (segundos)<input data-sq="antecedencia_s" type="number" min="0" max="5" step="0.1"></label>
+  </div>
+  <div class="sqplaca" id="sqplaca" aria-live="off"><b id="sqnum" class="num">–</b><span id="sqtxt"></span></div>
+  <div class="refbts"><button id="sqtestar">Testar o aviso</button></div>
+  <p class="mnota" id="sqult"></p>
+  <p class="mnota">O app só avisa: quem sai do quantum é você, porque a CIG proíbe que um programa aperte sozinho. O som sai no PC. O aviso conta até o meio da faixa; se você costuma passar do ponto, aumente "Avisar antes". 1 Gm = 1 milhão de km. O texto na tela precisa do jogo em "Janela sem bordas". Faixas do cinturão: scminer.rocks.</p></section></main>
 <main id="bruto" class="oculto"><section class="holo acoes"><pre id="json">–</pre></section></main>
 <div id="msg"></div>
 <script>
@@ -1083,10 +1110,53 @@ document.addEventListener('click', async e => {
   else if (b.dataset.refrem){ const id = +b.dataset.refrem; if (refArmado===id){ refArmado = null; refPost({remover: id}); } else { refArmado = id; refPintar(); setTimeout(()=>{ if (refArmado===id){ refArmado = null; refPintar(); } }, 3000); } }
 });
 refForm(null); refGet(); setInterval(refGet, 15000); setInterval(refPintar, 1000);
+// ---------- aviso de saída do quantum (cinturão)
+let sqTimer = 0, sqDados = null;
+const gm = n => fmt(n, n < 1 ? 3 : 2) + ' Gm';
+async function sqAbrir(){
+  if (!sqDados){
+    try { sqDados = await (await fetch('dados/rotas-cinturao.json')).json(); } catch(e){ return; }
+    const grupos = [...new Set(sqDados.pontos.map(p=>p.grupo))];
+    const op = grupos.map(g=>`<optgroup label="${esc(g)}">${sqDados.pontos.filter(p=>p.grupo===g).map(p=>`<option>${esc(p.nome)}</option>`).join('')}</optgroup>`).join('');
+    document.querySelectorAll('[data-sq=de],[data-sq=para]').forEach(s=>s.innerHTML=op);
+    document.querySelector('[data-sq=faixa]').innerHTML = sqDados.faixas.map(f=>`<option value="${f.n}">Faixa ${f.n}${f.densidade===100?' (a mais densa)':` (densidade ${f.densidade}%)`}</option>`).join('');
+  }
+  sqGet();
+}
+function sqPintar(d){
+  const c = d.cfg, a = d.alvo, rota = c.modo==='rota';
+  $('sqligar').textContent = c.ligado ? 'Aviso LIGADO · desligar' : 'Aviso desligado · ligar'; $('sqligar').classList.toggle('sel', c.ligado);
+  $('sqvoz').textContent = c.voz && d.tem_voz===false ? 'O Windows deste PC não tem voz em português, então só os bipes tocam. Para instalar: Configurações > Hora e idioma > Fala.' : '';
+  document.querySelectorAll('.sqrota').forEach(x=>x.hidden=!rota); document.querySelectorAll('.sqdist').forEach(x=>x.hidden=rota);
+  const cz = document.querySelector('[data-sq=cruzamento]'), hz = d.cruzamentos.map((x,i)=>`<option value="${i}">${i+1}ª, faltando ${gm(x.alvo)}</option>`).join('');
+  if (cz.dataset.h !== hz){ cz.dataset.h = hz; cz.innerHTML = hz; }
+  $('sqcruz').hidden = !rota || d.cruzamentos.length < 2;
+  document.querySelectorAll('[data-sq]').forEach(e=>{ if (e===document.activeElement) return; if (e.type==='checkbox') e.checked=!!c[e.dataset.sq]; else e.value=c[e.dataset.sq]; });
+  const f = d.fase, p = $('sqplaca'), t = d.falta_s;
+  p.classList.toggle('ja', f==='avisado'); p.classList.toggle('perto', f==='contando' && t!==null && t<=10);
+  $('sqnum').textContent = f==='avisado' ? 'SAIA AGORA' : f==='contando' && t!==null ? fmt(Math.max(0,t),1)+' s' : a ? gm(a.alvo) : '–';
+  $('sqtxt').textContent = !a ? 'Essa rota não passa por essa faixa. Troque a faixa, a origem ou o destino.'
+    : f==='rota_diferente' ? 'Este salto tem outro tamanho, então não é a rota escolhida. Sem aviso agora.'
+    : f==='passou' ? 'Este salto já passou do ponto.'
+    : f==='contando' ? `faltam ${gm(d.restante_gm)} até o destino; sair em ${gm(a.alvo)}`
+    : f==='avisado' ? `faltam ${gm(d.restante_gm)} até o destino`
+    : 'é quanto deve faltar até o destino na hora de sair' + (a.entra!==null ? ` (dentro da faixa de ${gm(a.entra)} até ${gm(a.sai)})` : '') + (c.ligado ? '. Pronto: é só iniciar o salto.' : '. Ligue o aviso para usar.');
+  const u = d.ultimo;
+  $('sqult').textContent = u ? `Última vez: o salto terminou com ${gm(u.restante_gm)} restantes` + (u.dentro===null ? `, para um ponto em ${gm(u.alvo_gm)}.` : u.dentro ? ', dentro da faixa.' : u.restante_gm<u.alvo_gm ? ', depois da faixa.' : ', antes da faixa.') : '';
+}
+async function sqGet(){ try { const r = await fetch('/api/saida-quantum',{headers:{'X-Token':T}}); if (r.ok) sqPintar(await r.json()); } catch(e){} }
+async function sqPost(c){
+  try { const r = await fetch('/api/saida-quantum',{method:'POST',headers:{'Content-Type':'application/json','X-Token':T},body:JSON.stringify(c)});
+    const d = await r.json(); if (r.ok) sqPintar(d); else toast('valor inválido'); } catch(e){ toast('sem resposta do app'); }
+}
+$('cinturao').addEventListener('change', ev => { const e = ev.target.closest('[data-sq]'); if (!e) return;
+  const k = e.dataset.sq; sqPost({[k]: e.type==='checkbox' ? e.checked : e.type==='number' ? parseFloat(e.value) : ['faixa','cruzamento'].includes(k) ? +e.value : e.value}); });
+$('sqligar').onclick = () => sqPost({ligado: !$('sqligar').classList.contains('sel')});
+$('sqtestar').onclick = () => sqPost({testar: true});
 // ---------- abas
 document.querySelectorAll('#abas button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#abas button').forEach(x=>x.classList.toggle('sel', x===b));
-  for (const id of ['painel','scanner','acoes','mapa','jogadores','minerios','refino','bruto']) $(id).classList.toggle('oculto', id!==b.dataset.aba);
+  for (const id of ['painel','scanner','acoes','mapa','jogadores','minerios','cinturao','refino','bruto']) $(id).classList.toggle('oculto', id!==b.dataset.aba);
   $('alertas').classList.toggle('oculto', b.dataset.aba!=='painel');
   document.body.classList.toggle('modo-acoes', b.dataset.aba==='acoes');
   if (b.dataset.aba!=='acoes' && cheia) telaCheia();
@@ -1095,9 +1165,10 @@ document.querySelectorAll('#abas button').forEach(b => b.onclick = () => {
   clearInterval(jogTimer); if (b.dataset.aba==='jogadores'){ jogCarregar(); jogTimer=setInterval(jogCarregar,10000); }
   if (b.dataset.aba==='scanner') scGet();
   clearInterval(mhTimer); if (b.dataset.aba==='minerios'){ mhGet(); mhTimer=setInterval(mhGet,8000); }
+  clearInterval(sqTimer); if (b.dataset.aba==='cinturao'){ sqAbrir(); sqTimer=setInterval(sqGet,250); }
   if (b.dataset.aba==='refino'){ refGet(); refPintar(); }
 });
-if (['scanner','acoes','mapa','jogadores','minerios','refino'].includes(P.get('aba'))) document.querySelector(`#abas button[data-aba=${P.get('aba')}]`).click();
+if (['scanner','acoes','mapa','jogadores','minerios','cinturao','refino'].includes(P.get('aba'))) document.querySelector(`#abas button[data-aba=${P.get('aba')}]`).click();
 conectar();
 scGet(); setInterval(scGet, 1200);
 </script>

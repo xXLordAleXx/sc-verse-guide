@@ -1,0 +1,22 @@
+name: teste-voz-temporario
+on: { push: { branches: [claude/project-thread-skbajj] } }
+permissions: { contents: read }
+jobs:
+  t:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - shell: python
+        env: { PYTHONIOENCODING: utf-8 }
+        run: |
+          import sys, time; sys.path.insert(0, ".")
+          from ponte_sc import voz
+          print("pt-BR:", voz.fala("Saia agora!"))
+          voz._PS = voz._PS.replace("pt-BR", "en-US")
+          t = time.time(); f = voz.fala("Preparação 'teste' número um"); print("en-US:", f and len(f) / voz.TAXA, "s, levou", time.time() - t)
+          assert f
+          a = voz.salvar("x", voz.bipe(880, .1), f); print(a, a.stat().st_size); voz.tocar(a); time.sleep(1)
+          import winsound
+          winsound.PlaySound(str(a), winsound.SND_FILENAME | winsound.SND_NODEFAULT) if False else None

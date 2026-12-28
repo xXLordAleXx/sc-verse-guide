@@ -21,6 +21,7 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   GET  /api/scanner    Scanner unificado (mineração + nomes): estado dos dois leitores
   POST /api/scanner    {"ativo", "minerio", "nomes", "leve", "so_jogo", "sobrepor", "sobrepor_s", "testar_aviso"}
   GET  /api/refino     pedidos de refino anotados (POST {"novo"|"editar"|"coletado"|"remover"|"limpar_coletados"})
+  GET  /api/saida-quantum  aviso de saída do quantum: opções e contagem (POST muda as opções; {"testar": true})
   GET  /api/minerios   histórico de minérios lidos (com o lugar); POST {"remover": t} | {"limpar": true}
   GET  /api/ocr        leitor de assinatura (estado); POST /api/ocr {"ativo", "regiao", "monitor"}
   GET  /api/ocr/tela.jpg | /api/ocr/previa.png   print da tela / do recorte lido
@@ -48,6 +49,7 @@ from .noticias import noticias
 from .atualizacao import atualizacao
 from . import jogadores
 from .ocr import leitor, leitor_nomes, scanner, testar_sobreposicao
+from .saida_quantum import SaidaQuantum
 
 WEB = Path(__file__).parent / "web"
 CATALOGO = json.loads((WEB / "acoes_ptbr.json").read_text(encoding="utf-8"))
@@ -92,6 +94,8 @@ class Painel:
                     "distancia_m": 0.0, "mortes": 0, "derrubado": 0, "renasceu": 0}
         self._st_t = 0.0
         self._st_ev = 0.0
+        self.saida = SaidaQuantum(tele)        # aviso de saída do quantum (só avisa, nunca aperta nada)
+        self.saida.iniciar()
 
     def acoes(self) -> list[dict]:
         with self._trava:
@@ -320,6 +324,8 @@ def _handler(painel: Painel):
             if u.path == "/api/refino":
                 from . import refino
                 return self._json(200, refino.lista())
+            if u.path == "/api/saida-quantum":
+                return self._json(200, painel.saida.estado())
             if u.path == "/api/minerios":
                 from . import achados
                 return self._json(200, {"lista": achados.lista()})
@@ -388,6 +394,16 @@ def _handler(painel: Painel):
                     return self._json(200, refino.alterar(c))
                 except (ValueError, TypeError, AttributeError, KeyError) as e:
                     return self._json(400, {"erro": f"pedido inválido: {e}"})
+            if u.path == "/api/saida-quantum":
+                try:
+                    n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                    c = json.loads(self.rfile.read(n) or b"{}")
+                    painel.saida.configurar(c)
+                    if c.get("testar"):
+                        painel.saida.testar()
+                except (ValueError, TypeError, AttributeError) as e:
+                    return self._json(400, {"erro": f"pedido inválido: {e}"})
+                return self._json(200, painel.saida.estado())
             if u.path == "/api/scanner":
                 try:
                     n = min(int(self.headers.get("Content-Length") or 0), 4096)

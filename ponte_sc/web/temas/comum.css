@@ -1,0 +1,49 @@
+/* Peças dos temas que têm a mesma estrutura nos três: figura da nave, palco do Ao vivo e janela Aparência. */
+.logo b{margin-left:.24em}
+nav#abas button{box-shadow:none!important;text-shadow:none!important}
+.vgfig{position:relative;margin:0 0 14px;display:grid;gap:4px}
+.vgfig .vgimg{display:grid;place-items:center;min-height:180px}
+.vgfig .vgimg>*{display:block;max-width:100%;max-height:260px;width:auto;height:auto;transition:opacity .25s}
+.vgfig.carregando .vgimg>*{opacity:.35}
+.vgfig figcaption{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;justify-content:center;text-align:center}
+.vgfig figcaption b{font-size:20px}
+.vgfig figcaption small{color:var(--mu,var(--mute));font-size:12px}
+.vgfig.ilustra .vgimg>*{opacity:.55}
+.nvficha dd{font-family:inherit}
+:is(.hero,.nvtit) .vgfig .vgimg{min-height:120px}
+.nvtit .vgfig{margin:0}
+:is(.hero,.nvtit) .vgfig .vgimg>*{max-height:190px}
+:is(.hero,.nvtit) .vgfig figcaption b{display:none}
+.vgpalco .vgfig{margin:0}
+.vgpalco .vgimg{min-height:260px}
+.vgpalco .vgimg>*{max-height:330px}
+.vgpalco .vgfig.parada .vgimg>*{opacity:.5}
+@media(min-width:1000px){
+ main#painel:not(.oculto){grid-template-columns:repeat(12,minmax(0,1fr))}
+ #painel>.holo{grid-column:span 4}
+ #painel>.holo:nth-child(1),#painel>.holo:nth-child(5){grid-column:span 3;order:-3}
+ #painel>.holo:nth-child(5){order:-1}
+ #painel>.vgpalco{grid-column:span 6;order:-2;align-self:stretch}
+ #painel>.holo:nth-child(1) .mostr{grid-template-columns:minmax(0,1fr)}
+ #painel>.holo:nth-child(1) .mini{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #painel>.holo:nth-child(1) .mini span{font-size:16px!important;white-space:nowrap}
+ #painel>.holo:nth-child(1) .mini div{padding-left:6px}
+ #painel .aneis{grid-template-columns:repeat(2,1fr)}
+ #painel>.holo:nth-child(1) .barra{grid-template-columns:78px 1fr 44px}
+}
+@media(max-width:700px){.vgpalco{order:-1}.vgpalco .vgimg{min-height:170px}.vgpalco .vgimg>*{max-height:210px}}
+.cfgcaixa{max-width:460px;max-height:92vh;overflow:auto}
+.cfgtemas{display:grid;gap:8px;margin:14px 0}
+.cfgtemas button{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:10px 12px;min-height:64px;background:transparent;border:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer;border-radius:inherit}
+.cfgtemas button:hover{border-color:var(--mute)}
+.cfgtemas button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.cfgtemas i{flex:none;display:flex;align-items:flex-end;gap:4px;width:64px;height:42px;padding:6px;border:1px solid rgb(255 255 255 / .22)}
+.cfgtemas u{display:block;flex:1;height:60%}.cfgtemas u:first-child{height:100%}
+.cfgtemas small,.cfgchk small{display:block;color:var(--mute);font-size:13px}
+.cfgchk{display:flex;gap:12px;align-items:flex-start;padding-top:14px;border-top:1px solid var(--line);cursor:pointer}
+.cfgchk input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc)}
+#cfgbtn{white-space:nowrap}
+/* painel ao vivo aberto sozinho (celular, segunda tela): fundo e cabeçalho do tema */
+body:has(#painel):not(.embed){background:var(--bg)}
+body:has(#painel):not(.embed)>header{background:var(--bg)}
+body:has(#painel){padding-left:0!important} /* o menu lateral só existe no guia */

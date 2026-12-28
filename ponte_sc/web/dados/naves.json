@@ -1,7 +1,7 @@
 {
  "patch": "LIVE 5.0",
  "revisado": "28/12/2026",
- "fonte": "História: Galactapedia da RSI e Star Citizen Wiki. Fits: os mesmos conferidos no Erkul, no SCMINER e na Wiki para as abas do app.",
+ "fonte": "História: Galactapedia da RSI e Star Citizen Wiki. Fotos: Star Citizen Wiki, imagens do jogo © Cloud Imperium. Fits: os mesmos conferidos no Erkul, no SCMINER e na Wiki para as abas do app.",
  "_ref": "ref aponta para os fits da nave em combate.json, mineracao.json ou salvage.json e para o mapa em transporte.json; fits só fica aqui quando a nave não está em nenhum deles",
  "_usos": "[atividade, nota 0..3, por quê]. A nota é avaliação do SC Verse Guide",
  "notas": ["Não serve", "Quebra um galho", "Boa", "Ótima"],
@@ -16,7 +16,7 @@
  ],
  "naves": [
   {
-   "id": "titan", "cat": "inicio", "n": "Avenger Titan", "f": "Aegis Dynamics", "loja": "Avenger Titan",
+   "id": "titan", "img": "dados/naves/titan.jpg", "cat": "inicio", "n": "Avenger Titan", "f": "Aegis Dynamics", "loja": "Avenger Titan",
    "ref": {"combate": ["titan"]},
    "frase": "A primeira nave que luta de verdade e ainda leva carga.",
    "ficha": [["Tripulação", "1"], ["Carga", "8 SCU"], ["Armas", "1 S4 + 2 S3"], ["Mísseis", "4 S2"]],
@@ -27,7 +27,7 @@
    "fontes": [["Galactapedia: Titan", "https://robertsspaceindustries.com/galactapedia/article/V7gMyBEKv3-titan"], ["Galactapedia: Avenger", "https://robertsspaceindustries.com/galactapedia/article/ReJanvr73r-avenger"]]
   },
   {
-   "id": "gladius", "cat": "caca", "n": "Gladius", "f": "Aegis Dynamics", "loja": "Gladius",
+   "id": "gladius", "img": "dados/naves/gladius.jpg", "cat": "caca", "n": "Gladius", "f": "Aegis Dynamics", "loja": "Gladius",
    "ref": {"combate": ["gladius"]},
    "frase": "O caça leve mais equilibrado para aprender a lutar.",
    "ficha": [["Tripulação", "1"], ["Carga", "Sem grade de carga"], ["Armas", "3 S3"], ["Destaque", "Velocidade e manobra"]],
@@ -38,7 +38,7 @@
    "fontes": [["Star Citizen Wiki: Gladius", "https://starcitizen.tools/Gladius"]]
   },
   {
-   "id": "eclipse", "cat": "bomb", "n": "Eclipse", "f": "Aegis Dynamics", "loja": "Eclipse",
+   "id": "eclipse", "img": "dados/naves/eclipse.jpg", "cat": "bomb", "n": "Eclipse", "f": "Aegis Dynamics", "loja": "Eclipse",
    "ref": {"combate": ["eclipse"]},
    "frase": "Chega sem ser vista, solta três torpedos e vai embora.",
    "ficha": [["Tripulação", "1"], ["Carga", "Sem grade de carga"], ["Torpedos", "3 S9"], ["Armas", "2 S2"]],
@@ -49,7 +49,7 @@
    "fontes": [["Star Citizen Wiki: Eclipse", "https://starcitizen.tools/Eclipse"]]
   },
   {
-   "id": "cutlass", "cat": "multi", "n": "Cutlass Black", "f": "Drake Interplanetary", "loja": "Cutlass Black",
+   "id": "cutlass", "img": "dados/naves/cutlass.jpg", "cat": "multi", "n": "Cutlass Black", "f": "Drake Interplanetary", "loja": "Cutlass Black",
    "ref": {"combate": ["cutlass"], "transporte": "cutlass-black"},
    "frase": "O canivete suíço: carga, combate e espaço para os amigos.",
    "ficha": [["Tripulação", "Piloto + torreta"], ["Carga", "46 SCU"], ["Armas", "4 S3 do piloto + 2 S3 na torreta"], ["Extra", "Raio trator e rampa para veículo"]],
@@ -60,7 +60,7 @@
    "fontes": [["Star Citizen Wiki: Cutlass Black", "https://starcitizen.tools/Cutlass_Black"]]
   },
   {
-   "id": "prospector", "cat": "mineracao", "n": "Prospector", "f": "MISC", "loja": "Prospector",
+   "id": "prospector", "img": "dados/naves/prospector.jpg", "cat": "mineracao", "n": "Prospector", "f": "MISC", "loja": "Prospector",
    "ref": {"mineracao": ["prospector"]},
    "frase": "A referência para minerar sozinho.",
    "ficha": [["Tripulação", "1"], ["Minério", "4 contêineres de 12 SCU"], ["Laser", "1 S1 trocável"], ["Armas", "2 S1"]],
@@ -71,7 +71,7 @@
    "fontes": [["Star Citizen Wiki: Prospector", "https://starcitizen.tools/Prospector"]]
   },
   {
-   "id": "mole", "cat": "mineracao", "n": "MOLE", "f": "Argo Astronautics", "loja": "MOLE",
+   "id": "mole", "img": "dados/naves/mole.jpg", "cat": "mineracao", "n": "MOLE", "f": "Argo Astronautics", "loja": "MOLE",
    "ref": {"mineracao": ["mole", "molecrew"]},
    "frase": "Três lasers S2 para quebrar o que a Prospector não consegue.",
    "ficha": [["Tripulação", "1 a 4"], ["Minério", "8 contêineres de 12 SCU por vez"], ["Laser", "3 torretas S2"], ["Carga", "32 SCU"]],
@@ -82,7 +82,7 @@
    "fontes": [["Galactapedia: MOLE", "https://robertsspaceindustries.com/galactapedia/article/0rxZXQBB3a-mole"], ["Star Citizen Wiki: Argo", "https://starcitizen.tools/Argo_Astronautics"]]
   },
   {
-   "id": "vulture", "cat": "salvage", "n": "Vulture", "f": "Drake Interplanetary", "loja": "Vulture",
+   "id": "vulture", "img": "dados/naves/vulture.jpg", "cat": "salvage", "n": "Vulture", "f": "Drake Interplanetary", "loja": "Vulture",
    "ref": {"salvage": ["vulture"]},
    "frase": "A referência para fazer salvage sozinho.",
    "ficha": [["Tripulação", "1"], ["Carga", "12 SCU"], ["Raspagem", "2 cabeças S2"], ["Fratura", "Até uma Mercury Star Runner"]],
@@ -93,7 +93,7 @@
    "fontes": [["Star Citizen Wiki: Vulture", "https://starcitizen.tools/Vulture"]]
   },
   {
-   "id": "c2", "cat": "carga", "n": "C2 Hercules", "f": "Crusader Industries", "loja": "C2 Hercules Starlifter",
+   "id": "c2", "img": "dados/naves/c2.jpg", "cat": "carga", "n": "C2 Hercules", "f": "Crusader Industries", "loja": "C2 Hercules Starlifter",
    "ref": {"transporte": "c2-hercules"},
    "fits": [
     {"t": "Defesa", "nome": "C2 Hercules Starlifter 5.0", "autor": "Matthias76", "v": "5.0.0-LIVE.13486822", "armas": "2× M6A (S4) · 2× Deadbolt IV (S4) · 2× M7A (S5)", "misseis": "", "comp": "2× 5CA 'Akura' · 2× TigerLilly · 2× Cryo-Star XL · FullSpec · Erebos · Exodus", "nota": "Misto de laser e balística para se defender na rota. 16 votos no Erkul."},

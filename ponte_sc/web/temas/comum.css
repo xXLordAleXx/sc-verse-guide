@@ -9,9 +9,11 @@ nav#abas button{box-shadow:none!important;text-shadow:none!important}
 .vgfig figcaption b{font-size:20px}
 .vgfig figcaption small{color:var(--mu,var(--mute));font-size:12px}
 .vgfig.ilustra .vgimg>*{opacity:.55}
-.hero .vgfig .vgimg{min-height:120px}
-.hero .vgfig .vgimg>*{max-height:190px}
-.hero .vgfig figcaption b{display:none}
+.nvficha dd{font-family:inherit}
+:is(.hero,.nvtit) .vgfig .vgimg{min-height:120px}
+.nvtit .vgfig{margin:0}
+:is(.hero,.nvtit) .vgfig .vgimg>*{max-height:190px}
+:is(.hero,.nvtit) .vgfig figcaption b{display:none}
 .vgpalco .vgfig{margin:0}
 .vgpalco .vgimg{min-height:260px}
 .vgpalco .vgimg>*{max-height:330px}

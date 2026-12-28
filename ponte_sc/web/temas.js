@@ -102,7 +102,10 @@ function noPalco(classe,nome,fab){if(!palco||classe===classeAtual)return;classeA
 function noGuia(aba,n){R.dataset.aba=aba;
   figuras.forEach(f=>{if(!f.isConnected&&f!==palco)figuras.delete(f)});
   if(!n||!n.n)return;
-  const v=document.getElementById("view"),onde=aba==="transporte"?v.querySelector(".hero .panel h3"):[...v.querySelectorAll("section:not([hidden]) .picker")].pop();
+  const v=document.getElementById("view"),tit=v.querySelector(".nvtit");
+  // aba Naves: embaixo do nome, ao lado da foto; lá a classe do jogo é exata
+  if(aba==="naves"){if(tit)tit.append(criar({classe:(n.classe||[])[0]||"",nome:n.n}));return}
+  const onde=aba==="transporte"?v.querySelector(".hero .panel h3"):[...v.querySelectorAll("section:not([hidden]) .picker")].pop();
   if(onde)onde.after(criar({nome:n.n}))}
 
 // ---------- janela Aparência

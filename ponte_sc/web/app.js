@@ -622,7 +622,8 @@ function soon(id){const s=D.embreve[id];
   <div class="panel"><h3 style="font-size:18px;color:var(--hud)">O que vai ter aqui</h3><ul>${s.l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`}
 
 // nave escolhida em cada aba de guia, para o holograma (temas.js)
-const naveDaAba=id=>{const p={mineracao:[()=>M().naves,ship],salvage:[()=>D.salvage.naves,svShip],combate:[()=>D.combate.naves,cbShip],transporte:[()=>D.transporte.naves,trShip]}[id];
+const naveDaAba=id=>{const p={mineracao:[()=>M().naves,ship],salvage:[()=>D.salvage.naves,svShip],combate:[()=>D.combate.naves,cbShip],transporte:[()=>D.transporte.naves,trShip],
+    naves:typeof nvShip==="undefined"?null:[()=>D.naves.naves,nvShip]}[id];
   return p?p[0]().find(x=>x.id===p[1])||null:null};
 let atual="";
 function render(){

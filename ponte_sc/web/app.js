@@ -621,6 +621,9 @@ function soon(id){const s=D.embreve[id];
   return `<div class="soon"><div><h1 style="font-size:clamp(32px,4.5vw,50px)">${esc(s.h)}</h1><p style="color:var(--mute)">${esc(s.p)}</p><div class="note">Em construção · próxima etapa</div></div>
   <div class="panel"><h3 style="font-size:18px;color:var(--hud)">O que vai ter aqui</h3><ul>${s.l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`}
 
+// nave escolhida em cada aba de guia, para o holograma (temas.js)
+const naveDaAba=id=>{const p={mineracao:[()=>M().naves,ship],salvage:[()=>D.salvage.naves,svShip],combate:[()=>D.combate.naves,cbShip],transporte:[()=>D.transporte.naves,trShip]}[id];
+  return p?p[0]().find(x=>x.id===p[1])||null:null};
 let atual="";
 function render(){
   const id=TABS.some(t=>t.id===location.hash.slice(1))?location.hash.slice(1):"inicio";
@@ -631,6 +634,7 @@ function render(){
   atual=id;
   const V={inicio:home,aovivo,mineracao:mining,salvage,combate,transporte,fps,missoes,blueprints};
   document.getElementById("view").innerHTML=V[id]?V[id]():soon(id);
+  if(window.VG)VG.guia(id,naveDaAba(id));
   if(id==="blueprints")bpMeu()}
 
 // ---------- telemetria: indicador no topo e nave detectada

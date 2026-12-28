@@ -18,6 +18,7 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   GET  /api/fluxo        Server-Sent Events, ~5 quadros/s
   GET  /api/gamelog      sessão lida do Game.log (build, shard, local, quantum, missões)
   GET  /api/acoes        ações aceitas pela versão do jogo + nomes em PT-BR
+  GET  /api/holograma  imagem da nave (?classe=…&nome=…&vista=angulo|topo), FleetYards.net com cache local
   GET  /api/scanner    Scanner unificado (mineração + nomes): estado dos dois leitores
   POST /api/scanner    {"ativo", "minerio", "nomes", "leve", "so_jogo", "sobrepor", "sobrepor_s", "testar_aviso"}
   GET  /api/refino     pedidos de refino anotados (POST {"novo"|"editar"|"coletado"|"remover"|"limpar_coletados"})
@@ -47,6 +48,7 @@ from .comercio import comercio
 from .noticias import noticias
 from .atualizacao import atualizacao
 from . import jogadores
+from . import holograma
 from .ocr import leitor, leitor_nomes, scanner, testar_sobreposicao
 
 WEB = Path(__file__).parent / "web"
@@ -323,6 +325,18 @@ def _handler(painel: Painel):
                 return self._json(401, {"erro": "token inválido"})
             if u.path == "/api/estado":
                 return self._json(200, painel.estado())
+            if u.path == "/api/holograma":
+                p = lambda k: (qs.get(k) or [""])[0][:80]
+                corpo = holograma.imagem(p("classe"), p("nome"), p("vista") or "angulo")
+                if corpo is None:  # a página usa a ilustração do tema
+                    return self._json(404, {"erro": "sem imagem desta nave"})
+                self.send_response(200)
+                self.send_header("Content-Type", "image/webp")
+                self.send_header("Content-Length", str(len(corpo)))
+                self.send_header("Cache-Control", "private, max-age=86400")
+                self.end_headers()
+                self.wfile.write(corpo)
+                return
             if u.path == "/api/gamelog":
                 return self._json(200, painel.gamelog.estado() if painel.gamelog else {})
             if u.path == "/api/acoes":

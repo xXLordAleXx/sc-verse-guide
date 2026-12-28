@@ -282,7 +282,7 @@ details.bpc>summary::before{display:none}
 .nvsim,.nvnao{margin:8px 0 0;font-size:15px}
 .nvsim b{color:var(--good)}.nvnao b{color:var(--warn)}
 .nvhist p{margin:0 0 12px}
-.nvhist .nvfonte{margin:0;font-size:13px;color:var(--mute)}
+.nvhist .nvfonte,.nvfonte{margin:0;font-size:13px;color:var(--mute)}
 .nvmapa{margin-top:14px;min-height:44px}
 @media(max-width:760px){.nvtopo{grid-template-columns:minmax(0,1fr)}.nvcats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nvbusca{margin:14px 0 0}
@@ -290,3 +290,5 @@ details.bpc>summary::before{display:none}
 #nvlista{margin-top:14px}
 .nvir{margin:14px 0 0}
 .nvsub{margin:22px 0 10px;font-size:20px}
+.nvfun{margin:0 0 14px}
+.ship .nvfonte{margin-top:10px}

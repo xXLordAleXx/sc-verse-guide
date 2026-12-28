@@ -53,6 +53,7 @@
   .linha b{font-weight:600;text-align:right}
   .vazio{color:var(--mu);font-style:italic}
   #senhabox{margin:10px 0;padding:12px 16px;border:1px solid var(--wa)}
+  #avisojogo{margin:10px 16px;padding:12px 16px;border:1px solid var(--wa);font-size:14px}
   #senhabox p{margin:6px 0 10px;font-size:14px}
   .senhalinha{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
   .senhalinha input{flex:1;min-width:200px;background:rgba(0,0,0,.35);border:1px solid var(--linha);color:var(--tx);padding:8px 10px;font:inherit}
@@ -279,6 +280,7 @@
   <button data-aba="bruto">Dados brutos</button>
 </nav>
 <div id="alertas" aria-live="polite"></div>
+<div id="avisojogo" class="holo" hidden></div>
 <form id="senhabox" class="holo" hidden>
   <h2>Senha da telemetria</h2>
   <p>Desde o 5.0 o jogo só manda os dados ao vivo com a senha dele. No Star Citizen abra <b>Opções &gt; Comms, FOIP, VR &amp; Head Tracking</b>, deixe <b>Game Telemetry</b> em <b>Sim</b> e clique em <b>Game Telemetry Passphrase</b> para copiar. Cole aqui:</p>
@@ -424,7 +426,9 @@ function rumo(deg){ const f=$('fita'), box=f.parentElement; if(deg===null){ f.st
 let ultimoQ = {}, assinatura = null, qtViu = false;
 function render(e){
   $('dot').classList.toggle('on', e.conectado);
-  $('fps').textContent = e.conectado ? `${fmt(e.fps,1)} q/s` : (e.erro ? 'jogo: '+e.erro : '');
+  const aviso = (e.info||{}).aviso || '';
+  $('avisojogo').hidden = !aviso; $('avisojogo').textContent = aviso;
+  $('fps').textContent = e.conectado ? `${fmt(e.fps,1)} q/s` : (e.erro && !aviso ? 'jogo: '+e.erro : '');
   $('senhabox').hidden = !e.precisa_senha;
   const q = ultimoQ = e.quadro || {};
   pintarAcoes(q);
@@ -433,7 +437,7 @@ function render(e){
   const ator = q.actor || {}, st = ator.state || {}, vit = ator.vitals || {}, amb = ator.environment || {};
   const vs = get(q,'vehicle.state') || {};
   const temNave = !!vs.class_name;
-  $('nave').textContent = !e.conectado ? 'aguardando o jogo…' : temNave ? `${nomeNave(vs.class_name).toUpperCase()}${fabricante(vs)? ' · '+fabricante(vs):''}` : 'a pé';
+  $('nave').textContent = !e.conectado ? (aviso ? 'sem dados do jogo' : 'aguardando o jogo…') : temNave ? `${nomeNave(vs.class_name).toUpperCase()}${fabricante(vs)? ' · '+fabricante(vs):''}` : 'a pé';
   $('json').textContent = JSON.stringify(q, null, 1);
   // ----- voo
   const ins = get(vs,'flight.instruments') || {}, fst = get(vs,'flight.state') || {}, cfgv = get(vs,'flight.settings') || {};

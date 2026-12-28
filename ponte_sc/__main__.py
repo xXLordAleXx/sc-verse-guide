@@ -84,17 +84,33 @@ def _autoconfigurar(i: jogo.Instalacao) -> bool:
     return mudou
 
 
-def _escolher(args) -> jogo.Instalacao:
+def _procurar(args) -> jogo.Instalacao | None:
+    """Instalação do jogo a usar (guardada para a próxima vez), ou None se não achar nenhuma."""
     cfg = caminhos.ler_config()
     exe = args.exe or cfg.get("exe")
+    if exe and not Path(exe).is_file():      # jogo movido ou desinstalado: procura de novo
+        exe = None
     inst = jogo.encontrar_instalacoes(exe)
     if not inst:
-        sys.exit("Star Citizen não encontrado. Use --exe \"C:\\...\\StarCitizen\\LIVE\\Bin64\\StarCitizen.exe\"")
+        return None
     canal = (args.canal or cfg.get("canal") or "LIVE").upper()
     escolhida = next((i for i in inst if i.canal == canal), inst[0])
     cfg.update({"exe": str(escolhida.exe), "canal": escolhida.canal})
     caminhos.salvar_config(cfg)
     return escolhida
+
+
+def _escolher(args) -> jogo.Instalacao:
+    i = _procurar(args)
+    if i is None:
+        sys.exit("Star Citizen não encontrado. Use --exe \"C:\\...\\StarCitizen\\LIVE\\Bin64\\StarCitizen.exe\"")
+    return i
+
+
+SEM_JOGO = ("Não achei o Star Citizen neste PC. Os guias funcionam normalmente. Para usar o Ao vivo: abra o jogo, "
+            "feche a janela preta do SC Verse Guide e abra o app de novo.")
+SEM_TELEMETRIA = ("Não consegui ler a telemetria desta instalação do Star Citizen. Os guias e a leitura do Game.log "
+                  "funcionam. Confira se o jogo está atualizado e abra o app de novo.")
 
 
 def _ip_lan() -> str:
@@ -133,21 +149,23 @@ def cmd_configurar(args) -> None:
 
 
 def cmd_iniciar(args) -> None:
-    from . import protos, servidor
-    from .telemetria import Telemetria
+    from .telemetria import SemTelemetria
 
     if _ja_rodando(args.porta):
         print("O SC Verse Guide já está aberto; abrindo no navegador.")
         import webbrowser
         webbrowser.open(f"http://127.0.0.1:{args.porta}/?t={caminhos.token()}")
         return
-    i = _escolher(args)
+    i = _procurar(args)
+    if i is None:                            # sem o jogo: abre só os guias
+        print(SEM_JOGO)
+        _servir_app(args, SemTelemetria(SEM_JOGO), {"aviso": SEM_JOGO})
+        return
     print(f"Star Citizen {i.canal}: {i.pasta}")
     if _autoconfigurar(i):
         print("\n*** Primeira configuração feita. Se o jogo estiver aberto, feche o jogo E o RSI Launcher")
         print("*** (ícone da bandeja -> Quit) e abra de novo. Na dúvida, reinicie o PC. ***\n")
     print(f"Lendo definições da API de {i.exe} ...")
-    fds = protos.carregar(i.exe)
     if args.porta_jogo:
         fonte_porta = lambda: args.porta_jogo
     else:
@@ -157,12 +175,21 @@ def cmd_iniciar(args) -> None:
     senha = lambda: jogo.senha_atual(i.pasta, caminhos.ler_config().get("senha_telemetria"))
     if not senha():
         print("Senha da telemetria (5.0) não encontrada: cole no app, aba Ao vivo, se a conexão pedir.")
-    tele = Telemetria(fds, fonte_porta, senha=senha)
+    aviso = None
+    try:
+        from . import protos
+        from .telemetria import Telemetria
+        tele = Telemetria(protos.carregar(i.exe), fonte_porta, senha=senha)
+    except Exception:                        # exe sem a telemetria, ilegível...: segue sem ela
+        _anotar_erro()
+        aviso = SEM_TELEMETRIA
+        tele = SemTelemetria(aviso)
+        print(aviso)
     try:
         (caminhos.pasta_dados() / "servicos.txt").write_text("\n".join(tele.servicos) + "\n", encoding="utf-8")
     except OSError:
         pass
-    if "TriggerGameAction" not in tele._metodos:
+    if aviso is None and "TriggerGameAction" not in tele._metodos:
         print("Aba Ações: os botões apertam as teclas do seu perfil do jogo (deixe o jogo em primeiro plano).")
     tele.iniciar()
     from .gamelog import GameLog
@@ -171,14 +198,19 @@ def cmd_iniciar(args) -> None:
     from . import blueprints
     blueprints.iniciar_varredura(i.pasta)   # blueprints ganhas nos logs antigos (logbackups)
     print(f"Lendo {i.pasta / 'Game.log'} (sessão, shard, local, quantum, missões)")
+    _servir_app(args, tele, {"canal": i.canal, "exe": str(i.exe), "porta_jogo": porta_jogo, "aviso": aviso}, gl, i.pasta)
+
+
+def _servir_app(args, tele, info: dict, gl=None, pasta: Path | None = None) -> None:
+    """Sobe a página local, abre o navegador e fica rodando até Ctrl+C."""
+    from . import servidor
     tok = caminhos.token()
     host = "127.0.0.1" if args.so_local else "0.0.0.0"
     from .teclado import Teclado
-    tec = Teclado(i.pasta)
+    tec = Teclado(pasta)
     threading.Thread(target=tec.carregar, name="teclas", daemon=True).start()  # lê o Data.p4k uma vez (cache)
     link_cel = None if args.so_local else f"http://{_ip_lan()}:{args.porta}/?t={tok}"
-    painel = servidor.Painel(tele, tok, {"canal": i.canal, "exe": str(i.exe), "porta_jogo": porta_jogo, "celular": link_cel},
-                             gamelog=gl, teclado=tec)
+    painel = servidor.Painel(tele, tok, {**info, "celular": link_cel}, gamelog=gl, teclado=tec)
     try:
         servidor.servir(painel, host, args.porta)
     except OSError:
@@ -205,7 +237,9 @@ def cmd_iniciar(args) -> None:
     try:
         ultimo = None
         while True:
-            if tele.conectado:
+            if info.get("aviso"):
+                s = "guias abertos, sem os dados ao vivo do jogo (o motivo está acima)"
+            elif tele.conectado:
                 s = "conectado ao jogo"
             elif tele.precisa_senha:
                 s = "o jogo pediu a senha da telemetria: " + (tele.erro or "")
@@ -304,6 +338,16 @@ def cmd_protos(args) -> None:
     print(f"Gravado {args.arquivo} — use: grpcurl -plaintext -protoset {args.arquivo} -H \"authorization: Bearer <senha>\" 127.0.0.1:2942 list")
 
 
+def _anotar_erro() -> None:
+    """Grava no erro.log os detalhes técnicos do erro que está sendo tratado."""
+    import traceback
+    try:
+        with open(caminhos.pasta_dados() / "erro.log", "a", encoding="utf-8") as f:
+            f.write(traceback.format_exc())
+    except OSError:
+        pass
+
+
 def _registrar_falhas() -> None:
     """Grava erros (inclusive travamentos nativos) em %LOCALAPPDATA%\\PonteSC\\erro.log."""
     import faulthandler
@@ -361,10 +405,12 @@ def main_exe() -> None:
             print(e.code if isinstance(e.code, str) else f"Saiu com código {e.code}")
             input("\nEnter para fechar...")
         raise
-    except Exception:
-        import traceback
-        traceback.print_exc()
-        input("\nAlgo deu errado. Enter para fechar...")
+    except Exception as e:
+        _anotar_erro()
+        print(f"\nO SC Verse Guide encontrou um erro e precisa fechar: {e}")
+        print("Mande um print desta janela e o arquivo erro.log, que fica em:")
+        print(r"  %LOCALAPPDATA%\PonteSC\erro.log")
+        input("\nEnter para fechar...")
         raise SystemExit(1)
 
 

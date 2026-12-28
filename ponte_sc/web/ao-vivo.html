@@ -134,8 +134,6 @@
   .bts button.ativo{background:rgba(95,227,255,.22);border-color:var(--holo);color:#fff;box-shadow:0 0 16px rgba(95,227,255,.45),inset 0 0 18px rgba(95,227,255,.2)}
   .bts button.inativo{background:#010508;color:var(--mu)}
   .bts button.transito{border-color:var(--wa);box-shadow:0 0 14px rgba(255,195,90,.5);animation:pisca 1s ease-in-out infinite}
-  .bts button.repetindo{background:rgba(95,240,168,.18);border-color:var(--ok);box-shadow:0 0 16px rgba(95,240,168,.45);animation:pisca 2s ease-in-out infinite}
-  .bts button.repetindo small.st{color:var(--ok)}
   .bts button small.st{display:block;margin-top:2px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
   .bts button.ativo small.st{color:var(--ok)}
   .bts button.transito small.st{color:var(--wa)}
@@ -430,7 +428,6 @@ function render(e){
   $('senhabox').hidden = !e.precisa_senha;
   const q = ultimoQ = e.quadro || {};
   pintarAcoes(q);
-  if (JSON.stringify(e.repetindo||{}) !== JSON.stringify(repetindo)){ repetindo = e.repetindo||{}; pintarRepeticao(); }
   const nc = e.conectado ? ctxDoQuadro(q) : null; if (nc !== ctxJogo){ ctxJogo = nc; aplicarCtx(); }
   const ator = q.actor || {}, st = ator.state || {}, vit = ator.vitals || {}, amb = ator.environment || {};
   const vs = get(q,'vehicle.state') || {};
@@ -885,8 +882,7 @@ async function carregarAcoes(){
       conhecidas.add(a);
       const tk = teclas[a], semTecla = temTeclas && !tk && !aceitas.size;
       const off = (aceitas.size && !aceitas.has(a)) || semTecla;
-      const rep = (d.catalogo.repetir||{})[a];
-      html += `<button data-a="${a}" ${rep?`data-rep="${rep}"`:''} class="${perig.has(a)?'perigo':''}" ${off?`disabled title="${semTecla?'sem tecla no seu perfil do jogo':'não disponível nesta versão'}"`:''}>${rot}<small class="tk">${tk?esc(tk):semTecla?'sem tecla':''}</small></button>`;
+      html += `<button data-a="${a}" class="${perig.has(a)?'perigo':''}" ${off?`disabled title="${semTecla?'sem tecla no seu perfil do jogo':'não disponível nesta versão'}"`:''}>${rot}<small class="tk">${tk?esc(tk):semTecla?'sem tecla':''}</small></button>`;
     }
     html += '</div></div>';
   }
@@ -900,7 +896,7 @@ async function carregarAcoes(){
       ${[['auto','Automático'],['nave','Nave'],['pe','A pé'],['todos','Todos']].map(([k,r])=>`<button data-ctx="${k}" class="${ctxEscolha===k?'sel':''}">${r}</button>`).join('')}
       <span id="ctxinfo"></span><button id="semtecla">${mostrarSem?'Esconder sem tecla':'Mostrar sem tecla'}</button><button id="telacheia" title="Tela cheia">⛶ Tela cheia</button></div>`;
   $('listaacoes').innerHTML = barra + '<p id="ultacao" class="ultacao">Toque num botão: a resposta do jogo aparece aqui.</p>' + html; $('listaacoes').classList.remove('vazio');
-  aplicarCtx(); pintarAcoes(ultimoQ); pintarRepeticao();
+  aplicarCtx(); pintarAcoes(ultimoQ);
 }
 // ---------- estado atual nos botões (o que a telemetria informa)
 function estadoAcoes(q){
@@ -933,15 +929,6 @@ function estadoAcoes(q){
   if (/OPENED|CLOSED/.test(po)){ const ab=/OPENED/.test(po); const t=ab?'abertas':'fechadas'; r.v_toggle_all_doors={on:ab,txt:t}; r.v_open_all_doors={on:ab,txt:t}; r.v_close_all_doors={on:!ab,txt:t}; }
   if (/LOCKED/.test(pl)){ const tv=!/UNLOCKED/.test(pl); const t=tv?'trancadas':'destrancadas'; r.v_lock_all_doors={on:tv,txt:t}; r.v_unlock_all_doors={on:!tv,txt:t}; }
   return r;
-}
-let repetindo = {};
-function pintarRepeticao(){
-  document.querySelectorAll('#listaacoes button[data-rep]').forEach(b=>{
-    const on = !!repetindo[b.dataset.a]; b.classList.toggle('repetindo', on);
-    let s=b.querySelector('small.st'); if(!s){ s=document.createElement('small'); s.className='st'; b.appendChild(s); }
-    const seg = String(b.dataset.rep).replace('.',',');
-    s.textContent = on ? `repetindo a cada ${seg} s` : `toque: repetir a cada ${seg} s`;
-  });
 }
 function pintarAcoes(q){
   if ($('acoes').classList.contains('oculto')) return;
@@ -994,14 +981,6 @@ const armados = {};
 $('listaacoes').addEventListener('click', async ev => {
   const b = ev.target.closest('button[data-a]'); if (!b) return;
   const a = b.dataset.a;
-  if (b.dataset.rep){  // liga/desliga a repetição automática
-    const ligar = !repetindo[a];
-    try { const r = await fetch('/api/repetir',{method:'POST',headers:{'Content-Type':'application/json','X-Token':T},body:JSON.stringify({acao:a,ativo:ligar})}); const d = await r.json();
-      if (d.status==='OK'){ for (const k of Object.keys(repetindo)) if (k.split('@')[0]===a.split('@')[0]) delete repetindo[k]; if (d.repetindo) repetindo[a]=+b.dataset.rep; pintarRepeticao();
-        ultimo(b.firstChild.textContent.trim(), d.repetindo ? `repetindo a cada ${String(b.dataset.rep).replace('.',',')} s (toque de novo para parar)` : 'repetição desligada'); toast(d.repetindo?'repetição ligada':'repetição desligada'); }
-      else ultimo(a, d.status); } catch(err){ ultimo(a,'sem resposta do app'); }
-    return;
-  }
   let confirmar = false;
   if (b.classList.contains('perigo')){
     if (!armados[a]){ armados[a]=true; b.classList.add('armado'); b.dataset.orig=b.innerHTML; b.textContent='TOQUE DE NOVO'; setTimeout(()=>{armados[a]=false;b.classList.remove('armado');b.innerHTML=b.dataset.orig;},3000); return; }

@@ -1,6 +1,5 @@
 {
   "perigosas": ["v_self_destruct", "v_eject", "v_emergency_exit"],
-  "repetir": {"v_invoke_ping@combate": 2.5, "v_invoke_ping@busca": 5},
   "grupos": [
     {"nome": "Voo", "acoes": {
       "v_flightready": "Pronto p/ voo",
@@ -52,9 +51,8 @@
       "v_set_mining_mode": "Modo mineração",
       "v_set_salvage_mode": "Modo salvage",
       "v_set_refuel_mode": "Modo reabastecer",
-      "v_invoke_ping@busca": "Ping: modo busca",
+      "v_invoke_ping": "Ping do radar",
       "v_operator_mode_cycle_back": "Modo anterior",
-      "v_invoke_ping@combate": "Ping: modo combate",
       "v_operator_mode_cycle_forward": "Próximo modo",
       "v_target_hail": "Saudar alvo"
     }},

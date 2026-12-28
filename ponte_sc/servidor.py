@@ -22,10 +22,12 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   GET  /api/scanner    Scanner unificado (mineração + nomes): estado dos dois leitores
   POST /api/scanner    {"ativo", "minerio", "nomes", "leve", "so_jogo", "sobrepor", "sobrepor_s", "testar_aviso"}
   GET  /api/refino     pedidos de refino anotados (POST {"novo"|"editar"|"coletado"|"remover"|"limpar_coletados"})
+  GET  /api/saida-quantum  aviso de saída do quantum: opções e contagem (POST muda as opções; {"testar": true})
   GET  /api/minerios   histórico de minérios lidos (com o lugar); POST {"remover": t} | {"limpar": true}
   GET  /api/ocr        leitor de assinatura (estado); POST /api/ocr {"ativo", "regiao", "monitor"}
   GET  /api/ocr/tela.jpg | /api/ocr/previa.png   print da tela / do recorte lido
   POST /api/acao         {"acao": "...", "segurar_ms": 0, "confirmar": false}
+  GET  /api/voz          comandos de voz: opções, modelo e última frase (POST muda; {"baixar": true} baixa a voz)
   POST /api/telemetria   {"senha": "..."}  senha (passphrase) da telemetria do 5.0; "" volta à do user.cfg
 """
 
@@ -48,8 +50,10 @@ from .comercio import comercio
 from .noticias import noticias
 from .atualizacao import atualizacao
 from . import jogadores
+from .comandos_voz import ComandosVoz
 from . import holograma
 from .ocr import leitor, leitor_nomes, scanner, testar_sobreposicao
+from .saida_quantum import SaidaQuantum
 
 WEB = Path(__file__).parent / "web"
 CATALOGO = json.loads((WEB / "acoes_ptbr.json").read_text(encoding="utf-8"))
@@ -93,8 +97,11 @@ class Painel:
         self._st = {"inicio": None, "uec_inicio": None, "uec": None, "vel_max": 0.0, "g_max": 0.0,
                     "distancia_m": 0.0, "mortes": 0, "derrubado": 0, "renasceu": 0}
         self._st_t = 0.0
-        self.repetindo: dict[str, float] = {}   # ação -> intervalo (s), repetida até desligar
         self._st_ev = 0.0
+        self.comandos_voz = ComandosVoz(self)   # a pessoa fala uma frase da lista: uma ação por fala
+        self.comandos_voz.iniciar()
+        self.saida = SaidaQuantum(tele)        # aviso de saída do quantum (só avisa, nunca aperta nada)
+        self.saida.iniciar()
 
     def acoes(self) -> list[dict]:
         with self._trava:
@@ -167,7 +174,8 @@ class Painel:
         q, em, v = self.tele.ultimo()
         return {
             "sessao": self._estatisticas(q or {}, self.tele.conectado),
-            "repetindo": dict(self.repetindo),
+            "voz_ativa": self.comandos_voz.ativo,
+            "tela_voz": self.comandos_voz.tela_pedida(),
             "eventos_t": [[round(t), e] for t, e in self.tele.eventos[-10:]],
             "conectado": self.tele.conectado,
             "fps": round(self.tele.fps, 1),
@@ -181,43 +189,6 @@ class Painel:
             "quadro": q,
             "log": self.gamelog.estado() if self.gamelog else None,
         }
-
-    def repetir(self, nome: str, ativo: bool) -> dict:
-        """Liga/desliga a repetição automática de uma ação (ex.: ping do radar a cada 2 s)."""
-        intervalo = float((CATALOGO.get("repetir") or {}).get(nome) or 0)
-        if not intervalo:
-            return {"status": "NAO_REPETE"}
-        if not ativo:
-            self.repetindo.pop(nome, None)
-            _registrar(nome, {"status": "REPETICAO_DESLIGADA"})
-            return {"status": "OK", "repetindo": False}
-        if nome in self.repetindo:
-            return {"status": "OK", "repetindo": True}
-        base = nome.split("@")[0]
-        for outro in [k for k in self.repetindo if k.split("@")[0] == base]:  # um modo por vez
-            self.repetindo.pop(outro, None)
-        self.repetindo[nome] = intervalo
-        self._rep_geracao = getattr(self, "_rep_geracao", 0) + 1
-        minha = self._rep_geracao
-        self._rep_dono = getattr(self, "_rep_dono", {})
-        self._rep_dono[nome] = minha
-        _registrar(nome, {"status": "REPETICAO_LIGADA", "intervalo_s": intervalo})
-
-        def laco():
-            fim = time.time() + 3600            # segurança: desliga sozinho depois de 1 hora
-            vivo = lambda: nome in self.repetindo and self._rep_dono.get(nome) == minha
-            while vivo() and time.time() < fim:
-                t0 = time.time()
-                try:
-                    if self.teclado is not None:
-                        self.teclado.acionar(base, None, trazer=False)  # não rouba a janela: só aperta se o jogo estiver na frente
-                except Exception:
-                    pass
-                time.sleep(max(0.2, intervalo - (time.time() - t0)))
-            if vivo():
-                self.repetindo.pop(nome, None)
-        threading.Thread(target=laco, name="repetir-" + nome, daemon=True).start()
-        return {"status": "OK", "repetindo": True}
 
     def acionar(self, nome: str, segurar_ms: int | None, confirmar: bool) -> tuple[int, dict]:
         aceitas = {a.get("action_name") for a in self.acoes()}
@@ -373,12 +344,16 @@ def _handler(painel: Painel):
             if u.path == "/api/refino":
                 from . import refino
                 return self._json(200, refino.lista())
+            if u.path == "/api/saida-quantum":
+                return self._json(200, painel.saida.estado())
             if u.path == "/api/minerios":
                 from . import achados
                 return self._json(200, {"lista": achados.lista()})
             if u.path == "/api/scanner":
                 return self._json(200, {"scanner": scanner().estado(), "minerio": leitor().estado(),
                                         "nomes": leitor_nomes().estado()})
+            if u.path == "/api/voz":
+                return self._json(200, painel.comandos_voz.estado())
             if u.path == "/api/ocr":
                 return self._json(200, leitor().estado())
             if u.path == "/api/ocr-nomes":
@@ -403,13 +378,14 @@ def _handler(painel: Painel):
                 self.send_header("Content-Type", "text/event-stream")
                 self.send_header("Cache-Control", "no-store")
                 self.end_headers()
-                ultimo_v, ultimo_log = -1, None
+                ultimo_v, ultimo_log, ultima_tela = -1, None, None
                 try:
                     while True:
                         e = painel.estado()
                         marca_log = (e["log"] or {}).get("atualizado_em")
-                        if e["versao"] != ultimo_v or not e["conectado"] or marca_log != ultimo_log:
-                            ultimo_v, ultimo_log = e["versao"], marca_log
+                        tela = (e["tela_voz"] or {}).get("n")
+                        if e["versao"] != ultimo_v or not e["conectado"] or marca_log != ultimo_log or tela != ultima_tela:
+                            ultimo_v, ultimo_log, ultima_tela = e["versao"], marca_log, tela
                             self.wfile.write(b"data: " + json.dumps(e, ensure_ascii=False).encode() + b"\n\n")
                             self.wfile.flush()
                         time.sleep(1 / QUADROS_POR_SEGUNDO)
@@ -441,6 +417,16 @@ def _handler(painel: Painel):
                     return self._json(200, refino.alterar(c))
                 except (ValueError, TypeError, AttributeError, KeyError) as e:
                     return self._json(400, {"erro": f"pedido inválido: {e}"})
+            if u.path == "/api/saida-quantum":
+                try:
+                    n = min(int(self.headers.get("Content-Length") or 0), 8192)
+                    c = json.loads(self.rfile.read(n) or b"{}")
+                    painel.saida.configurar(c)
+                    if c.get("testar"):
+                        painel.saida.testar()
+                except (ValueError, TypeError, AttributeError, KeyError) as e:
+                    return self._json(400, {"erro": f"pedido inválido: {e}"})
+                return self._json(200, painel.saida.estado())
             if u.path == "/api/scanner":
                 try:
                     n = min(int(self.headers.get("Content-Length") or 0), 4096)
@@ -453,6 +439,13 @@ def _handler(painel: Painel):
                     return self._json(400, {"erro": f"pedido inválido: {e}"})
                 return self._json(200, {"scanner": scanner().estado(), "minerio": leitor().estado(),
                                         "nomes": leitor_nomes().estado()})
+            if u.path == "/api/voz":
+                try:
+                    n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                    painel.comandos_voz.configurar(json.loads(self.rfile.read(n) or b"{}"))
+                except (ValueError, TypeError, AttributeError) as e:
+                    return self._json(400, {"erro": str(e)[:300]})
+                return self._json(200, painel.comandos_voz.estado())
             if u.path in ("/api/ocr", "/api/ocr-nomes"):
                 l = leitor_nomes() if u.path == "/api/ocr-nomes" else leitor()
                 try:
@@ -508,13 +501,6 @@ def _handler(painel: Painel):
                     cfg.pop("senha_telemetria", None)
                 caminhos.salvar_config(cfg)
                 return self._json(200, {"ok": True, "salva": bool(senha)})
-            if u.path == "/api/repetir":
-                try:
-                    n = min(int(self.headers.get("Content-Length") or 0), 4096)
-                    c = json.loads(self.rfile.read(n) or b"{}")
-                except (ValueError, TypeError):
-                    return self._json(400, {"erro": "JSON inválido"})
-                return self._json(200, painel.repetir(str(c.get("acao", ""))[:80], bool(c.get("ativo"))))
             if u.path != "/api/acao":
                 return self._json(404, {"erro": "não encontrado"})
             try:

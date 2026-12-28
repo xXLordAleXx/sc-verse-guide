@@ -9,6 +9,8 @@ o motor que conversa com o jogo (pacote `ponte_sc`).
 - `ponte_sc/` motor: telemetria gRPC, leitor do Game.log, servidor web local (porta 8765).
 - `ponte_sc/web/index.html`, `app.js`, `estilo.css`: o app SC Verse Guide (abas).
 - `ponte_sc/web/ao-vivo.html`: painel ao vivo (Painel, Scanner, Ações, Mapa, Jogadores, Minérios, Refino, Dados brutos), mostrado na aba "Ao vivo".
+- `ponte_sc/web/mapa3d/`: mapa 3D da aba Mapa (three.js local). `dados.js` sai de `docs/mapa3d/montar.py`, refeito a cada patch do jogo; preços vêm de `comercio.py` (UEX).
+- `ponte_sc/saida_quantum.py`: aviso da hora de sair do salto. Só avisa: não aperta nada no jogo.
 - `ponte_sc/web/dados/*.json`: conteúdo dos guias. **Para atualizar um patch, edite só esses arquivos**
   (não precisa gerar o .exe de novo se rodar pelo `iniciar.bat`).
 
@@ -79,6 +81,8 @@ Abas do painel:
   armas, saúde/oxigênio/fome/sede, aUEC, eventos.
 - **Ações:** botões para tudo que a versão do jogo aceita. Ejetar, saída de emergência e autodestruição
   exigem **dois toques** em até 3 s.
+- **Voz:** comandos de voz (`ponte_sc/comandos_voz.py`). As frases ficam em `web/dados/comandos-voz.json`, por idioma; toda palavra
+  precisa existir no vocabulário do modelo, senão a frase é ignorada. Uma fala = uma ação, nunca repetição nem gatilho pela telemetria.
 - **Dados brutos:** o quadro completo em JSON, útil para descobrir campos novos após um patch.
 
 ## Ulanzi D200 / stream deck

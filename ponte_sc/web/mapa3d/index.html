@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mapa 3D do SC Verse Guide</title>
+<meta name="claude:search" content="Prévia de um mapa estelar 3D de Star Citizen em português, com os sistemas Stanton, Pyro e Nyx. A pessoa gira, dá zoom, clica em planetas, luas, estações e cinturões de asteroides, lê história e recursos, busca por minério, traça rotas e coloca marcas. Tem três visuais: Holograma, Estaleiro e Órbita. Projeto de fã, também chamado starmap.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700&family=IBM+Plex+Sans:wght@400;600&family=Saira:wght@400;600&family=Sora:wght@400;600&display=swap">
+<link rel="stylesheet" href="mapa.css">
+</head>
+<body data-visual="orbita">
+<header>
+  <h1>Mapa 3D</h1>
+  <nav id="sistemas" aria-label="Sistema"></nav>
+  <div id="visuais" role="group" aria-label="Visual"></div>
+</header>
+<main>
+  <div id="palco" tabindex="0" role="application" aria-label="Mapa 3D. Arraste para girar, use a roda ou dois dedos para dar zoom. No teclado: setas giram, mais e menos dão zoom.">
+    <canvas id="tela"></canvas>
+    <div id="nomes"></div>
+  </div>
+  <p id="aviso" role="status">Carregando o mapa…</p>
+  <div id="ferramentas" role="group" aria-label="Ferramentas"></div>
+  <div id="zoom" role="group" aria-label="Zoom"></div>
+  <div id="voo" hidden></div>
+  <aside id="painel" aria-label="Detalhes" hidden></aside>
+</main>
+<footer id="rodape">Projeto de fã, não oficial. Distâncias entre planetas em escala; planetas e luas ampliados.</footer>
+<script src="three.min.js"></script>
+<script src="dados.js"></script>
+<script src="planetas.js"></script>
+<script src="mapa.js"></script>
+</body>
+</html>

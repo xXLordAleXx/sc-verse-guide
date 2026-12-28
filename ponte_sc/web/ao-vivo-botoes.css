@@ -2,23 +2,22 @@
    Carregado antes do <style> do ao-vivo.html; o prefixo :root dá prioridade sobre as regras de lá
    sem precisar mexer nelas. Estados (ok, falha, perigo, trânsito…) continuam vindo do ao-vivo.html. */
 :root{--k3-top:#0d2533;--k3-bot:#03101a;--k3-borda:rgb(var(--h) / .32);--k3-luz:rgba(170,240,255,.20);--k3-base:#010508}
-:root :is(.bts button,.ctxbar button,.mapasis button,.abrirmapa,.jbusca button,.jacoes button,.jmarcas button,.onestado button,.onpre button,:where(#onajuste)>button){
+:root :is(.bts button,.ctxbar button,.abrirmapa,.jbusca button,.jacoes button,.jmarcas button,.onestado button,.onpre button,:where(#onajuste)>button){
   background:linear-gradient(var(--k3-top),var(--k3-bot));border:1px solid var(--k3-borda);border-top-color:rgb(var(--h) / .45);border-bottom-color:rgb(var(--h) / .15);
   box-shadow:inset 0 1px 0 var(--k3-luz),inset 0 -2px 0 rgba(0,0,0,.4),0 3px 0 var(--k3-base),0 6px 12px rgba(0,0,0,.5);
   text-shadow:0 1px 0 rgba(0,0,0,.7);transform:translateY(0);transition:transform .08s,box-shadow .08s,filter .15s}
-:root :is(.bts button,.ctxbar button,.mapasis button,.abrirmapa,.jbusca button,.jacoes button,.jmarcas button,.onestado button,.onpre button,:where(#onajuste)>button):not(:disabled):hover{filter:brightness(1.25)}
-:root :is(.bts button,.ctxbar button,.mapasis button,.abrirmapa,.jbusca button,.jacoes button,.jmarcas button,.onestado button,.onpre button,:where(#onajuste)>button):not(:disabled):active{
+:root :is(.bts button,.ctxbar button,.abrirmapa,.jbusca button,.jacoes button,.jmarcas button,.onestado button,.onpre button,:where(#onajuste)>button):not(:disabled):hover{filter:brightness(1.25)}
+:root :is(.bts button,.ctxbar button,.abrirmapa,.jbusca button,.jacoes button,.jmarcas button,.onestado button,.onpre button,:where(#onajuste)>button):not(:disabled):active{
   transform:translateY(2px);box-shadow:inset 0 1px 0 rgb(var(--h) / .1),inset 0 2px 8px rgba(0,0,0,.6),0 1px 0 var(--k3-base),0 2px 4px rgba(0,0,0,.4)}
 /* selecionado / ligado: tecla travada para baixo e acesa */
-:root :is(.ctxbar button.sel,.mapasis button.sel,.onpre button.sel,.bts button.ativo){
+:root :is(.ctxbar button.sel,.onpre button.sel,.bts button.ativo){
   color:var(--sobre);text-shadow:0 1px 0 rgba(255,255,255,.3);border-color:color-mix(in srgb,var(--holo) 78%,#000);border-top-color:color-mix(in srgb,var(--holo) 35%,#fff);
   background:linear-gradient(color-mix(in srgb,var(--holo) 45%,#fff),var(--holo) 55%,color-mix(in srgb,var(--holo) 78%,#000));transform:translateY(2px);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.2),0 1px 0 color-mix(in srgb,var(--holo) 35%,#000),0 0 16px rgb(var(--h) / .5)}
 :root .bts button.ativo small.st,:root .bts button.ativo small.tk{color:color-mix(in srgb,var(--holo) 30%,#000)}
-:root :is(.onestado button.sel,.bts button.repetindo,.jacoes button.sel.confiavel,.jmarcas button.sel.confiavel){
+:root :is(.onestado button.sel,.jacoes button.sel.confiavel,.jmarcas button.sel.confiavel){
   color:#03170d;text-shadow:none;border-color:#2fae72;border-top-color:#d2ffe8;background:linear-gradient(#b8ffd9,var(--ok) 55%,#2fae72);transform:translateY(2px);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 0 #0b3d26,0 0 16px rgb(var(--okc) / .45)}
-:root .bts button.repetindo small.st{color:#0b3d26}
 :root :is(.bts button.armado,.jacoes button.sel.suspeito,.jmarcas button.sel.suspeito){
   color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5);border-color:#8f2a32;border-top-color:#ff9aa3;background:linear-gradient(#ff7b86,#c23a45 55%,#7a1f26);transform:translateY(2px);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 #3a0c10,0 0 16px rgb(var(--erc) / .45)}

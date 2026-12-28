@@ -57,7 +57,7 @@ nav#abas button.refok{color:var(--ok)}
 .dial .c b{text-shadow:none!important;font-size:38px;font-weight:700}
 .sig b{text-shadow:none!important;font-size:38px;font-weight:700}
 .dial .c small,.mini small,.barra span,.grandes small,.anel small,.sub,.chip,.lad,.alerta,#onde{text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important}
-.chip,.lad,.alerta,.grandes div,.bts button,.mitem,.jitem,.sccard,.onchip,.jbusca input,.jbusca button,.ctxbar button,.mapasis button,.abrirmapa,.jacoes button,.jacoes a,.refped,.refbts button,.refform input,.refform select{border-radius:12px}
+.chip,.lad,.alerta,.grandes div,.bts button,.mitem,.jitem,.sccard,.onchip,.jbusca input,.jbusca button,.ctxbar button,.abrirmapa,.jacoes button,.jacoes a,.refped,.refbts button,.refform input,.refform select{border-radius:12px}
 .alerta{animation:none!important;background:#3a1412!important;color:#ffd9cf!important;border-color:var(--er)!important}
 .barra i{border:0!important;height:6px!important;border-radius:3px;background:rgb(255 214 176 / .16)!important}
 .barra i em{box-shadow:none!important;border-radius:3px;background:var(--holo)!important}

@@ -644,12 +644,22 @@ function home(){
   <div class="seg" role="group" aria-label="Categoria">${cats.map(c=>`<button data-cat="${esc(c)}" aria-pressed="${c===newsCat}">${esc(c)}</button>`).join("")}</div>
   <div class="news">${list.length?list.map(n=>`<article class="panel item"><time>${d(n.date)}</time><div><span class="cat" style="background:color-mix(in srgb,${CATC[n.cat]||"#888"} 22%,transparent);color:${CATC[n.cat]||"#ccc"}">${esc(n.cat)}</span><h3>${esc(n.title)}</h3><p>${esc(n.summary)}</p><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.source)}</a></div></article>`).join(""):`<p class="note">Sem notícias nesta categoria.</p>`}</div>`}
 
+// ---------- tela pedida por comando de voz ("abrir naves"): vem em /api/estado, uma vez por pedido
+let vozN=null, vozAba="";
+function vozTela(v){
+  if(!v||v.n===vozN)return;
+  vozN=v.n;if(v.ha>6)return; // pedido antigo (página aberta depois)
+  const[id,aba]=v.tela.split(":");
+  if(id==="aovivo"){if(atual==="aovivo")return;vozAba=aba||""} // já no Ao vivo: o próprio painel troca de aba
+  if(id!==atual)location.hash=id}
+
 // ---------- ao vivo (painel da Ponte SC)
 function aovivo(){
+  const aba=vozAba;vozAba="";
   const head=`<div class="livehead"><h1>Ao vivo</h1><p>Sua nave, seu personagem e os comandos do jogo, pela telemetria oficial do Star Citizen.</p></div>`;
   if(LIVE.servidor===false)return head+`<div class="soon"><div class="panel"><h3 style="font-size:18px;color:var(--hud)">Abra o SC Verse Guide no PC</h3><ul><li>A parte ao vivo precisa do SC Verse Guide rodando no seu PC (SCVerseGuide.exe ou iniciar.bat).</li><li>No celular, use o link que aparece no terminal (mesma rede Wi-Fi).</li><li>As outras abas funcionam sem o jogo aberto.</li></ul></div></div>`;
   if(LIVE.servidor&&!T)return head+`<div class="panel alert" style="margin-top:14px"><h3>Falta a senha local</h3>Abra pelo link mostrado no terminal (termina em <code>?t=...</code>). Depois da primeira vez o app lembra sozinho.</div>`;
-  return head+`<iframe class="liveframe" allow="fullscreen" allowfullscreen title="Painel ao vivo" src="ao-vivo.html?embed=1&t=${encodeURIComponent(T)}"></iframe>`}
+  return head+`<iframe class="liveframe" allow="fullscreen" allowfullscreen title="Painel ao vivo" src="ao-vivo.html?embed=1${aba?"&aba="+aba:""}&t=${encodeURIComponent(T)}"></iframe>`}
 
 function soon(id){const s=D.embreve[id];
   return `<div class="soon"><div><h1 style="font-size:clamp(32px,4.5vw,50px)">${esc(s.h)}</h1><p style="color:var(--mute)">${esc(s.p)}</p><div class="note">Em construção · próxima etapa</div></div>
@@ -707,7 +717,7 @@ async function sondar(){
     if(r.status===404){LIVE.servidor=false}
     else{
       const prev=LIVE.servidor;LIVE.servidor=true;LIVE.token_ok=r.ok;
-      if(r.ok){const e=await r.json();LIVE.conectado=!!e.conectado;LIVE.local=(((e.log||{}).local)||{}).nome||(((e.log||{}).local)||{}).id||"";
+      if(r.ok){const e=await r.json();LIVE.conectado=!!e.conectado;LIVE.voz=!!e.voz_ativa;vozTela(e.tela_voz);LIVE.local=(((e.log||{}).local)||{}).nome||(((e.log||{}).local)||{}).id||"";
         const cls=(((e.quadro||{}).vehicle||{}).state||{}).class_name||"";
         const u=Number((((e.quadro||{}).actor||{}).state||{}).uec_balance);const uAntes=LIVE.uec;LIVE.uec=e.conectado&&u>0?u:null;
         if(uAntes!==LIVE.uec&&atual==="transporte"&&trSub==="trade"&&!trF.manual){const el=document.querySelector('[data-trf="saldo"]');if(el&&document.activeElement!==el)render()}
@@ -778,6 +788,6 @@ const carregar=n=>n!=="noticias"||location.protocol==="file:"?carregar0(n):fetch
 Promise.all(["mineracao","salvage","noticias","em-breve","combate","transporte","fps","missoes","missoes-tipos","assinaturas","naves"].map(carregar)).then(([m,s,n,eb,cb,tr,fp,ms,mt,as,nv])=>{D.naves=nv;
   D.assin=as;D.mineracao=m;D.salvage=s;D.noticias=n;D.embreve=eb;D.combate=cb;D.transporte=tr;D.fps=fp;D.missoes=ms;D.mtipos=mt;
   document.getElementById("patch").textContent=m.patch;
-  render();sondar();setInterval(sondar,3000);ljCarregar();bpCarregar();setInterval(()=>{if(atual==="blueprints")bpMeu()},8000);updCarregar();setInterval(updCarregar,3*3600e3);
+  render();sondar();setInterval(sondar,3000);setInterval(()=>{if(LIVE.voz)sondar()},1000);ljCarregar();bpCarregar();setInterval(()=>{if(atual==="blueprints")bpMeu()},8000);updCarregar();setInterval(updCarregar,3*3600e3);
 }).catch(err=>{document.getElementById("view").innerHTML=`<div class="panel alert"><h3>Não consegui carregar os dados do guia</h3>Arquivo: ${esc(err.message)}. Abra o SC Verse Guide pelo atalho (ele serve os arquivos) em vez de abrir o index.html direto.</div>`});
 })();

@@ -1,0 +1,50 @@
+name: teste-comandos-voz-temporario
+on: { push: { branches: [claude/project-thread-vlluym] } }
+permissions: { contents: read }
+jobs:
+  t:
+    runs-on: windows-latest
+    env: { PYTHONIOENCODING: utf-8 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt pyinstaller
+      - shell: python
+        run: |
+          import re, subprocess
+          cmd = next(l for l in open(".github/workflows/build.yml", encoding="utf-8") if "--name SCVerseGuide" in l).strip()
+          comum = re.search(r"set COMUM=(.*)", open(".github/workflows/build.yml", encoding="utf-8").read())[1]
+          subprocess.run(cmd.replace("%COMUM%", comum), shell=True, check=True)
+      - shell: python
+        run: |
+          import json, os, subprocess, time, urllib.request as u, pathlib
+          exe = pathlib.Path("dist/SCVerseGuide.exe"); print("MB", exe.stat().st_size / 1e6)
+          p = subprocess.Popen([str(exe), "--sem-navegador", "--so-local"], stdin=subprocess.DEVNULL)
+          cfg = pathlib.Path(os.environ["LOCALAPPDATA"], "PonteSC", "config.json")
+          def api(c=None):
+              t = json.loads(cfg.read_text(encoding="utf-8"))["token"]
+              r = u.Request("http://127.0.0.1:8765/api/voz?t=" + t, data=json.dumps(c).encode() if c else None)
+              return json.loads(u.urlopen(r, timeout=20).read())
+          for _ in range(60):
+              time.sleep(1)
+              try: e = api(); break
+              except Exception as x: ult = x
+          else: raise SystemExit(f"nao abriu: {ult}")
+          print(e); assert e["disponivel"], e["falta"]
+          api({"baixar": True})
+          while (e := api())["modelo"]["baixando"]: time.sleep(1)
+          print(e["modelo"]); assert e["modelo"]["pronto"]
+          api({"palavra_ligada": True, "segurar": True}); time.sleep(8); e = api(); print(e)
+          assert e["ativo"] and (e["ouvindo"] or "PortAudio" in e["erro"] or "device" in e["erro"]), e["erro"]
+          p.kill()
+      - name: voz do Windows no reconhecedor
+        shell: python
+        run: |
+          import os, sys, subprocess, wave, pathlib; sys.path.insert(0, ".")
+          import vosk
+          from ponte_sc import comandos_voz as cv
+          pasta = pathlib.Path(os.environ["LOCALAPPDATA"], "PonteSC", "voz", "vosk-model-small-pt-0.3")
+          import shutil; ac = pathlib.Path(os.environ["TEMP"], "João"); shutil.copytree(pasta, ac / "m")
+          print("pasta com acento:", cv._caminho_curto(ac / "m")); vosk.Model(cv._caminho_curto(ac / "m"))
+          import ctypes; print("tecla:", ctypes.windll.user32.GetAsyncKeyState(0xA3))

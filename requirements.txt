@@ -14,3 +14,6 @@ winrt-Windows.Storage.Streams>=2.0; sys_platform == "win32"
 winrt-Windows.Foundation>=2.0; sys_platform == "win32"
 winrt-Windows.Foundation.Collections>=2.0; sys_platform == "win32"
 winrt-Windows.Globalization>=2.0; sys_platform == "win32"
+# comandos de voz (reconhecimento no próprio PC); sem eles só a voz fica desligada
+vosk>=0.3.45; sys_platform == "win32"
+sounddevice>=0.5; sys_platform == "win32"

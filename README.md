@@ -34,6 +34,7 @@ Ainda desconectado? Feche o jogo e o RSI Launcher (ícone perto do relógio > Qu
 - **Guias:** notícias (atualizadas pela internet), naves (186, por categoria, com história, melhor uso e fits), mineração, salvage, combate, transporte, missões e blueprints (lê do Game.log quais você já tem).
 - **Onde comprar/alugar:** toque no nome de um item ou nave para ver lojas e preços, as mais perto primeiro.
 - **Ao vivo** (com o jogo aberto): sua nave e seu personagem, botões que apertam as teclas do jogo, mapa de onde você esteve, consulta de jogadores na página pública da RSI e o Scanner (lê da tela, ao mesmo tempo, o número do scanner de mineração e nomes de jogadores).
+- **Comandos de voz** em português (Ao vivo > Voz): segure uma tecla e fale, ou diga uma palavra antes ("copiloto, trem de pouso"). Cada modo liga e desliga, e a aba traz a lista do que dá para falar. O microfone vem desligado; a voz é entendida no seu PC, sem gravar nem enviar o áudio.
 - Funciona no celular e no tablet na mesma rede Wi-Fi.
 
 ## É seguro para a conta?
@@ -48,6 +49,7 @@ Crie a conta com o código de indicação **STAR-WG2Y-KGMD** e ganhe 50.000 UEC 
 
 - Dados da comunidade: Star Citizen Wiki, SCMINER, SCMDB, Erkul, SPViewer, UEX Corp e notas oficiais da RSI. Conteúdo para o patch indicado no app; tudo é sugestão da comunidade.
 - Leitor de assinatura inspirado no [OCRX](https://github.com/PetitCastor/ocrx-plugins), de PetitCastor (licença MIT).
+- Reconhecimento de voz: [Vosk](https://alphacephei.com/vosk/) e modelo vosk-model-small-pt-0.3 (licença Apache 2.0).
 
 Projeto de fã, sem vínculo com a Cloud Imperium Games. Star Citizen® e Roberts Space Industries® são marcas da Cloud Imperium Rights LLC.
 

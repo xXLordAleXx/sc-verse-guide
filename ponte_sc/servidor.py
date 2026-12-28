@@ -25,6 +25,7 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   GET  /api/ocr        leitor de assinatura (estado); POST /api/ocr {"ativo", "regiao", "monitor"}
   GET  /api/ocr/tela.jpg | /api/ocr/previa.png   print da tela / do recorte lido
   POST /api/acao         {"acao": "...", "segurar_ms": 0, "confirmar": false}
+  GET  /api/voz          comandos de voz: opções, modelo e última frase (POST muda; {"baixar": true} baixa a voz)
   POST /api/telemetria   {"senha": "..."}  senha (passphrase) da telemetria do 5.0; "" volta à do user.cfg
 """
 
@@ -47,6 +48,7 @@ from .comercio import comercio
 from .noticias import noticias
 from .atualizacao import atualizacao
 from . import jogadores
+from .comandos_voz import ComandosVoz
 from .ocr import leitor, leitor_nomes, scanner, testar_sobreposicao
 
 WEB = Path(__file__).parent / "web"
@@ -93,6 +95,8 @@ class Painel:
         self._st_t = 0.0
         self.repetindo: dict[str, float] = {}   # ação -> intervalo (s), repetida até desligar
         self._st_ev = 0.0
+        self.comandos_voz = ComandosVoz(self)   # a pessoa fala uma frase da lista: uma ação por fala
+        self.comandos_voz.iniciar()
 
     def acoes(self) -> list[dict]:
         with self._trava:
@@ -165,6 +169,8 @@ class Painel:
         q, em, v = self.tele.ultimo()
         return {
             "sessao": self._estatisticas(q or {}, self.tele.conectado),
+            "voz_ativa": self.comandos_voz.ativo,
+            "tela_voz": self.comandos_voz.tela_pedida(),
             "repetindo": dict(self.repetindo),
             "eventos_t": [[round(t), e] for t, e in self.tele.eventos[-10:]],
             "conectado": self.tele.conectado,
@@ -365,6 +371,8 @@ def _handler(painel: Painel):
             if u.path == "/api/scanner":
                 return self._json(200, {"scanner": scanner().estado(), "minerio": leitor().estado(),
                                         "nomes": leitor_nomes().estado()})
+            if u.path == "/api/voz":
+                return self._json(200, painel.comandos_voz.estado())
             if u.path == "/api/ocr":
                 return self._json(200, leitor().estado())
             if u.path == "/api/ocr-nomes":
@@ -389,13 +397,14 @@ def _handler(painel: Painel):
                 self.send_header("Content-Type", "text/event-stream")
                 self.send_header("Cache-Control", "no-store")
                 self.end_headers()
-                ultimo_v, ultimo_log = -1, None
+                ultimo_v, ultimo_log, ultima_tela = -1, None, None
                 try:
                     while True:
                         e = painel.estado()
                         marca_log = (e["log"] or {}).get("atualizado_em")
-                        if e["versao"] != ultimo_v or not e["conectado"] or marca_log != ultimo_log:
-                            ultimo_v, ultimo_log = e["versao"], marca_log
+                        tela = (e["tela_voz"] or {}).get("n")
+                        if e["versao"] != ultimo_v or not e["conectado"] or marca_log != ultimo_log or tela != ultima_tela:
+                            ultimo_v, ultimo_log, ultima_tela = e["versao"], marca_log, tela
                             self.wfile.write(b"data: " + json.dumps(e, ensure_ascii=False).encode() + b"\n\n")
                             self.wfile.flush()
                         time.sleep(1 / QUADROS_POR_SEGUNDO)
@@ -439,6 +448,13 @@ def _handler(painel: Painel):
                     return self._json(400, {"erro": f"pedido inválido: {e}"})
                 return self._json(200, {"scanner": scanner().estado(), "minerio": leitor().estado(),
                                         "nomes": leitor_nomes().estado()})
+            if u.path == "/api/voz":
+                try:
+                    n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                    painel.comandos_voz.configurar(json.loads(self.rfile.read(n) or b"{}"))
+                except (ValueError, TypeError, AttributeError) as e:
+                    return self._json(400, {"erro": str(e)[:300]})
+                return self._json(200, painel.comandos_voz.estado())
             if u.path in ("/api/ocr", "/api/ocr-nomes"):
                 l = leitor_nomes() if u.path == "/api/ocr-nomes" else leitor()
                 try:

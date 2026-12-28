@@ -57,7 +57,7 @@
     {
      "t": "PvE",
      "nome": "Avenger Titan · build 5.0",
-     "autor": "Nightwolf\\_ger",
+     "autor": "Nightwolf_ger",
      "v": "5.0.0-LIVE.13468618",
      "armas": "1× M6A (S4) · 2× M5A (S3)",
      "misseis": "4× Tempest II (S2)",
@@ -171,7 +171,7 @@
     {
      "t": "PvE",
      "nome": "Anvil F7 Super Hornet 5.0 PVE",
-     "autor": "Nightwolf\\_ger",
+     "autor": "Nightwolf_ger",
      "v": "5.0.0-LIVE.13468618",
      "armas": "4× M5A (S3) · 2× M6A (S4)",
      "misseis": "8× Spark I (S1) · 8× Rattler II (S2)",
@@ -1527,7 +1527,7 @@
      "v": "5.0.0-LIVE.13468618",
      "armas": "2× NDB-30 (S3) · 2× DR Model-XJ3 (S3) · 8× SW16BR3 “Shredder” (S3) · 4× M6A (S4) · 4× CF-447 Rhino (S4) · 2× Maris (S6) · 4× M2C \"Swarm\" (S1) …",
      "misseis": "16× Thunderbolt III (S3) · 28× EX-T10-EM \"Executor\" Torpedo (S10) · 12× Dominator II (S2) · 32× Spark I (S1)",
-     "comp": "Deterrent · Stellate · Serac · radr\\_rsi\\_s04\\_polaris · Erebos · Exodus",
+     "comp": "Deterrent · Stellate · Serac · radr_rsi_s04_polaris · Erebos · Exodus",
      "nota": "Tudo laser: no 5.0 o laser ganhou mais dano (cerca de +145%) e derruba escudo rápido, sem munição para acabar. 28 votos no Erkul."
     }
    ]

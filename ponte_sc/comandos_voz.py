@@ -41,7 +41,7 @@ DESC = "[unk]"             # o que o Vosk devolve para som fora da lista
 
 # teclas que dá para escolher: KeyboardEvent.code -> (código do Windows, nome, nome no Star Citizen)
 TECLAS = {"ControlRight": (0xA3, "Ctrl direito", "rctrl"), "ShiftRight": (0xA1, "Shift direito", "rshift"),
-          "Pause": (0x13, "Pause", "pause"), "ScrollLock": (0x91, "Scroll Lock", "scrolllock"),
+          "ScrollLock": (0x91, "Scroll Lock", "scrolllock"),
           "Insert": (0x2D, "Insert", "insert"), "Home": (0x24, "Home", "home"), "End": (0x23, "End", "end"),
           "PageUp": (0x21, "Page Up", "pgup"), "PageDown": (0x22, "Page Down", "pgdn"),
           "NumpadMultiply": (0x6A, "Num *", "np_multiply"), "NumpadAdd": (0x6B, "Num +", "np_add"),
@@ -50,6 +50,11 @@ TECLAS = {"ControlRight": (0xA3, "Ctrl direito", "rctrl"), "ShiftRight": (0xA1, 
           "Mouse4": (0x05, "Mouse 4 (lateral)", "mouse4"), "Mouse5": (0x06, "Mouse 5 (lateral)", "mouse5"),
           **{f"F{n}": (0x6F + n, f"F{n}", f"f{n}") for n in range(1, 25)},
           **{f"Numpad{n}": (0x60 + n, f"Num {n}", f"np_{n}") for n in range(10)}}
+# tecla sugerida = a primeira que o jogo não usa. Ctrl e Shift direitos ficam de fora: programas de ditado
+# costumam tomar essas teclas, e aí o Windows nem mostra ao app que elas foram apertadas.
+SUGERIDAS = ("Insert", "ScrollLock", "End", "Home", "PageDown", "PageUp", "F9", "F10", "NumpadDecimal", "NumpadMultiply")
+DE_DITADO = ("ControlRight", "ShiftRight")
+NIVEL_MUDO = 2             # pico de volume (0 a 100) abaixo disto = o microfone não captou nada
 
 
 def comandos(idioma: str = IDIOMA) -> dict[str, dict]:
@@ -226,12 +231,15 @@ class ComandosVoz:
         self.segurar = bool(c.get("segurar", False))
         self.palavra_ligada = bool(c.get("palavra_ligada", False))
         self.palavra = c.get("palavra") if c.get("palavra") in idioma["palavras"] else idioma["palavras"][0]
-        self.tecla = c.get("tecla") if c.get("tecla") in TECLAS else "ControlRight"
+        # "" = ainda não escolhida: usa a sugerida. O Ctrl direito era o padrão da 1ª versão de teste e não serviu
+        velha = "tecla_v" not in c and c.get("tecla") == "ControlRight"
+        self.tecla = c.get("tecla") if c.get("tecla") in TECLAS and not velha else ""
         self.microfone = str(c.get("microfone") or "")       # "" = o padrão do Windows
         self.som = bool(c.get("som", True))
         self.sobrepor = bool(c.get("sobrepor", True))
         self.erro = ""
         self.ouvindo = ""             # "", "tecla", "palavra" ou "armado"
+        self.pico = 0                 # maior volume da última fala
         self.nivel = 0                # volume do microfone (0 a 100), só para a tela
         self.ultimo: dict | None = None
         self.tela: dict | None = None # última tela pedida por voz: {"tela", "n", "quando"}
@@ -241,6 +249,7 @@ class ComandosVoz:
         self._trava = threading.Lock()
         self._fila: queue.Queue = queue.Queue(maxsize=200)
         self._corrente = None
+        self._vk = 0
 
     @staticmethod
     def _checar() -> tuple[bool, str]:
@@ -262,7 +271,7 @@ class ComandosVoz:
     def configurar(self, c: dict) -> None:
         idioma = DADOS["idiomas"][IDIOMA]
         if "tecla" in c and c["tecla"] not in TECLAS:
-            raise ValueError("Essa tecla não dá. Use F1 a F24, Ctrl ou Shift direito, o teclado numérico ou os botões laterais do mouse.")
+            raise ValueError("Essa tecla não dá. Use Insert, Home, End, Page Up, Page Down, F1 a F24, o teclado numérico ou os botões laterais do mouse.")
         if "palavra" in c and c["palavra"] not in idioma["palavras"]:
             raise ValueError("palavra desconhecida")
         with self._trava:
@@ -275,8 +284,8 @@ class ComandosVoz:
             if "microfone" in c:
                 self.microfone = str(c["microfone"] or "")[:200]
             cfg = ler_config()
-            cfg[self.CHAVE] = {k: getattr(self, k) for k in
-                               ("segurar", "palavra_ligada", "palavra", "tecla", "microfone", "som", "sobrepor")}
+            cfg[self.CHAVE] = {"tecla_v": 2, **{k: getattr(self, k) for k in
+                               ("segurar", "palavra_ligada", "palavra", "tecla", "microfone", "som", "sobrepor")}}
             salvar_config(cfg)
         if c.get("baixar") and self.disponivel:
             self.modelo.baixar(self.iniciar)
@@ -290,12 +299,16 @@ class ComandosVoz:
                 self._thread = threading.Thread(target=self._rodar, name="comandos-voz", daemon=True)
                 self._thread.start()
 
-    def _conflito(self) -> int:
-        """Quantas ações do jogo usam a tecla escolhida (perfil do jogador; 0 se não deu para ler)."""
+    def _tecla(self) -> str:
+        """A tecla escolhida pela pessoa ou, sem escolha, a primeira sugerida que o jogo não usa."""
+        return self.tecla or next((t for t in SUGERIDAS if not self._conflito(t)), SUGERIDAS[0])
+
+    def _conflito(self, tecla: str) -> int:
+        """Quantas ações do jogo usam a tecla (perfil do jogador; 0 se não deu para ler)."""
         t = self.painel.teclado
         if t is None:
             return 0
-        nome, n = TECLAS[self.tecla][2], 0
+        nome, n = TECLAS[tecla][2], 0
         for a in set(t.padroes) | set(t.personal):
             if not a.startswith("__"):
                 tecla = (t.personal.get(a) or t.padroes.get(a) or {}).get("tecla") or ""
@@ -312,12 +325,13 @@ class ComandosVoz:
 
     def estado(self) -> dict:
         idioma = DADOS["idiomas"][IDIOMA]
-        m = self.modelo
+        m, tecla = self.modelo, self._tecla()
         return {"disponivel": self.disponivel, "falta": self.falta, "idioma": IDIOMA, "ativo": self.ativo,
                 "modelo": {"pronto": m.pronto, "baixando": m.baixando, "pct": m.pct, "erro": m.erro, "mb": m.info["mb"]},
                 "segurar": self.segurar, "palavra_ligada": self.palavra_ligada, "palavra": self.palavra,
-                "palavras": idioma["palavras"], "tecla": self.tecla, "tecla_nome": TECLAS[self.tecla][1],
-                "tecla_conflito": self._conflito(), "microfone": self.microfone,
+                "palavras": idioma["palavras"], "tecla": tecla, "tecla_nome": TECLAS[tecla][1],
+                "tecla_ditado": tecla in DE_DITADO,
+                "tecla_conflito": self._conflito(tecla), "microfone": self.microfone,
                 "microfones": self._microfones() if self.disponivel else [], "som": self.som, "sobrepor": self.sobrepor,
                 "ouvindo": self.ouvindo, "nivel": self.nivel, "erro": self.erro, "ultimo": self.ultimo}
 
@@ -329,7 +343,7 @@ class ComandosVoz:
     # ---------- escuta
     def _apertada(self) -> bool:
         import ctypes
-        return bool(ctypes.windll.user32.GetAsyncKeyState(TECLAS[self.tecla][0]) & 0x8000)
+        return bool(ctypes.windll.user32.GetAsyncKeyState(self._vk) & 0x8000)
 
     def _abrir_mic(self) -> None:
         import sounddevice as sd
@@ -375,6 +389,7 @@ class ComandosVoz:
                 raise OSError("o microfone parou")
             return None
         self.nivel = min(100, max(map(abs, array("h", b)[::8]), default=0) * 100 // 20000)
+        self.pico = max(self.pico, self.nivel)
         return b
 
     def _rodar(self) -> None:
@@ -403,6 +418,13 @@ class ComandosVoz:
         frases = comandos()
         por_tecla = Ouvinte(self._vosk, frases) if self.segurar else None
         por_palavra = Ouvinte(self._vosk, frases, self.palavra) if self.palavra_ligada else None
+        if por_tecla is not None:
+            if not self.tecla and self.painel.teclado is not None:
+                try:
+                    self.painel.teclado.carregar()   # as teclas do jogo, para sugerir uma livre
+                except Exception:
+                    pass
+            self._vk = TECLAS[self._tecla()][0]
         self._fechar_mic()
         solta_antes = False                   # só vale apertar depois de ver a tecla solta
         while self.ativo and not self._mudou.is_set():
@@ -438,7 +460,7 @@ class ComandosVoz:
         """Do aperto da tecla até soltar: abre o microfone, ouve e decide."""
         ouv.limpar()
         self._abrir_mic()
-        self.erro = ""
+        self.erro, self.pico = "", 0
         self.ouvindo = "tecla"
         if self.sobrepor:
             self._aviso_tela("Ouvindo…", "solte a tecla quando terminar")
@@ -458,6 +480,8 @@ class ComandosVoz:
         self.ouvindo = ""
         if valeu:
             self._executar(texto, conf)
+        elif self.pico < NIVEL_MUDO:
+            self._registrar("", 0.0, False, "Microfone mudo", "vi a tecla, mas não chegou som: escolha outro microfone na aba Voz")
         else:
             self._nao_entendi(texto, conf)
 

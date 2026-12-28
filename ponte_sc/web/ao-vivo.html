@@ -379,7 +379,8 @@
   <div class="scgrade">
     <div class="sccard" id="vzcseg"><h3>Segurar a tecla e falar</h3><div class="onestado"><button data-vz="segurar">…</button></div>
       <p class="mnota">O microfone só abre enquanto a tecla está apertada. Fale e solte.</p>
-      <div class="onpre"><button data-vztecla="1" id="vztecla">Tecla: …</button></div><p class="mnota" id="vzconf"></p></div>
+      <div class="onpre"><button data-vztecla="1" id="vztecla">Tecla: …</button></div><p class="mnota" id="vzconf"></p>
+      <p class="mnota">Teste: segure a tecla e olhe a barra abaixo. Se não aparecer “Ouvindo…”, outro programa está usando essa tecla: troque por outra.</p></div>
     <div class="sccard" id="vzcpal"><h3>Falar uma palavra antes</h3><div class="onestado"><button data-vz="palavra_ligada">…</button></div>
       <p class="mnota">Mãos livres: o microfone fica aberto e só vale a frase que começa pela palavra. Ex.: <b id="vzex"></b></p>
       <div class="scopcoes"><label>Palavra <select data-vzsel="palavra"></select></label></div></div>
@@ -835,7 +836,7 @@ function vzPintar(){
   if ($('vzbaixar').dataset.h !== bx){ $('vzbaixar').dataset.h = bx; $('vzbaixar').innerHTML = bx; }
   document.querySelectorAll('[data-vz]').forEach(b=>{ const on = v[b.dataset.vz]; b.disabled = !pode; b.classList.toggle('sel', on && pode); b.textContent = on && pode ? '● Ligado · desligar' : 'Ligar'; });
   if (!vzPegando) $('vztecla').textContent = `Tecla: ${v.tecla_nome} · trocar`;
-  $('vzconf').textContent = v.tecla_conflito ? `Atenção: o jogo também usa essa tecla (${v.tecla_conflito} ${v.tecla_conflito>1?'ações':'ação'} no seu perfil).` : '';
+  $('vzconf').textContent = v.tecla_ditado ? 'Atenção: programas de ditado costumam usar essa tecla. Se a fala for parar no copiar e colar, troque a tecla.' : v.tecla_conflito ? `Atenção: o jogo também usa essa tecla (${v.tecla_conflito} ${v.tecla_conflito>1?'ações':'ação'} no seu perfil).` : '';
   $('vzex').textContent = `“${v.palavra}, trem de pouso”`;
   const op = (s, h) => { if (s.dataset.h !== h && s !== document.activeElement){ s.dataset.h = h; s.innerHTML = h; } };
   op(document.querySelector('[data-vzsel=palavra]'), v.palavras.map(p=>`<option ${p===v.palavra?'selected':''}>${esc(p)}</option>`).join(''));

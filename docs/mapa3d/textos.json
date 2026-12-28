@@ -1,0 +1,366 @@
+{
+ "stanton": {
+  "n": "Stanton",
+  "t": "Estrela tipo G, sistema da UEE",
+  "p": [
+   "Toshi Aaron descobriu o sistema em 2851. O governo tomou as terras de quem já morava ali e, em 2865, vendeu os quatro planetas inteiros para quatro megacorporações.",
+   "Por isso cada planeta leva o nome da dona: Hurston, Crusader, ArcCorp e microTech. São os únicos mundos de propriedade privada do império, cada um com a sua própria segurança."
+  ],
+  "c": "É o sistema mais rico e mais policiado dos três que existem hoje no jogo."
+ },
+ "pyro": {
+  "n": "Pyro",
+  "t": "Estrela instável tipo K, sem lei",
+  "p": [
+   "A Pyrotechnic Amalgamated tentou minerar o sistema, mas as erupções solares quebravam os equipamentos o tempo todo. A empresa faliu e saiu em 2563, deixando estações e minas para trás.",
+   "Gangues ocuparam tudo. Headhunters, Fire Rats, Rough & Ready e XenoThreat disputam as estações até hoje."
+  ],
+  "c": "A regra dos moradores: quem tem mais armas ganha."
+ },
+ "nyx": {
+  "n": "Nyx",
+  "t": "Estrela tipo F, sem dono oficial",
+  "p": [
+   "Descoberto em 2582 e deixado de lado pela UEE, que não viu valor nos planetas. Em 2618, refugiados do regime Messer se esconderam numa mina abandonada e fundaram Levski.",
+   "No 5.0 o sistema ganhou o seu primeiro planeta para pousar, Nyx I."
+  ],
+  "c": "Carla Larry, que mapeou o sistema, quis batizar os planetas de Lou, Morgan e Ashley, ao que tudo indica três romances dela. O governo nunca aceitou."
+ },
+ "Hurston": {
+  "t": "Superterra industrial",
+  "ar": "Respirável, mas poluído",
+  "temp": "0 a 34 °C",
+  "p": [
+   "A família Hurston comprou o planeta em 2865 para fabricar armas e munição. A mineração e as fábricas mataram quase toda a vida nativa e deixaram o céu sempre enevoado.",
+   "Os operários chegam com contratos de um ano. Poucos renovam."
+  ],
+  "c": "As quatro luas têm nomes de pessoas da família Hurston."
+ },
+ "Arial": {
+  "t": "Lua escaldante",
+  "ar": "Tóxico",
+  "temp": "78 a 171 °C",
+  "p": [
+   "Leva o nome de Arial Hurston, terceira pessoa a comandar a empresa e quem criou o polêmico contrato de trabalho Life/Labor.",
+   "A névoa e o calor distorcem a visão perto do chão. Vá com traje para calor."
+  ],
+  "c": "Chamava Ariel, igual à lua de Urano. O nome mudou quando ela entrou no jogo."
+ },
+ "Aberdeen": {
+  "t": "Lua tóxica",
+  "ar": "Mortal, com dióxido de enxofre",
+  "temp": "170 a 237 °C",
+  "p": [
+   "Já teve campos e árvores; hoje só restam troncos secos. A suspeita é que a Hurston testou armas de antimatéria aqui.",
+   "É onde fica a prisão Klescher, para onde vai quem é preso em Stanton."
+  ],
+  "c": "O nome homenageia justamente quem projetou a primeira ogiva de antimatéria da empresa."
+ },
+ "Magda": {
+  "t": "Lua fria e rochosa",
+  "ar": "Tóxico",
+  "temp": "−80 a 5 °C",
+  "p": [
+   "Magda Hurston foi quem decidiu comprar o planeta da UEE. É mãe do atual presidente da empresa, Gavin Hurston.",
+   "Formações de pedra como a Sketto Rock viraram ponto de visita."
+  ],
+  "c": ""
+ },
+ "Ita": {
+  "t": "Lua gelada",
+  "ar": "Irrespirável",
+  "temp": "−22 a −10 °C",
+  "p": [
+   "Homenagem a Ita Hurston, que morreu na Primeira Guerra Tevarin. A empresa usa a história para lembrar por que os seus produtos são importantes."
+  ],
+  "c": ""
+ },
+ "Crusader": {
+  "t": "Gigante gasoso",
+  "ar": "Respirável no alto",
+  "temp": "16 a 24 °C na altura de Orison",
+  "p": [
+   "Não tem chão para pousar: as pessoas vivem em plataformas flutuantes, construídas pelos militares e ampliadas pela Crusader Industries.",
+   "Montar naves enormes ao ar livre, sem precisar do espaço, corta quase 40% do custo de produção."
+  ],
+  "c": "As três luas são irmãos de um conto infantil, A Gift for Baba."
+ },
+ "Cellin": {
+  "t": "Lua vulcânica",
+  "ar": "Tóxico e rarefeito",
+  "temp": "−41 a 0 °C",
+  "p": [
+   "A caçula dos três irmãos do conto. Os mais de cem vulcões adormecidos representam a raiva que ela guarda.",
+   "Gêiseres entram em erupção sem aviso, e os maiores destroem até veículos pesados."
+  ],
+  "c": "Em 2904, Chad Fawley deu a primeira volta completa na lua sozinho, de veículo terrestre."
+ },
+ "Daymar": {
+  "t": "Lua desértica",
+  "ar": "Tóxico",
+  "temp": "−40 a 78 °C",
+  "p": [
+   "O irmão do meio do conto, famoso por se perder. A órbita um pouco torta da lua seria culpa dele.",
+   "Tem tempestades de areia, o laboratório de drogas Jumptown e os destroços da Javelin UEES Flyssa."
+  ],
+  "c": "O texto do jogo diz que é a maior lua de Crusader, mas nos dados do 5.0 a Yela tem raio maior: 313 contra 295 km."
+ },
+ "Yela": {
+  "t": "Lua de gelo com anel",
+  "ar": "Oxigênio rarefeito, leve traje",
+  "temp": "−43 a 0 °C",
+  "p": [
+   "A irmã mais velha do conto, fria e calculista como a crosta de gelo.",
+   "No anel de asteroides fica GrimHEX, conjunto habitacional barato que virou base dos Nine Tails."
+  ],
+  "c": "Atrás da lua há um asteroide com máquinas de Big Benny's em círculo, a Benny Henge. Uma delas caiu em cima de alguém."
+ },
+ "ArcCorp": {
+  "t": "Planeta-cidade",
+  "ar": "Respirável",
+  "temp": "0 a 17 °C",
+  "p": [
+   "Em 80 anos o planeta inteiro foi coberto de fábricas e prédios. Hoje só se constrói em cima do que já existe.",
+   "Produz motores de fusão para centenas de milhares de naves civis por ano."
+  ],
+  "c": "As fábricas de verdade são tão perigosas que os turistas visitam uma cenográfica, com hologramas e robôs."
+ },
+ "Lyria": {
+  "t": "Lua de gelo sujo",
+  "ar": "Rarefeito, leve traje",
+  "temp": "−20 a −4 °C",
+  "p": [
+   "Vulcões e gêiseres de gelo mantêm o ar frio e úmido.",
+   "A Shubin tem várias minas e centros de processamento aqui."
+  ],
+  "c": "Boa pedida para procurar Quantainium na superfície."
+ },
+ "Wala": {
+  "t": "Lua árida com cristais",
+  "ar": "Rarefeito, leve traje",
+  "temp": "−19 a −2 °C",
+  "p": [
+   "Superfície vazia, quebrada por formações que lembram geodos.",
+   "A ArcCorp mantém minas e centros de processamento."
+  ],
+  "c": "É tão pouco densa que a gravidade de ArcCorp a deixou esticada, em formato de ovo."
+ },
+ "microTech": {
+  "t": "Superterra gelada",
+  "ar": "Respirável",
+  "temp": "−84 a 10 °C",
+  "p": [
+   "Um erro na terraformação criou nuvens demais e esfriou o planeta. A microTech aproveitou o frio para os seus servidores.",
+   "Aqui nasce o mobiGlas, o computador de pulso que quase todo mundo usa."
+  ],
+  "c": "No Wally's Bar, em New Babbage, só não pergunte pelo Wally."
+ },
+ "Calliope": {
+  "t": "Lua congelada",
+  "ar": "Rico em oxigênio, frio demais",
+  "temp": "−124 a −72 °C",
+  "p": [
+   "Vento forte, nuvens baixas e neblina escondem o chão. À noite o frio vence até trajes bem isolados."
+  ],
+  "c": "Leva o nome da musa grega da poesia épica."
+ },
+ "Clio": {
+  "t": "Lua de oceanos",
+  "ar": "Irrespirável",
+  "temp": "−77 a −32 °C",
+  "p": [
+   "Mares cor de jade, icebergs e céu rosa e verde. Metade é água, metade são montanhas nevadas."
+  ],
+  "c": "Leva o nome da musa grega da história."
+ },
+ "Euterpe": {
+  "t": "Lua de mares congelados",
+  "ar": "Irrespirável",
+  "temp": "−118 a −84 °C",
+  "p": [
+   "Placas de gelo cortadas por milhares de ilhas e chaminés de pedra, sinal de um passado vulcânico.",
+   "Tem a pista de corrida The Icebreaker."
+  ],
+  "c": "Leva o nome da musa grega da música."
+ },
+ "Pyro I": {
+  "t": "Rocha queimada",
+  "ar": "Tóxico",
+  "temp": "Cerca de 220 °C, com picos acima de 300 °C",
+  "p": [
+   "Fica tão perto da estrela que a superfície virou pedra preta e carbonizada.",
+   "Tempestades de distorção podem desligar a nave, e partes do planeta têm radiação mortal."
+  ],
+  "c": "Um ciclone permanente ocupa o norte do planeta."
+ },
+ "Monox": {
+  "t": "Deserto tóxico (Pyro II)",
+  "ar": "Tóxico, com monóxido de carbono",
+  "temp": "",
+  "p": [
+   "Cádmio, titânio e pedras preciosas provocaram uma corrida que esvaziou o planeta em cinco anos.",
+   "Depois da mineração, foras da lei ficaram com as instalações."
+  ],
+  "c": "É a casa dos Valakkar, os vermes de areia mostrados na CitizenCon de 2024."
+ },
+ "Bloom": {
+  "t": "Mundo gelado (Pyro III)",
+  "ar": "Respirável",
+  "temp": "",
+  "p": [
+   "Foi o centro da mineração da Pyrotechnic Amalgamated, com alojamentos e refinarias.",
+   "Quando a empresa quebrou, os mineradores sem dinheiro para voltar ficaram, junto com foras da lei."
+  ],
+  "c": "Citizens for Prosperity, Headhunters e XenoThreat dividem o mesmo planeta."
+ },
+ "Pyro IV": {
+  "t": "Planeta que virou lua",
+  "ar": "Tóxico",
+  "temp": "Cerca de −20 °C",
+  "p": [
+   "Uma colisão antiga tirou Pyro IV da sua órbita e o jogou em volta de Pyro V.",
+   "A cratera gigante no norte, visível do espaço, é provavelmente a marca do impacto."
+  ],
+  "c": "Ele continua caindo: um dia bate em Pyro V ou se desfaz em anéis."
+ },
+ "Pyro V": {
+  "t": "Gigante gasoso",
+  "ar": "Sem superfície para pousar",
+  "temp": "",
+  "p": [
+   "O maior planeta de Pyro, com faixas verdes e amarelas. Os moradores colhem hidrogênio da atmosfera para combustível."
+  ],
+  "c": "Todas as luas têm nomes que lembram fogo, cada um numa língua."
+ },
+ "Ignis": {
+  "t": "Lua de cânions secos",
+  "ar": "Tóxico, com um pouco de oxigênio",
+  "temp": "",
+  "p": [
+   "Cânions fundos e leitos de rios mortos. Não sobrou nenhum outro sinal de água."
+  ],
+  "c": "Ignis é fogo em latim."
+ },
+ "Vatra": {
+  "t": "Lua sombria",
+  "ar": "Tóxico e denso",
+  "temp": "Abaixo de −100 °C",
+  "p": [
+   "Uma atmosfera pesada de nitrogênio e metano esconde lagos de hidrocarbonetos e uma paisagem escura."
+  ],
+  "c": "Vatra vem da palavra romena para lareira."
+ },
+ "Adir": {
+  "t": "Lua de crateras",
+  "ar": "",
+  "temp": "",
+  "p": [
+   "Crateras, colinas e montanhas afiadas. No sul há um risco de obsidiana brilhante com 700 km de comprimento."
+  ],
+  "c": "Adir é fogo em zaza."
+ },
+ "Fairo": {
+  "t": "Lua do mar vermelho",
+  "ar": "Denso",
+  "temp": "Pouco acima de 0 °C",
+  "p": [
+   "Um oceano cor de sangue dá a volta completa no equador. Terremotos frequentes levantam ondas enormes."
+  ],
+  "c": "Fairo é fogo em ido, uma língua inventada."
+ },
+ "Fuego": {
+  "t": "Lua amarela e preta",
+  "ar": "",
+  "temp": "",
+  "p": [
+   "O sulfeto de ferro no solo dá a cor. No começo dos anos 2600, os Headhunters escondiam mercadoria aqui."
+  ],
+  "c": "Fuego é fogo em espanhol."
+ },
+ "Vuur": {
+  "t": "Lua de carbono",
+  "ar": "",
+  "temp": "Cerca de −20 °C",
+  "p": [
+   "O solo rico em carbono sustenta plantas com estrutura de cristal. Botânicos vinham estudá-las até os foras da lei tomarem o sistema."
+  ],
+  "c": "Vuur é fogo em holandês."
+ },
+ "Terminus": {
+  "t": "Mundo congelado (Pyro VI)",
+  "ar": "Quase respirável, com metano",
+  "temp": "Até menos de −120 °C",
+  "p": [
+   "O planeta mais distante da estrela. O destaque está em órbita: Ruin Station, antiga base da Pyrotechnic Amalgamated.",
+   "Em 2947 a XenoThreat tomou a estação e, na prática, o comando de Pyro."
+  ],
+  "c": ""
+ },
+ "Nyx I": {
+  "t": "Planeta terraformado, novo no 5.0",
+  "ar": "Respirável",
+  "temp": "",
+  "p": [
+   "Era uma rocha escaldante. Mineradores sofreram ali por cinquenta anos e foram embora por volta de 2630, quando deixou de dar lucro.",
+   "Em 2954 a Genesis Terraforming limpou a atmosfera com uma tecnologia nova, sem perguntar nada ao povo de Levski. Hoje tem mares, chuva, neve, pântanos e colonos chegando."
+  ],
+  "c": "Nos Guild Halls cada guilda tem o seu quadro de contratos, e o que aparece depende do que existe por perto."
+ },
+ "Nyx II": {
+  "t": "Planeta de neblina ácida",
+  "ar": "Mortal",
+  "temp": "",
+  "p": [
+   "Nuvens de ácido e dióxido de carbono, calor e pressão extrema. Um estudo concluiu que terraformar levaria gerações."
+  ],
+  "c": "Ainda não dá para visitar no jogo."
+ },
+ "Nyx III": {
+  "t": "Gigante de gelo",
+  "ar": "Sem superfície para pousar",
+  "temp": "",
+  "p": [
+   "Atmosfera de amônia e vapor de água, com um oceano estranho em volta do núcleo. Os ventos impedem a mineração."
+  ],
+  "c": "Ainda não dá para visitar no jogo."
+ },
+ "Delamar": {
+  "t": "Asteroide gigante, lar de Levski",
+  "ar": "Só dentro da estação",
+  "temp": "",
+  "p": [
+   "Uma mina abandonada que virou refúgio de quem fugia do regime Messer. A People's Alliance governa Levski até hoje.",
+   "A cidade desce por um poço que atravessa o asteroide de um lado ao outro."
+  ],
+  "c": "Entre 2017 e 2021, Delamar ficou emprestado em Stanton, só para testes."
+ },
+ "halo": {
+  "t": "Cinturão de asteroides",
+  "p": [
+   "Fica entre Crusader e ArcCorp e é uma das áreas de mineração mais valiosas de Stanton. A Crusader Industries tentou restringir a mineração, mas o cinturão não estava no contrato de compra do planeta.",
+   "O mapa do jogo não deixa saltar direto para cá: o jeito é traçar uma rota que cruza o cinturão e sair do salto no meio do caminho."
+  ],
+  "c": "A faixa 5 é a mais cheia. Cerca de 2% das rochas são Quantainium, segundo o SCMINER."
+ },
+ "glaciem": {
+  "t": "Cinturão de asteroides",
+  "p": [
+   "Cinturão denso onde se escondem Delamar e Levski. As poeiras da nebulosa em volta ajudam quem não quer ser achado."
+  ],
+  "c": "Savrilium é raro aqui."
+ },
+ "keeger": {
+  "t": "Cinturão de asteroides",
+  "p": [
+   "O cinturão mais distante de Nyx, menos denso que o Glaciem Ring. Tem estações de serviço da People's Alliance e as QV Breaker Stations."
+  ],
+  "c": ""
+ },
+ "akiro": {
+  "t": "Aglomerado de asteroides queimados",
+  "p": [
+   "Rochas enegrecidas pela estrela, perto do ponto L3 de Pyro I. Quase tudo ali não vale nada, mas alguns materiais raros aparecem."
+  ],
+  "c": ""
+ }
+}

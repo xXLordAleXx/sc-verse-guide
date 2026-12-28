@@ -1,0 +1,68 @@
+/* Tema Órbita: noite quente, planeta ao fundo, painéis de vidro arredondados. */
+:root{--bg:#070610!important;--panel:#130e1f;--panel2:#241a30;--line:rgb(255 214 176 / .2);--ink:#fff6ec;--mute:#d3c3bf;--hud:#ffc676;--good:#7fe3b4;--warn:#ffc676;--bad:#ff8f7a;--acc:#ffc676!important;
+ --holo:#ffc676;--holo2:#c98f58;--linha:rgb(255 214 176 / .2);--tx:#fff6ec;--mu:#d3c3bf;--ok:#7fe3b4;--wa:#ff9f6b;--er:#ff8f7a;--h:255 214 176;--okc:127 227 180;--erc:255 143 122;--wac:255 159 107;--fd:#1a1226;--sobre:#2a1705;--cut:0px;
+ --k3-top:#33253f;--k3-bot:#241a30;--k3-borda:rgb(255 214 176 / .25);--k3-luz:transparent;--k3-base:transparent;
+ --vidro:rgb(16 11 26 / .82);--f:Sora,"Segoe UI",system-ui,sans-serif}
+body,h1,h2,h3,.logo,.tabs a,.seg button,.tier button,.go,.celbtn,.ljnave,.cellink button,.upd-b{font-family:var(--f)!important}
+body{font-size:15px}
+h1,h2,h3{letter-spacing:-.015em}
+/* ---- guia */
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(90deg,rgb(7 6 16 / .55),transparent 70%),linear-gradient(rgb(7 6 16 / .1),rgb(7 6 16 / .55)),url(arte/orbita-planeta.webp) right top/cover no-repeat}
+[data-aba=mineracao] body::before,[data-aba=salvage] body::before{background-image:linear-gradient(rgb(7 6 16 / .3),rgb(7 6 16 / .72)),url(arte/orbita-rochas.webp)}
+@media(max-width:760px){body::before{background-image:linear-gradient(rgb(7 6 16 / .62),rgb(7 6 16 / .7)),url(arte/orbita-planeta.webp)}}
+main{isolation:auto}
+.scene{display:none}
+.hero h1{font-weight:700}
+.top{background:rgb(7 6 16 / .72);border:0}
+.logo{font-weight:700;font-size:19px}
+.logo b{color:inherit}
+.tabs{gap:2px;padding-top:0;padding-bottom:10px}
+.tabs a{--c:var(--acc)!important;min-height:40px!important;padding:9px 16px!important;border-radius:20px;font-size:14px;font-weight:500;letter-spacing:0;color:var(--ink);filter:none!important}
+.tabs a::before,.tabs a::after,.tabs a>i{display:none}
+.tabs a:hover{background:rgb(255 214 176 / .12)}
+.tabs a[aria-current]{background:var(--acc);color:var(--sobre)}
+.panel,.celcaixa{background:var(--vidro)!important;border-color:var(--line)!important;border-radius:18px!important}
+.celcaixa{background:#130e1f!important}
+.wrap>section>.scroll,.wrap .scroll:not(.panel .scroll){background:var(--vidro);border-radius:18px;padding:4px 10px}
+.liveframe{border:0;background:transparent}
+.note{color:var(--mute)}
+footer{background:rgb(7 6 16 / .85)}
+.seg{gap:4px 20px}
+.seg button{background:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;padding:8px 0!important;box-shadow:none!important;text-shadow:none!important;color:var(--mute);font-weight:500}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{color:var(--ink)!important;border-bottom-color:var(--acc)!important;transform:none!important;font-weight:600}
+:is(.tier button,.go,.celbtn,.cellink button,.catbtn,button.ljnave,button.ljmais){background:rgb(36 26 48 / .85)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-shadow:none!important;color:var(--ink);border-radius:20px!important;font-weight:500}
+.catbtn{border-radius:16px!important}
+:is(.go,button.ljnave,.cellink button){color:var(--acc)!important}
+:is(.tier button,.go,.celbtn,.cellink button,.catbtn,button.ljnave,button.ljmais):hover{border-color:var(--acc)!important;color:var(--ink)}
+:is(.tier button,.catbtn)[aria-pressed=true]{background:var(--acc)!important;color:var(--sobre)!important;border-color:var(--acc)!important;transform:none!important}
+.catbtn[aria-pressed=true] small{color:#5d3a10}
+.cta,.upd .upd-b{background:var(--acc)!important;color:var(--sobre)!important;border:0!important;box-shadow:none!important;text-shadow:none!important}
+.status div b{font-family:var(--f);font-weight:700}
+.item time,.refbox code{font-family:var(--f)}
+.cfgtemas button{border-radius:14px}
+/* ---- painel ao vivo */
+body:has(#painel){background:transparent!important}
+body:has(#painel):not(.embed)>header{background:rgb(7 6 16 / .72)}
+body:has(#painel)::after,body.embed::before{display:none!important}
+#nave{color:var(--tx)!important;text-shadow:none!important;font-weight:700!important;font-size:24px!important;letter-spacing:-.015em!important}
+nav#abas{gap:4px 20px}
+nav#abas button{clip-path:none;text-transform:none;letter-spacing:0;font:500 14px var(--f);padding:8px 0;background:none!important;border:0!important;border-bottom:2px solid transparent!important;color:var(--mu)}
+nav#abas button.sel{color:var(--tx)!important;border-bottom-color:var(--acc)!important;box-shadow:none;font-weight:600}
+nav#abas button.refok{color:var(--ok)}
+.holo{clip-path:none!important;background:var(--vidro)!important;border:1px solid var(--line)!important;border-radius:18px;box-shadow:none!important;padding:16px 18px!important}
+.holo::before,.holo::after{display:none}
+.holo h2,.sccard h3,.onpainel h3{text-transform:none!important;letter-spacing:0!important;font-size:15px!important;font-weight:600!important}
+.holo h2::after{display:none}
+.dial .c b{text-shadow:none!important;font-size:38px;font-weight:700}
+.sig b{text-shadow:none!important;font-size:38px;font-weight:700}
+.dial .c small,.mini small,.barra span,.grandes small,.anel small,.sub,.chip,.lad,.alerta,#onde{text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important}
+.chip,.lad,.alerta,.grandes div,.bts button,.mitem,.jitem,.sccard,.onchip,.jbusca input,.jbusca button,.ctxbar button,.abrirmapa,.jacoes button,.jacoes a,.refped,.refbts button,.refform input,.refform select{border-radius:12px}
+.alerta{animation:none!important;background:#3a1412!important;color:#ffd9cf!important;border-color:var(--er)!important}
+.barra i{border:0!important;height:6px!important;border-radius:3px;background:rgb(255 214 176 / .16)!important}
+.barra i em{box-shadow:none!important;border-radius:3px;background:var(--holo)!important}
+.barra i em.wa{background:var(--wa)!important}.barra i em.er{background:var(--er)!important}
+.mini div{border-left-color:var(--line)!important}
+.vgpalco{background:none!important;border-color:transparent!important}
+.vgfig .vgimg>*{filter:drop-shadow(0 18px 26px rgb(0 0 0 / .55))}
+.vgpalco .vgfig figcaption b{font-size:32px}

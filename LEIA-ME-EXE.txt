@@ -1,6 +1,6 @@
 SC VERSE GUIDE - guias de Star Citizen + painel ao vivo do jogo (v2.1)
 =====================================================================
-Patch do conteudo: LIVE 4.10.3. Tudo e sugestao da comunidade.
+Patch do conteudo: LIVE 5.0.x. Tudo e sugestao da comunidade.
 
 O QUE TEM
   Abas de guia: Inicio (noticias), Mineracao, Salvage, Combate, Transporte,
@@ -40,6 +40,18 @@ PRIMEIRO USO
   2. Feche o jogo E o RSI Launcher (icone da bandeja -> Quit), ou reinicie o PC.
   3. Abra o jogo, entre no universo e abra o SC Verse Guide de novo.
      O navegador abre o app; o painel do jogo fica na aba "Ao vivo". O terminal mostra tambem o link do celular.
+
+LIGAR A TELEMETRIA DO JOGO (aba Ao vivo)
+  Desde o 5.0 ela e opcional e vem desligada. Sem ela os guias funcionam, mas
+  a aba Ao vivo nao mostra os dados da nave e do personagem.
+  Verificar: no universo, olhe o indicador no topo do app. "ao vivo" = certo;
+  "jogo desconectado" = falta ligar.
+  Ligar, no jogo: Options (Opcoes) > Comms, FOIP, VR & Head Tracking
+  1. Game Telemetry = Yes (Sim). Vale na hora.
+  2. Game Telemetry Actions = Yes (Sim), para os botoes de comando do app.
+  3. Se a aba Ao vivo pedir a senha, copie a Game Telemetry Passphrase nesse
+     mesmo menu, cole no campo do app e clique em Salvar.
+  Nao conectou? Veja PROBLEMAS, mais abaixo.
 
 SESSAO (lida do Game.log, mesmo sem a telemetria ligada)
   O painel mostra o que o r_displayinfo do jogo mostra e que fica no log:

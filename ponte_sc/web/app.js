@@ -560,7 +560,7 @@ function bpCard(b){const t=bpTem(b),qtdM=b.m.length;
   const linhaMat=s=>s[1].map(o=>{const min=BP_MIN[o[2]]||o[2],mina=o[3]==="r"&&typeof groupOf==="function"&&D.mineracao&&groupOf(min);
     return `<tr><td data-l="Parte">${esc(s[0])}</td><td data-l="Material"><b>${esc(bpMat(o[2]))}</b>${bpMat(o[2])!==o[2]?` <small class="bpen">${esc(o[2])}</small>`:""}${o[3]==="i"?` <small class="bpen">item coletado</small>`:""}${mina?` <button class="go bpmina" data-bpore="${esc(min)}">onde minerar</button>`:""}</td><td class="n" data-l="Quantidade">${bpQtd(o[0],o[3])}</td><td data-l="Qualidade mín.">${o[1]>1?"≥ "+fmt(o[1]):"qualquer"}</td><td data-l="A qualidade melhora">${s[2].length?esc(s[2].map(x=>BP_MOD[x]||x).join(", ")):"—"}</td></tr>`}).join("");
   const mis=b.m.map(([i,p])=>{const m=BP.missoes[i];return `<li><div><b>${esc(misT(m[0]))}</b><small>${esc(m[2].join(" / "))} · ${esc(m[3].join(", ")||"—")}${m[5]?" · reputação: "+esc(m[5]):""}${m[4]?" · "+fmt(m[4])+" aUEC":""}</small></div><span class="bpch" title="Chance desta blueprint quando a missão sorteia o prêmio">${p>=100?"garantida":"~"+p+"%"}</span><button class="go" data-bpmis="${esc(misT(m[0]))}">ver missão</button></li>`}).join("");
-  return `<details class="panel mi bpc${t?" tem":""}" data-bpn="${esc(b.n)}"><summary><span class="bpico" aria-hidden="true">${t?"✓":"▢"}</span><b>${esc(b.n)}</b>
+  return `<details class="panel mi bpc${t?" tem":""}" data-bpn="${esc(b.n)}"><summary><button class="bpico" data-bpchk="1" role="checkbox" aria-checked="${!!t}" title="${t?"Tenho (toque para desmarcar)":"Toque para marcar que já tenho"}" aria-label="${t?"Desmarcar":"Marcar"} ${esc(b.n)} como já tenho">${t?"✓":""}</button><b>${esc(b.n)}</b>
    <span class="lv bpcat">${esc(b._c[0])}${b._c[1]?" · "+esc(b._c[1]):""}</span>${t?`<span class="lv bptem">${t==="ini"?"inicial":"você tem"}</span>`:""}
 ${b.x?`<span class="lv bpsem" title="Nenhuma missão ou evento do patch dá esta blueprint">sem como ganhar no patch</span>`:b.o&&!qtdM?`<span class="lv bpev">evento / especial</span>`:""}
    <span class="mimeta">${b.f&&b.f!=="Unknown"?esc(b.f)+" · ":""}${mats}${qtdM?` · ${qtdM} ${qtdM>1?"missões":"missão"}`:""}</span></summary>
@@ -568,14 +568,16 @@ ${b.x?`<span class="lv bpsem" title="Nenhuma missão ou evento do patch dá esta
    <div class="scroll"><table class="stack bptab"><thead><tr><th>Parte</th><th>Material</th><th>Quantidade</th><th>Qualidade mín.</th><th>A qualidade melhora</th></tr></thead><tbody>${b.r.map(linhaMat).join("")}</tbody></table></div>
    <p class="meta">Tempo de fabricação: ${b.s>=60?Math.floor(b.s/60)+" min"+(b.s%60?" "+b.s%60+" s":""):b.s+" s"}. Material de qualidade maior deixa o item final melhor nos atributos da última coluna.</p>
    ${b.o?`<h4>Outras origens</h4><ul class="bpmis">${b.o.map(o=>`<li><div><b>${esc(o)}</b></div></li>`).join("")}</ul><p class="note">Não sai de missão comum do mobiGlas: vem de evento ou recompensa especial, que só aparece quando o evento está ativo.</p>`:""}
-   ${b.x?`<h4>Sem como ganhar no patch</h4><p class="note">O jogo tem a receita, mas nenhuma missão ou evento do patch ${esc(String(BP.versao).split("-")[0])} dá esta blueprint. Se você já tem (de um evento antigo, por exemplo), marque abaixo.</p>`:""}
+   ${b.x?`<h4>Sem como ganhar no patch</h4><p class="note">O jogo tem a receita, mas nenhuma missão ou evento do patch ${esc(String(BP.versao).split("-")[0])} dá esta blueprint. Se você já tem (de um evento antigo, por exemplo), toque no quadradinho ao lado do nome.</p>`:""}
    ${b.ini||qtdM?`<h4>${b.ini?"Todo jogador já começa com esta blueprint":"Missões que dão esta blueprint"}</h4>`:""}${qtdM?`<ul class="bpmis">${mis}</ul><p class="note">A missão sorteia uma blueprint de uma lista; "garantida" quer dizer que esta é a única da lista. Para conseguir uma específica, repita a missão.</p>`:""}
    <p class="bpacoes">${bpBotoes(b,t)}</p>
    </div></details>`}
 function bpBotoes(b,t){
-  if(t==="mao")return `<span class="bporig">✓ ${esc(bpOrigem(t))}</span><button class="go" data-bpauto="1">desmarcar</button>`;
-  if(t)return `<span class="bporig">✓ ${esc(bpOrigem(t))}</span><button class="go" data-bpnao="1">não tenho</button>`;
-  return `<button class="go bpsim" data-bpsim="1">✓ marcar que tenho</button>${bpTemManualNao(b)?`<button class="go" data-bpauto="1">voltar ao automático</button>`:""}`}
+  return t?`<span class="bporig">✓ ${esc(bpOrigem(t))}</span><small class="bpdica">Toque no quadradinho ao lado do nome para desmarcar.</small>`:`<small class="bpdica">Já tem esta? Toque no quadradinho ao lado do nome.</small>`}
+// quadradinho: marca "já tenho" ou desmarca; o automático (Game.log / inicial) vale quando não há marcação à mão
+function bpAlternar(nome){const b=BP&&BP.idx[bpK(nome)];if(!b)return;
+  const t=bpTem(b),auto=(BPME&&(BPME.log||[]).some(x=>bpK(x.n)===bpK(b.n)))||!!b.ini;
+  bpMarcar(b.n,t?(auto?false:null):(auto?null:true))}
 function bpTemManualNao(b){const k=bpK(b.n);const man=bpServidor()&&BPME?Object.fromEntries((BPME.manual||[]).map(x=>[bpK(x.n),x])):bpManLocal();return man[k]&&!man[k].tem}
 function bpLista(){const L=bpFiltrar(),tot=BP.bps.filter(bpConta).length,sem=BP.bps.length-tot;
   return `<p class="meta">${L.length} de ${tot} blueprints${sem&&!bpF.q.trim()?` · mais ${fmt(sem)} receitas sem como ganhar no patch aparecem quando você busca pelo nome`:""}</p>${L.slice(0,bpMax).map(bpCard).join("")}${L.length>bpMax?`<button class="go" data-bpmais="1">Mostrar mais ${Math.min(60,L.length-bpMax)}</button>`:""}`}
@@ -744,6 +746,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.msub){msSub=b.dataset.msub;render();return}
   if(b.dataset.bpsub){bpSub=b.dataset.bpsub;render();return}
   if(b.dataset.bpmais){bpMax+=60;bpAtualizar();return}
+  if(b.dataset.bpchk){e.preventDefault();const d=b.closest("[data-bpn]");if(d)bpAlternar(d.dataset.bpn);return}
   if(b.dataset.bpsim||b.dataset.bpnao||b.dataset.bpauto){const d=b.closest("[data-bpn]");if(d)bpMarcar(d.dataset.bpn,b.dataset.bpsim?true:b.dataset.bpnao?false:null);return}
   if(b.dataset.bpmis){msSub="todas";msF={q:b.dataset.bpmis.replace(/…/g," ").replace(/\s+/g," ").trim(),tipo:"",sis:"",leg:"",cx:false};msMax=100;location.hash="missoes";return}
   if(b.dataset.bpver){bpSub="lista";bpF={q:b.dataset.bpver,cat:"",mat:"",st:"",sis:""};bpMax=60;location.hash="blueprints";return}

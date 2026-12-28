@@ -290,3 +290,9 @@ details.bpc>summary::before{display:none}
 #nvlista{margin-top:14px}
 .nvir{margin:14px 0 0}
 .nvsub{margin:22px 0 10px;font-size:20px}
+/* quadradinho da blueprint: um toque marca/desmarca "já tenho" (sem abrir os detalhes) */
+button.bpico{width:28px;height:28px;padding:0;margin:0;background:color-mix(in srgb,var(--acc) 8%,transparent);cursor:pointer;font:800 16px/1 Inter,system-ui,sans-serif;flex:none;transition:transform .08s,background .15s,box-shadow .15s}
+button.bpico:hover{background:color-mix(in srgb,var(--acc) 22%,transparent);box-shadow:0 0 8px color-mix(in srgb,var(--acc) 50%,transparent)}
+button.bpico:active{transform:scale(.9)}
+details.bpc.tem button.bpico:hover{filter:brightness(1.12)}
+.bpdica{color:var(--mute);font-size:13px}

@@ -8,6 +8,8 @@ App de apoio para jogadores de **Star Citizen**, em português: guias da comunid
 
 Abra o link, clique em **SCVerseGuide-Setup.exe** (em *Assets*), dê dois cliques no arquivo baixado e clique em **Instalar**. Não precisa ter Python nem ser administrador.
 
+**Não baixe o "Source code (zip)":** ele é só para desenvolvedores e precisa do Python.
+
 > O Windows pode mostrar "O Windows protegeu o computador", porque o instalador não é assinado. Clique em **Mais informações** e depois em **Executar assim mesmo**.
 
 Depois de instalar, abra o **SC Verse Guide** pelo menu Iniciar. Na primeira vez ele configura o jogo sozinho; o passo a passo completo está no `LEIA-ME.txt`, que abre no fim da instalação.

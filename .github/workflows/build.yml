@@ -46,6 +46,7 @@ jobs:
           files: distribuir/SCVerseGuide-Setup.exe
           body: |
             Baixe o **SCVerseGuide-Setup.exe** abaixo (em Assets), dê dois cliques e clique em Instalar.
+            **Não baixe o "Source code (zip)":** ele é só para desenvolvedores e precisa do Python.
             O Windows pode avisar "O Windows protegeu o computador" (o instalador não é assinado): clique em "Mais informações" e depois em "Executar assim mesmo".
             Conteúdo para o patch LIVE 5.0.x. Tudo é sugestão da comunidade.
 

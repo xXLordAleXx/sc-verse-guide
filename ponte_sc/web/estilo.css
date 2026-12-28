@@ -253,3 +253,40 @@ details.bpc>summary::before{display:none}
 .mf input[size]{width:7em}
 #trdres td small{display:block;color:var(--mute);font-size:12px}
 #trdres td .lv+small{margin-top:3px}
+
+/* aba Naves */
+.nvcats{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+.nvcats .catbtn{padding:11px 12px}.nvcats .catbtn b{font-size:15px;line-height:1.3;text-align:left}
+#nvdet,#nvgrupo{scroll-margin-top:130px}
+#nvdet{margin-top:14px}
+#nvdet>section,.nvduas>section{margin-top:26px}
+.nvtopo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px 28px;align-items:center;border-color:color-mix(in srgb,var(--acc) 45%,var(--line));background:linear-gradient(115deg,color-mix(in srgb,var(--acc) 16%,var(--panel)),var(--panel) 60%)}
+.nvtopo.comfoto .nvficha{grid-column:1/-1}
+.nvtopo img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.nvtit small{color:var(--acc);font-size:14px;font-weight:600}
+.nvtit h2{font-size:clamp(32px,5vw,52px);margin:2px 0 8px}
+.nvtit p{margin:0 0 12px;font-size:17px;max-width:38ch}
+.nvficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 20px;margin:0}
+.nvficha dt{color:var(--mute);font-size:13px}
+.nvficha dd{margin:0;font:700 17px/1.25 "Exo 2",system-ui,sans-serif}
+.nvduas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 18px}
+.nvusos{list-style:none;margin:0 0 12px;padding:0}
+.nvusos li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.nvusos p{grid-column:1/-1;margin:0;color:var(--mute);font-size:14px}
+.nvnota{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.nvnota i{display:flex;gap:3px}
+.nvnota em{width:16px;height:7px;background:var(--line)}
+.nvnota em.on{background:var(--acc)}
+.u3 .nvnota{color:var(--ink);font-weight:600}
+.u0>b{color:var(--mute);font-weight:500}
+.nvsim,.nvnao{margin:8px 0 0;font-size:15px}
+.nvsim b{color:var(--good)}.nvnao b{color:var(--warn)}
+.nvhist p{margin:0 0 12px}
+.nvhist .nvfonte{margin:0;font-size:13px;color:var(--mute)}
+.nvmapa{margin-top:14px;min-height:44px}
+@media(max-width:760px){.nvtopo{grid-template-columns:minmax(0,1fr)}.nvcats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nvbusca{margin:14px 0 0}
+.nvbusca input{width:100%;max-width:420px;min-height:44px;font-size:16px}
+#nvlista{margin-top:14px}
+.nvir{margin:14px 0 0}
+.nvsub{margin:22px 0 10px;font-size:20px}

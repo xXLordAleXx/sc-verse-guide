@@ -284,20 +284,22 @@
   .refped .acoes button.x{border-color:var(--linha);color:var(--mu)}
   .refbarra{height:5px;background:rgb(var(--wac) / .15)}.refbarra i{display:block;height:100%;background:var(--wa)}
   /* ----- corpo ferido, naves destruídas e avisos do jogo */
+  /* corpo são em cor neutra nos temas quentes, para não parecer ferimento */
+  :root{--corpo:var(--holo)}:root[data-tema=orbita],:root[data-tema=estaleiro]{--corpo:#cfe3ea}
   .corpo{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1.5fr);gap:14px;align-items:center}
   .corpo svg{width:100%;max-height:360px}
-  .ferido .corpo svg{max-height:480px}
-  .cpf{fill:var(--holo);opacity:.3}.cpv{fill:var(--holo)}
-  .cpl{stroke:var(--holo);stroke-width:2;stroke-dasharray:3 7}
+  .ape .corpo svg{max-height:480px}
+  .cpf{fill:var(--corpo);opacity:.3}.cpv{fill:var(--corpo)}
+  .cpl{stroke:var(--corpo);stroke-width:2;stroke-dasharray:3 7}
   .cpsvg text{fill:var(--mu)!important;font-size:26px!important;text-anchor:middle}
   .cp{animation:fere 2.2s ease-in-out infinite}
-  .cp.g3 rect{fill:var(--wa)}.cp.g2 rect{fill:#ff8a3d}.cp.g1 rect{fill:#ff3344}
-  .cp.g3{filter:drop-shadow(0 0 7px var(--wa))}.cp.g2{filter:drop-shadow(0 0 9px #ff8a3d)}.cp.g1{filter:drop-shadow(0 0 12px #ff3344)}
+  .cp.g3 rect{fill:#ffd23f}.cp.g2 rect{fill:#ff8a3d}.cp.g1 rect{fill:#ff3344}
+  .cp.g3{filter:drop-shadow(0 0 7px #ffd23f)}.cp.g2{filter:drop-shadow(0 0 9px #ff8a3d)}.cp.g1{filter:drop-shadow(0 0 12px #ff3344)}
   .cp.al{animation:none;filter:none;opacity:.22}
   @keyframes fere{50%{opacity:.72}}
   @media (prefers-reduced-motion:reduce){.cp{animation:none}}
-  .fer{border-left:4px solid var(--wa);padding:4px 0 4px 10px;margin-bottom:8px}
-  .fer.g2{border-color:#ff8a3d}.fer.g1{border-color:var(--er)}.fer.al{border-left-style:dotted}.fer.nota{border-color:var(--holo2)}
+  .fer{border-left:4px solid #ffd23f;padding:4px 0 4px 10px;margin-bottom:8px}
+  .fer.g2{border-color:#ff8a3d}.fer.g1{border-color:#ff3344}.fer.al{border-left-style:dotted}.fer.nota{border-color:var(--mu)}.fer.bem{border-color:#7fe3b4}
   .fer b,.fer small{display:block}.fer small{color:var(--mu)}
   .fer button,.filtros button,.corpopes button{background:none;border:1px solid var(--linha);color:var(--holo);padding:5px 10px;margin-top:5px;font:12px inherit;font-family:inherit;cursor:pointer}
   .filtros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
@@ -379,7 +381,7 @@
       <label><input type="checkbox" data-av="tela"> Texto na tela do jogo</label>
       <button class="onchip" id="avtestar">Testar</button></details>
   </section>
-  <section class="holo" id="corpo" hidden><h2>Ferimentos <small id="corposub"></small></h2><div id="corpoc"></div></section>
+  <section class="holo" id="corpo" hidden><h2><span id="corpotit">Ferimentos</span> <small id="corposub"></small></h2><div id="corpoc"></div></section>
   <section class="holo" id="party" hidden><h2>Party <small id="pyqtd"></small></h2><div id="pylista"></div></section>
   <section class="holo"><h2>Sessão <small>desde que o app viu o jogo</small></h2>
     <div class="grandes" id="sessao_g"></div><div id="sessao_l" style="margin-top:8px"></div>
@@ -752,7 +754,7 @@ function corpoSvg(f, attr='', id='c'){
   const masc = n => `<mask id="${id}-${n}" maskUnits="userSpaceOnUse" x="0" y="0" width="${CW}" height="${CH}"><image href="corpo/${n}.webp" width="${CW}" height="${CH}"/></mask>`;
   // cada parte é pintada separada: a sã com a cor do tema, a ferida só com a cor da gravidade
   const todas = Object.keys(PARTE), pinta = (cls, n) => `<g mask="url(#${id}-${n})"><rect class="${cls}" width="${CW}" height="${CH}"/></g>`, sas = todas.filter(k => !f[k] || f[k].aliviado);
-  return `<svg viewBox="0 0 ${CW} ${CH}" ${attr} class="cpsvg" role="img" aria-label="${Object.keys(f).map(k=>PARTE[k]+': '+GRAVE[f[k].nivel]).join(', ')}"><defs>${todas.map(masc).join('')}</defs>
+  return `<svg viewBox="0 0 ${CW} ${CH}" ${attr} class="cpsvg" role="img" aria-label="${Object.keys(f).map(k=>PARTE[k]+': '+GRAVE[f[k].nivel]).join(', ') || 'Corpo sem ferimentos'}"><defs>${todas.map(masc).join('')}</defs>
     ${sas.map(k => pinta('cpf',k)+pinta('cpv',k)).join('')}<line class="cpl" x1="20" x2="${CW-20}"/>
     ${Object.keys(f).map(k => `<g class="cp g${f[k].nivel}${f[k].aliviado?' al':''}">${pinta('',k)}</g>`).join('')}
     <text x="22" y="590">D</text><text x="378" y="590">E</text></svg>`; }
@@ -766,12 +768,15 @@ const textoVida = v => v.titulo + zeraEm(v);
 const PARALISIA = {bracos:'Braços',pernas:'Pernas'};
 function renderCorpo(g, ape, v){
   const av = get(g||{},'avisos') || {}, f = av.ferimentos || {}, ks = Object.keys(f).sort((a,b) => f[a].nivel-f[b].nivel);
-  $('corpo').hidden = !ks.length; $('painel').classList.toggle('ferido', !!ks.length && ape);
-  if (!ks.length) return;
+  // a pé o corpo aparece sempre, no lugar da nave; no comando de uma nave, só com ferimento
+  const mostra = !!ks.length || (ape && nivelVida!==null);
+  $('corpo').hidden = !mostra; $('painel').classList.toggle('ape', mostra && ape);
+  if (!mostra) return;
+  const tit = ks.length ? 'Ferimentos' : 'Seu corpo'; if ($('corpotit').textContent !== tit) $('corpotit').textContent = tit;
   const sub = nivelVida===null ? '' : `vida em ${fmt(nivelVida*100)}%${v && v.subindo ? ', recuperando' : ''}`;
   if ($('corposub').textContent !== sub) $('corposub').textContent = sub;
   const rm = av.remedio, rec = rm && Date.now()-new Date(rm.hora) < 1200000;
-  pintarHtml($('corpoc'), `<div class="corpo">${corpoSvg(f)}<div>${ks.map(k => { const x = f[k], n = GRAVE[x.nivel].toLowerCase();
+  pintarHtml($('corpoc'), `<div class="corpo">${corpoSvg(f)}<div>${ks.length ? '' : '<div class="fer bem"><b>Sem ferimentos</b><small>Se você se ferir, a parte atingida muda de cor aqui.</small></div>'}${ks.map(k => { const x = f[k], n = GRAVE[x.nivel].toLowerCase();
       return `<div class="fer g${x.nivel}${x.aliviado?' al':''}"><b>${PARTE[k]}: ${n}${x.aliviado?', aliviado':''}</b><small>${x.aliviado ? 'Vida cheia, mas só sara em ' : 'Trata em '}${CAMA[x.nivel]} · desde ${hhmm(x.hora)}</small><button data-curado="${k}">Já tratei</button></div>`; }).join('')}
     ${Object.keys(av.paralisia||{}).map(k => `<div class="fer nota"><b>${PARALISIA[k]} com paralisia parcial</b><small>OpioPen (Roxaphen) devolve o movimento por um tempo</small></div>`).join('')}
     ${rec ? `<div class="fer nota"><b>${esc(rm.nome)}</b><small>na mão às ${hhmm(rm.hora)}</small></div>` : ''}

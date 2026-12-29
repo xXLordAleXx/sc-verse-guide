@@ -66,6 +66,8 @@ SESSAO (lida do Game.log, mesmo sem a telemetria ligada)
 CELULAR
   Use o link "Painel no celular" (mesma rede Wi-Fi). No iPhone: Safari ->
   Compartilhar -> Adicionar a Tela de Inicio, para usar como app.
+  No Android, toque em "Tela cheia" no topo do app: somem a barra do
+  navegador, as guias e as margens. O botao "Menu" traz as guias de volta.
   O "?t=..." no link e a sua senha local. Nao compartilhe.
 
 STREAM DECK (Ulanzi, Elgato etc.)

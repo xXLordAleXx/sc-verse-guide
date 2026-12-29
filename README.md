@@ -35,7 +35,7 @@ Ainda desconectado? Feche o jogo e o RSI Launcher (ícone perto do relógio > Qu
 - **Onde comprar/alugar:** toque no nome de um item ou nave para ver lojas e preços, as mais perto primeiro.
 - **Ao vivo** (com o jogo aberto): sua nave e seu personagem, botões que apertam as teclas do jogo, mapa 3D de Stanton, Pyro e Nyx (o que há em cada lugar, tamanho dos hangares, o que ele compra e vende, pontos de salto criados por você e aviso da hora de sair do salto), consulta de jogadores na página pública da RSI e o Scanner (lê da tela, ao mesmo tempo, o número do scanner de mineração e nomes de jogadores).
 - **Comandos de voz** em português (Ao vivo > Voz): segure uma tecla e fale, ou diga uma palavra antes ("copiloto, trem de pouso"). Cada modo liga e desliga, e a aba traz a lista do que dá para falar. O microfone vem desligado; a voz é entendida no seu PC, sem gravar nem enviar o áudio.
-- Funciona no celular e no tablet na mesma rede Wi-Fi.
+- Funciona no celular e no tablet na mesma rede Wi-Fi. O botão **Tela cheia**, no topo, esconde a barra do navegador, as guias e as margens; o botão **Menu** traz as guias de volta.
 
 ## É seguro para a conta?
 

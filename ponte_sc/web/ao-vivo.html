@@ -151,6 +151,13 @@
   pre{white-space:pre-wrap;word-break:break-all;font-size:11px;color:var(--mu);max-height:70vh;overflow:auto;margin:0}
   body.embed header h1{display:none}
   body.embed header{position:static;background:transparent;backdrop-filter:none}
+  /* tela cheia do app: o estado do jogo e as abas numa linha só */
+  body.compacta>header{flex-wrap:nowrap;padding:4px 10px;gap:10px}
+  body.compacta #nave{flex:0 1 auto;min-width:0;max-width:26vw;font-size:15px!important}
+  body.compacta #onde,body.compacta #fps,body.compacta #telacheia{display:none}
+  body.compacta nav#abas{flex:1;min-width:0;flex-wrap:nowrap;margin:0;padding:0;border:0;scrollbar-width:none}
+  body.compacta nav#abas button{flex:none;min-height:40px}
+  body.compacta>main{padding:8px 10px 64px}
   /* mapa */
   #mapa{grid-template-columns:minmax(0,1fr)}
   #mapa .holo{min-width:0}
@@ -159,6 +166,8 @@
   .mnota{color:var(--mu);font-size:12px;margin:8px 0 0}
   .mapa3d{display:block;width:100%;height:max(460px,calc(100dvh - 210px));border:0;background:var(--fd)}
   @media (max-width:760px){.mapa3d{height:max(480px,calc(100dvh - 130px))}}
+  body.compacta #mapa{padding:0}
+  body.compacta #mapa .mapa3d{height:calc(100dvh - 60px)}
   .mapalista{display:flex;flex-direction:column;gap:4px}
   .mitem{display:flex;gap:10px;align-items:center;text-align:left;width:100%;background:var(--fd);border:1px solid var(--linha);color:var(--tx);padding:8px 10px;cursor:pointer;font:inherit}
   .mitem.sel,.mitem:active{border-color:var(--ok);background:rgb(var(--okc) / .08)}
@@ -419,6 +428,17 @@
 const P = new URLSearchParams(location.search);
 const T = P.get('t') || (()=>{try{return localStorage.getItem('vg-token')||''}catch(e){return ''}})();
 if (P.get('embed')) document.body.classList.add('embed');
+// tela cheia do app inteiro (telacheia.js, no guia): aqui só junta o cabeçalho e as abas numa linha
+function compactar(on){
+  document.body.classList.toggle('compacta', on);
+  const h = document.querySelector('body>header'), n = document.getElementById('abas');
+  if (on) h.append(n); else h.after(n);
+}
+if (P.get('embed') && window.parent !== window){
+  try{ if (window.parent.document.body.classList.contains('tc')) compactar(true); }catch(e){}
+  window.addEventListener('message', e => { if (e.origin===location.origin && e.data && e.data.vg==='compacta') compactar(!!e.data.on); });
+  document.addEventListener('click', () => window.parent.postMessage({vg:'toque'}, location.origin), true);
+}
 const $ = id => document.getElementById(id);
 const FLT_MAX = 1e37;
 // ---------- utilidades

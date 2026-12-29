@@ -8,6 +8,7 @@
 <title>SC Verse Guide</title>
 <link rel="stylesheet" href="estilo.css">
 <script src="temas.js"></script>
+<link rel="stylesheet" href="telacheia.css">
 </head>
 <body>
 <header class="top">
@@ -16,10 +17,13 @@
     <a class="live" id="live" href="#aovivo" hidden><i></i><span id="livetxt">jogo desconectado</span></a>
     <button class="celbtn" id="celbtn" hidden title="Abrir no celular ou tablet">📱 No celular</button>
     <button class="celbtn" id="cfgbtn" title="Escolher o visual do app">⚙ Aparência</button>
+    <button class="celbtn" id="tcbtn" title="Esconder a barra do navegador, as guias e as margens">⛶ Tela cheia</button>
     <div class="patch">Dados do patch <span id="patch">LIVE 5.0</span></div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Seções"></nav>
 </header>
+<div id="tcfundo"></div>
+<button id="tcmenu" type="button" aria-expanded="false" aria-controls="tabs">☰ Menu</button>
 <div class="celmodal" id="ljmodal" hidden role="dialog" aria-modal="true" aria-label="Onde comprar ou alugar">
   <div class="celcaixa ljcaixa">
     <button class="celfechar" id="ljfechar" aria-label="Fechar">✕</button>
@@ -43,5 +47,6 @@
 </main>
 <footer>App feito por fã, sem vínculo com a Cloud Imperium Games. Tudo aqui é sugestão da comunidade para o patch indicado; confira no jogo antes de investir. Novo jogador? Use o código de indicação <a href="https://robertsspaceindustries.com/enlist?referral=STAR-WG2Y-KGMD" target="_blank" rel="noopener">STAR-WG2Y-KGMD</a>. Fontes: notas de patch da RSI, Star Citizen Wiki, SCMINER, SCMDB, Erkul, SPViewer, UEX Corp, FleetYards.net (imagens das naves). As naves e o Star Citizen são propriedade da Cloud Imperium; site oficial: <a href="https://robertsspaceindustries.com" target="_blank" rel="noopener">robertsspaceindustries.com</a>. Telemetria ao vivo pelo servidor oficial do jogo (Ponte SC), sem ler memória nem mexer no anti-cheat.</footer>
 <script src="app.js"></script>
+<script src="telacheia.js"></script>
 </body>
 </html>

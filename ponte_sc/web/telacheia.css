@@ -1,0 +1,27 @@
+/* Tela cheia do app inteiro (telacheia.js) e menos sobra em volta no tablet. Carregado depois dos temas. */
+/* ---- tablet, sem tela cheia: cabeçalho mais baixo e o Ao vivo usando a tela toda */
+@media (pointer:coarse) and (min-width:601px){
+ .bar{padding-top:4px;padding-bottom:4px}
+ .tabs{padding-top:0}
+ .wrap{padding-top:14px}
+ .wrap:has(.liveframe){max-width:none;padding:6px 8px}
+ .wrap:has(.liveframe) .livehead{display:none}
+ .liveframe{margin:0;min-height:320px;height:calc(100vh - var(--topo,100px) - 12px);height:calc(100dvh - var(--topo,100px) - 12px)}
+}
+/* ---- tela cheia: as guias viram um botão flutuante */
+#tcmenu,#tcfundo{display:none}
+body.tc{padding-left:0}
+body.tc .top{display:none}
+body.tc .wrap{max-width:none;padding:12px max(12px,env(safe-area-inset-right)) 68px max(12px,env(safe-area-inset-left))}
+body.tc .wrap:has(.liveframe){padding:0}
+body.tc .wrap:has(.liveframe) .livehead{display:none}
+body.tc .liveframe{display:block;margin:0;border:0;border-radius:0;min-height:0;height:100vh;height:100dvh}
+body.tc:has(.liveframe){overflow:hidden}
+body.tc:has(.liveframe) footer{display:none}
+body.tc #tcmenu{display:block;position:fixed;z-index:46;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));min-height:44px;margin:0;padding:8px 16px;font:600 14px var(--f,Inter),system-ui,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--acc);border-radius:22px;cursor:pointer}
+body.tc.tcaberto #tcfundo{display:block;position:fixed;inset:0;z-index:44;background:rgb(0 0 0 / .55)}
+body.tc.tcaberto .top{display:block;position:fixed;inset:0 0 auto;z-index:45;background:var(--bg)}
+body.tc.tcaberto .tabs{flex-wrap:wrap;margin-bottom:0;padding-bottom:10px}
+[data-tema=estaleiro] body.tc.tcaberto .tabs{padding-bottom:0}
+@media (min-width:1000px){[data-tema=estaleiro] body.tc.tcaberto .top{display:flex;inset:0 auto 0 0}[data-tema=estaleiro] body.tc.tcaberto .tabs{flex-wrap:nowrap}}
+body.acoes-cheia #tcmenu{display:none}

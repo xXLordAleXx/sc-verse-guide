@@ -5,7 +5,9 @@ ocupam duas linhas (título e texto). Aqui cada um ganha um tipo; as dicas de tu
 
 Ferimentos: o jogo só diz quando um ferimento aparece ("Minor Injury Detected - Left arm - Tier 3 Treatment
 Required") e quando a cama médica trata cada parte (<MED BED HEAL>). Morrer troca o corpo. O que foi tratado de outro
-jeito a pessoa marca à mão. Como o app relê o log inteiro ao abrir, a hora em que cada parte ficou boa fica guardada
+jeito a pessoa marca à mão. A vida também diz algo (vigia.py): ferimento reduz a
+vida máxima, então quando ela volta ao total o ferimento leve sarou. O moderado e o grave o jogo só dá por tratados na
+cama médica, e remédio alivia por um tempo: eles ficam como "aliviado". Como o app relê o log inteiro ao abrir, a hora em que cada parte ficou boa fica guardada
 em %LOCALAPPDATA%\\PonteSC\\ferimentos.json.
 """
 from __future__ import annotations
@@ -27,6 +29,12 @@ PARTES = {"cabeca": ("head", "cabeca"), "torso": ("torso",), "braco_e": ("left a
 _PARTE = {n: k for k, ns in PARTES.items() for n in ns}
 _CAMA = {"head": "cabeca", "torso": "torso", "leftArm": "braco_e", "rightArm": "braco_d", "leftLeg": "perna_e",
          "rightLeg": "perna_d"}
+# medicamento na mão (o log diz quando a pessoa pega, não quando aplica); nomes do jogo
+REMEDIO = {"healing": "MedPen (Hemozal)", "painkiller": "OpioPen (Roxaphen)", "adrenaline": "AdrenaPen (Demexatrine)",
+           "steroid": "CorticoPen (Sterogen)", "steroids": "CorticoPen (Sterogen)", "overdoseRevival": "DetoxPen (Resurgera)",
+           "radiation": "DeconPen (Canoiodide)", "gopill": "BoostPen (Modamphetamine)", "tpn": "VitalityPen"}
+RE_REMEDIO = re.compile(r"Player\[([^\]]+)\] Attachment\[[^,]*, (?:crlf_consumable_(\w+?)_\d+|(crlf_medgun_01)\w*), \d+\].*"
+                        r"Port\[weapon_attach_hand_")
 FOLGA_MORTE_S = 5     # os ferimentos do corpo que morreu ainda chegam logo depois da morte
 
 RE_FERIDO = re.compile(r"^(?:\w+ injury detected|lesao \w+ detectada) - (.+?) - (?:tier (\d) treatment required"
@@ -140,6 +148,9 @@ class Avisos:
         self._vistos: set = set()            # (missão, aviso): ao voltar ao servidor o jogo repete todos
         self._ultimos: dict[str, dict] = {}  # ferimentos que chegaram na mesma hora
         self._morte = 0.0
+        self._remedio: dict | None = None
+        self._paralisia: dict[str, str] = {}   # "bracos" ou "pernas" -> hora do aviso
+        self._sangra = ""                      # hora do último aviso de sangramento
         self.geid = ""
         self.auec = 0
         self.crimes = 0
@@ -164,6 +175,9 @@ class Avisos:
         """A parte ficou boa (cama médica, corpo novo ou a pessoa marcou). Sem partes: todas."""
         ts = ts or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
         antes = dict(self._bom)
+        for membro in ("bracos", "pernas"):
+            if not partes or any(p.startswith(membro[:-1]) for p in partes):
+                self._paralisia.pop(membro, None)
         for p in partes or PARTES:
             if p in PARTES:
                 if ts > self._bom.get(p, ""):
@@ -177,6 +191,7 @@ class Avisos:
     def morreu(self, ts: str | None = None) -> bool:
         ts = ts or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
         self._morte = max(self._morte, _seg(ts))
+        self._remedio, self._sangra = None, ""
         return self.curar(None, ts)
 
     def cama(self, resto: str, ts: str) -> bool:
@@ -203,6 +218,28 @@ class Avisos:
             self._fer[parte] = {"nivel": nivel, "hora": ts}
         return True
 
+    def vida_cheia(self, limite_voltou: bool) -> None:
+        """A vida voltou ao total. limite_voltou: o app viu a vida máxima cair com o ferimento e agora voltar."""
+        if limite_voltou:
+            self.curar(None)
+            return
+        self.curar([p for p, x in self._fer.items() if x["nivel"] == 3] or ["-"])
+        for x in self._fer.values():
+            x["aliviado"] = True
+        self._paralisia.clear()
+
+    def remedio(self, ts: str, resto: str, eu: str | None) -> bool:
+        m = RE_REMEDIO.search(resto)
+        if not m or eu and m.group(1).lower() != eu.lower():
+            return False
+        nome = "ParaMed" if m.group(3) else REMEDIO.get(m.group(2))
+        if nome:
+            self._remedio = {"nome": nome, "hora": ts}
+        return bool(nome)
+
+    def sangrando(self, agora: float) -> bool:
+        return bool(self._sangra) and 0 <= agora - _seg(self._sangra) < 120
+
     # ------------------------------------------------------------ avisos do HUD
     def _por(self, ts: str, tipo: str, txt: str) -> bool:
         for u in list(self._feed)[-6:]:
@@ -217,6 +254,16 @@ class Avisos:
         k = sem_acento(texto)
         if not k:
             return False
+        if k.startswith("partial paralysis"):
+            membro = "pernas" if "legs" in k else "bracos"
+            self._paralisia[membro] = ts
+            for p, x in self._fer.items():
+                if p.startswith(membro[:-1]):
+                    x.pop("aliviado", None)          # o efeito do remédio passou
+            return True
+        if k.startswith("bleeding: you are bleeding"):
+            self._sangra = ts
+            return self._por(ts, "saude", "Você está sangrando: use MedPen (Hemozal)")
         if (m := RE_FERIDO.match(k)):
             parte = _PARTE.get(m.group(1).strip())
             return bool(parte) and self._ferido(ts, parte, min(3, max(1, int(m.group(2) or m.group(3)))))
@@ -294,6 +341,7 @@ class Avisos:
         return x
 
     def estado(self) -> dict:
-        return {"ferimentos": {k: dict(v) for k, v in self._fer.items()}, "feed": list(self._feed)[::-1],
+        return {"ferimentos": {k: dict(v) for k, v in self._fer.items()}, "remedio": self._remedio,
+                "paralisia": dict(self._paralisia), "feed": list(self._feed)[::-1],
                 "naves": list(self._naves)[::-1], "abates": self.abates, "perdas": self.perdas,
                 "auec": self.auec, "crimes": self.crimes}

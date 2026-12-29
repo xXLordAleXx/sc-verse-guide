@@ -285,14 +285,19 @@
   .refbarra{height:5px;background:rgb(var(--wac) / .15)}.refbarra i{display:block;height:100%;background:var(--wa)}
   /* ----- corpo ferido, naves destruídas e avisos do jogo */
   .corpo{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1.5fr);gap:14px;align-items:center}
-  .corpo svg{width:100%;max-height:300px}
-  .ferido .corpo svg{max-height:380px}
-  .cp{fill:rgb(var(--h) / .10);stroke:var(--holo2);stroke-width:1.5}
-  .cp.g3{fill:rgb(var(--wac) / .45);stroke:var(--wa)}
-  .cp.g2{fill:#ff8a3d99;stroke:#ff8a3d}
-  .cp.g1{fill:rgb(var(--erc) / .65);stroke:var(--er);stroke-width:2.5}
+  .corpo svg{width:100%;max-height:360px}
+  .ferido .corpo svg{max-height:480px}
+  .cpf{fill:var(--holo);opacity:.3}.cpv{fill:var(--holo)}
+  .cpl{stroke:var(--holo);stroke-width:2;stroke-dasharray:3 7}
+  .cpsvg text{fill:var(--mu)!important;font-size:26px!important;text-anchor:middle}
+  .cp{animation:fere 2.2s ease-in-out infinite}
+  .cp.g3 rect{fill:var(--wa)}.cp.g2 rect{fill:#ff8a3d}.cp.g1 rect{fill:#ff3344}
+  .cp.g3{filter:drop-shadow(0 0 7px var(--wa))}.cp.g2{filter:drop-shadow(0 0 9px #ff8a3d)}.cp.g1{filter:drop-shadow(0 0 12px #ff3344)}
+  .cp.al{animation:none;filter:none;opacity:.22}
+  @keyframes fere{50%{opacity:.72}}
+  @media (prefers-reduced-motion:reduce){.cp{animation:none}}
   .fer{border-left:4px solid var(--wa);padding:4px 0 4px 10px;margin-bottom:8px}
-  .fer.g2{border-color:#ff8a3d}.fer.g1{border-color:var(--er)}
+  .fer.g2{border-color:#ff8a3d}.fer.g1{border-color:var(--er)}.fer.al{border-left-style:dotted}.fer.nota{border-color:var(--holo2)}
   .fer b,.fer small{display:block}.fer small{color:var(--mu)}
   .fer button,.filtros button,.corpopes button{background:none;border:1px solid var(--linha);color:var(--holo);padding:5px 10px;margin-top:5px;font:12px inherit;font-family:inherit;cursor:pointer}
   .filtros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
@@ -660,7 +665,8 @@ function render(e){
   $('eventos').classList.toggle('vazio', !evs.length);
   renderLog(e.log, st.location);
   renderRede(e.conectado ? get(q,'game.debug') : null, e.conectado);
-  renderCorpo(e.log, e.conectado && !temNave);
+  nivelVida = e.conectado ? frac(vit.health) : null;
+  renderCorpo(e.log, e.conectado && !temNave, e.vida);
   renderVida(e.vida);
   const ct = contrato5(st.tracked_contract); pintarHtml($('contrato'), ct ? `<div class="ctr">${ct}</div>` : '');
   renderParty(ultimaParty = e.log && e.log.party);
@@ -738,24 +744,39 @@ $('pymini').addEventListener('click', () => { document.querySelector('#abas butt
 let ultimaParty = null;
 // ---------- Game.log (sessão, servidor, local, quantum, missões)
 const RESULT_CLS = {'Concluída':'on','Abandonada':'minor','Falhou':'major'};
-// ferimentos: corpo visto de costas, para a esquerda do desenho ser a esquerda do personagem
+// ferimentos: corpo em holograma, de frente (imagens em corpo/, uma por parte, usadas como máscara da cor)
 const PARTE = {cabeca:'Cabeça',torso:'Torso',braco_e:'Braço esquerdo',braco_d:'Braço direito',perna_e:'Perna esquerda',perna_d:'Perna direita'};
 const GRAVE = {1:'Grave',2:'Moderado',3:'Leve'}, CAMA = {1:'cama médica nível 1',2:'cama médica nível 2 ou 1',3:'qualquer cama médica'};
-const BRACO = 'M70 84c-16 2-23 12-25 27l-7 45-9 42c-1 7 1 14 6 15 6 1 9-4 11-11l12-42 9-40z', PERNA = 'M76 196h32l-2 70-5 78c0 9-2 16-4 19H82c-3-5-1-12 0-19l-3-72z';
-const ESP = 'transform="translate(220 0) scale(-1 1)"';
-const CORPO = {torso:'<path d="M74 84c10-6 22-7 28-12h16c6 5 18 6 28 12l-4 60 3 48H75l3-48z"/>',cabeca:'<path d="M110 16c14 0 20 10 19 24-1 12-7 24-19 26-12-2-18-14-19-26-1-14 5-24 19-24z"/>',
-  braco_e:`<path d="${BRACO}"/>`,braco_d:`<path ${ESP} d="${BRACO}"/>`,perna_e:`<path d="${PERNA}"/>`,perna_d:`<path ${ESP} d="${PERNA}"/>`};
-function corpoSvg(f, attr=''){ return `<svg viewBox="0 0 220 380" ${attr} role="img" aria-label="${Object.keys(f).map(k=>PARTE[k]+': '+GRAVE[f[k].nivel]).join(', ')}">${
-  Object.keys(CORPO).map(k => `<g class="cp ${f[k]?'g'+f[k].nivel:''}">${CORPO[k]}</g>`).join('')}</svg>`; }
+const CW = 400, CH = 1024;
+function corpoSvg(f, attr='', id='c'){
+  const masc = n => `<mask id="${id}-${n}" maskUnits="userSpaceOnUse" x="0" y="0" width="${CW}" height="${CH}"><image href="corpo/${n}.webp" width="${CW}" height="${CH}"/></mask>`;
+  // cada parte é pintada separada: a sã com a cor do tema, a ferida só com a cor da gravidade
+  const todas = Object.keys(PARTE), pinta = (cls, n) => `<g mask="url(#${id}-${n})"><rect class="${cls}" width="${CW}" height="${CH}"/></g>`, sas = todas.filter(k => !f[k] || f[k].aliviado);
+  return `<svg viewBox="0 0 ${CW} ${CH}" ${attr} class="cpsvg" role="img" aria-label="${Object.keys(f).map(k=>PARTE[k]+': '+GRAVE[f[k].nivel]).join(', ')}"><defs>${todas.map(masc).join('')}</defs>
+    ${sas.map(k => pinta('cpf',k)+pinta('cpv',k)).join('')}<line class="cpl" x1="20" x2="${CW-20}"/>
+    ${Object.keys(f).map(k => `<g class="cp g${f[k].nivel}${f[k].aliviado?' al':''}">${pinta('',k)}</g>`).join('')}
+    <text x="22" y="590">D</text><text x="378" y="590">E</text></svg>`; }
+// a parte acesa do holograma sobe e desce com a vida
+let nivelVida = null;
+function nivelCorpo(el){ const s = el.querySelector('.cpsvg'); if (!s) return;
+  const y = Math.round(CH*(nivelVida===null ? 0 : (1-nivelVida)*.98)), l = s.querySelector('.cpl');
+  if (l.getAttribute('y1') !== String(y)){ s.querySelectorAll('.cpv').forEach(r => { r.setAttribute('y', y); r.setAttribute('height', CH-y); }); l.setAttribute('y1', y); l.setAttribute('y2', y); l.style.opacity = y > 8 && y < CH-30 ? 1 : 0; } }
 const zeraEm = v => v.zera_s && v.zera_s < 600 && v.tipo !== 'caido' ? ` · nesse ritmo acaba em ${v.zera_s < 60 ? fmt(Math.max(1,v.zera_s))+' s' : dur(v.zera_s)}` : '';
 const textoVida = v => v.titulo + zeraEm(v);
-function renderCorpo(g, ape){
-  const f = get(g||{},'avisos.ferimentos') || {}, ks = Object.keys(f).sort((a,b) => f[a].nivel-f[b].nivel);
+const PARALISIA = {bracos:'Braços',pernas:'Pernas'};
+function renderCorpo(g, ape, v){
+  const av = get(g||{},'avisos') || {}, f = av.ferimentos || {}, ks = Object.keys(f).sort((a,b) => f[a].nivel-f[b].nivel);
   $('corpo').hidden = !ks.length; $('painel').classList.toggle('ferido', !!ks.length && ape);
   if (!ks.length) return;
-  $('corposub').textContent = 'corpo visto de costas';
-  pintarHtml($('corpoc'), `<div class="corpo">${corpoSvg(f)}<div>${ks.map(k => `<div class="fer g${f[k].nivel}"><b>${PARTE[k]}: ${GRAVE[f[k].nivel].toLowerCase()}</b><small>Trata em ${CAMA[f[k].nivel]} · desde ${hhmm(f[k].hora)}</small><button data-curado="${k}">Já tratei</button></div>`).join('')}
+  const sub = nivelVida===null ? '' : `vida em ${fmt(nivelVida*100)}%${v && v.subindo ? ', recuperando' : ''}`;
+  if ($('corposub').textContent !== sub) $('corposub').textContent = sub;
+  const rm = av.remedio, rec = rm && Date.now()-new Date(rm.hora) < 1200000;
+  pintarHtml($('corpoc'), `<div class="corpo">${corpoSvg(f)}<div>${ks.map(k => { const x = f[k], n = GRAVE[x.nivel].toLowerCase();
+      return `<div class="fer g${x.nivel}${x.aliviado?' al':''}"><b>${PARTE[k]}: ${n}${x.aliviado?', aliviado':''}</b><small>${x.aliviado ? 'Vida cheia, mas só sara em ' : 'Trata em '}${CAMA[x.nivel]} · desde ${hhmm(x.hora)}</small><button data-curado="${k}">Já tratei</button></div>`; }).join('')}
+    ${Object.keys(av.paralisia||{}).map(k => `<div class="fer nota"><b>${PARALISIA[k]} com paralisia parcial</b><small>OpioPen (Roxaphen) devolve o movimento por um tempo</small></div>`).join('')}
+    ${rec ? `<div class="fer nota"><b>${esc(rm.nome)}</b><small>na mão às ${hhmm(rm.hora)}</small></div>` : ''}
     ${ks.length > 1 ? '<div class="corpopes"><button data-curado="tudo">Tratei tudo</button></div>' : ''}</div></div>`);
+  nivelCorpo($('corpoc'));
 }
 $('corpoc').addEventListener('click', async ev => { const b = ev.target.closest('[data-curado]'); if (!b) return; dedo = 0;
   try { const d = await jogApi('/api/ferimentos', {curado: b.dataset.curado}); if (d.erro) toast(d.erro); else b.disabled = true; } catch(e){ toast('sem resposta do app'); } });

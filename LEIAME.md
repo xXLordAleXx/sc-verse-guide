@@ -12,7 +12,7 @@ o motor que conversa com o jogo (pacote `ponte_sc`).
 - `ponte_sc/web/mapa3d/`: mapa 3D da aba Mapa (three.js local). `dados.js` sai de `docs/mapa3d/montar.py`, refeito a cada patch do jogo; preços vêm de `comercio.py` (UEX).
 - `ponte_sc/party.py`: party montada com os avisos de duas linhas do Game.log (entrou, saiu, líder). Líder no cabeçalho e tabela no Painel do `ao-vivo.html`, e linha de baixo do MFD.
 - `ponte_sc/saida_quantum.py`: aviso da hora de sair do salto. Só avisa: não aperta nada no jogo.
-- `ponte_sc/avisos.py`: avisos do Game.log por assunto, ferimentos por parte do corpo e naves destruídas. O que já foi tratado fica em `ferimentos.json`.
+- `ponte_sc/avisos.py`: avisos do Game.log por assunto, ferimentos por parte do corpo e naves destruídas. O que já foi tratado fica em `ferimentos.json`. As imagens em `web/corpo/` são renderizações do modelo humano do MakeHuman (makehumancommunity.org), uma por parte do corpo, usadas como máscara da cor.
 - `ponte_sc/vigia.py`: avisa quando a vida cai rápido e passa ao Game.log o destino do quantum e a morte. Só avisa: não aperta nada no jogo.
 - `ponte_sc/web/dados/*.json`: conteúdo dos guias. **Para atualizar um patch, edite só esses arquivos**
   (não precisa gerar o .exe de novo se rodar pelo `iniciar.bat`).

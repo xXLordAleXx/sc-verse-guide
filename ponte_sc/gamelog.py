@@ -217,6 +217,18 @@ class GameLog:
             if self._avisos:
                 self._avisos.morreu()
 
+    def ferido(self) -> bool:
+        with self._trava:
+            return bool(self._avisos and self._avisos._fer)
+
+    def sangrando(self, agora: float) -> bool:
+        return bool(self._avisos and self._avisos.sangrando(agora))
+
+    def vida_cheia(self, limite_voltou: bool):
+        with self._trava:
+            if self._avisos:
+                self._avisos.vida_cheia(limite_voltou)
+
     def curar(self, parte: str | None):
         with self._trava:
             if self._avisos:
@@ -324,6 +336,9 @@ class GameLog:
             if x and x["minha"] and x["jogador"] and not x["eu"] and _jog is not None:
                 _jog.visto(x["quem"], ts, f"destruiu sua {x['nave']} ({x['motivo']})", self._ultimo_lugar())
             return bool(x)
+
+        if self._avisos and tag == "AttachmentReceived":
+            return self._avisos.remedio(ts, resto, e["conta"]["handle"])
 
         if self._avisos and tag == "MED BED HEAL":
             return self._avisos.cama(resto, ts)

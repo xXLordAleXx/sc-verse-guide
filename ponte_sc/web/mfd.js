@@ -152,7 +152,8 @@ function pintar(){
   const quem = v ? (v.name && v.name !== v.class_name ? v.name : nomeNave(v.class_name)) : '';
   cx.querySelectorAll('.mfd').forEach(m => {
     const p = pags[m.dataset.i];
-    pintarHtml(m.querySelector('svg'), v ? D[p](v) : fer ? corpoSvg(fer,'x="0" y="52" width="400" height="330"') + T_(200,34,'Ferimentos','','middle','font-size:24px;font-weight:600') : !E.conectado ? vazio('Aguardando o jogo','abra o Star Citizen no PC') : vazio('Fora dos controles','sente-se no comando de uma nave'));
+    pintarHtml(m.querySelector('svg'), v ? D[p](v) : fer ? corpoSvg(fer,'x="0" y="52" width="400" height="345"','m'+m.dataset.i) + T_(200,34,'Ferimentos','','middle','font-size:24px;font-weight:600') : !E.conectado ? vazio('Aguardando o jogo','abra o Star Citizen no PC') : vazio('Fora dos controles','sente-se no comando de uma nave'));
+    if (fer) nivelCorpo(m);
     for (const x of m.querySelectorAll('.cen,.msgl,.topo')) x.style.opacity = brilho;
     m.querySelectorAll('.lado [data-b]').forEach(b => {
       const a = acaoDe(b.dataset.b), e = v && est[B[b.dataset.b][1]] || {}, arm = !!a && armado(a), s = b.querySelector('small'), t = arm ? 'toque de novo' : !a && E.conectado ? 'sem comando' : e.txt || '';

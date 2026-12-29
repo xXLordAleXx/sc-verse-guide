@@ -3,6 +3,7 @@
 - Vida: o jogo manda a saúde várias vezes por segundo, mas não diz que há sangramento. Uma queda grande em poucos
   segundos vira "dano crítico"; uma queda pequena e contínua vira "vida baixando" (o caso do sangramento).
 - Quantum: o log do 5.0 grava só o número do destino; o nome vem daqui.
+- Vida cheia de novo: ferimento reduz a vida máxima, então a vida de volta ao total renova o desenho do corpo.
 - Morte ou corpo novo: os ferimentos anotados pelo log deixam de valer.
 
 Só avisa, com voz, som e texto. Os termos da CIG proíbem que a telemetria dispare qualquer ação no jogo.
@@ -100,6 +101,41 @@ class Vida:
         return self.tipo
 
 
+class Recuperacao:
+    """Percebe quando a vida de quem está ferido volta ao total e fica lá."""
+
+    CHEIA, ABAIXO, FIRME_S = 0.995, 0.985, 3.0
+
+    def __init__(self, cheio: float = 0.0):
+        self.cheio = cheio            # vida máxima de quando não havia ferimento
+        self.zerar()
+
+    def zerar(self) -> None:
+        self.baixou = self.limite_caiu = False
+        self._desde: float | None = None
+
+    def passo(self, atual: float, maximo: float, ferido: bool, agora: float) -> str:
+        """"" ou, uma vez por recuperação, "cheia" / "limite" (a vida máxima tinha caído e voltou)."""
+        if not ferido:
+            self.cheio = maximo
+            self.zerar()
+            return ""
+        if not self.cheio:                # só viu a pessoa já ferida: não sabe quanto é a vida inteira
+            return ""
+        self.cheio = max(self.cheio, maximo)
+        v = atual / self.cheio
+        self.limite_caiu = self.limite_caiu or maximo < self.cheio * self.ABAIXO
+        if v < self.ABAIXO:
+            self.baixou, self._desde = True, None
+        elif v >= self.CHEIA and self.baixou:
+            self._desde = self._desde or agora
+            if agora - self._desde >= self.FIRME_S:
+                r = "limite" if self.limite_caiu else "cheia"
+                self.zerar()
+                return r
+        return ""
+
+
 class Vigia:
     def __init__(self, tele, gamelog=None, tocar=voz.tocar):
         self.tele, self.gamelog, self._tocar = tele, gamelog, tocar
@@ -113,6 +149,8 @@ class Vigia:
         self._sons: dict[str, Path] = {}
         self._geracao = 0
         self._teste = 0.0
+        self.rec = Recuperacao(float(ler_config().get("vida_maxima") or 0))
+        self._subiu = (0.0, 0.0)                # (vida, hora da última alta)
         self._caido: float | None = None        # a vida que tinha quando o jogo disse que a pessoa caiu
         self._preparar()
 
@@ -163,16 +201,19 @@ class Vigia:
             self._ev = novos[-1][0]
             if any(e.endswith(("ACTOR_DEAD", "ACTOR_RESPAWN")) for _, e in novos):
                 self.vida.limpar()
+                self.rec.zerar()
                 self._caido = None
                 if self.gamelog is not None:
                     self.gamelog.morreu()
             elif any(e.endswith("ACTOR_DOWNED") for _, e in novos):
                 self._caido = 0.0
         ator = (q or {}).get("actor") or {}
-        v = _fracao((ator.get("vitals") or {}).get("health"))
+        g = (ator.get("vitals") or {}).get("health")
+        v = _fracao(g)
         if v is None:
             self.vida.limpar()
         else:
+            self._recuperar(g, v, agora)
             tipo = self.vida.passo(v, agora)
             if self._caido is not None:
                 self._caido = self._caido or v
@@ -192,6 +233,22 @@ class Vigia:
         if dest and self.gamelog is not None:
             self.gamelog.destino_quantum(dest, agora)
 
+    def _recuperar(self, g: dict, v: float, agora: float) -> None:
+        if v > self._subiu[0] + 0.002:
+            self._subiu = (v, agora if self._subiu[1] else 0.001)   # a primeira leitura não é uma alta
+        elif v < self._subiu[0]:
+            self._subiu = (v, self._subiu[1] or 0.001)
+        if self.gamelog is None or v <= 0.001:
+            return
+        antes = self.rec.cheio
+        r = self.rec.passo(float(g["current"]), float(g["max"]), self.gamelog.ferido(), agora)
+        if self.rec.cheio != antes:
+            cfg = ler_config()
+            cfg["vida_maxima"] = self.rec.cheio
+            salvar_config(cfg)
+        if r:
+            self.gamelog.vida_cheia(r == "limite")
+
     def _laco(self) -> None:
         while True:
             try:
@@ -204,5 +261,8 @@ class Vigia:
 
     def estado(self) -> dict:
         tipo = "pancada" if time.time() < self._teste else self.vida.tipo
-        return {"tipo": tipo, "titulo": TEXTO[tipo][0] if tipo else "", "texto": TEXTO[tipo][1] if tipo else "",
+        titulo, texto = TEXTO.get(tipo, ("", ""))
+        if tipo == "gotejo" and self.gamelog is not None and self.gamelog.sangrando(time.time()):
+            titulo, texto = "Sangramento", "Use MedPen (Hemozal) para estancar"
+        return {"tipo": tipo, "titulo": titulo, "texto": texto, "subindo": time.time() - self._subiu[1] < 4,
                 "zera_s": self.vida.zera_s, "cfg": dict(self.cfg)}

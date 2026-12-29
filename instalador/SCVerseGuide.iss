@@ -5,7 +5,7 @@
 
 #define AppNome "SC Verse Guide"
 #ifndef AppVersao
-  #define AppVersao "2.9.0"
+  #define AppVersao "2.9.1"
 #endif
 
 [Setup]

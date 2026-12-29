@@ -26,7 +26,7 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 let ship=ls("vg-ship")||"prospector", svShip=ls("vg-sv")||"vulture", cbShip=ls("vg-cb")||"gladius", cbModo="Todos", cbSub="armas", trShip=ls("vg-tr")||"c2-hercules", trSub="mapa", trSort=[2,-1], fpSub="loadouts", msSub="todas";
 let CAT=null, catErro="", msF={q:"",tipo:"",sis:"",leg:"",cx:false};
 let UPD=null; // aviso de versão nova (catalogo/atualizacao.json)
-let nvShip=ls("vg-nv")||"titan", nvGrupo="", nvModo="", nvDet="", nvBusca="", newsCat="Tudo", sortK=2, sortD=-1, mSub="minerios", svSub="materiais";
+let nvShip=ls("vg-nv")||"titan", nvGrupo="", nvModo="", nvDet="", nvBusca="", nvCat=ls("vg-nvcat")||"", newsCat="Tudo", sortK=2, sortD=-1, mSub="minerios", svSub="materiais";
 
 // ---------- estado ao vivo (Ponte SC)
 const LIVE={servidor:null,token_ok:false,conectado:false,nave:"",classe:"",detectada:null,uec:null};
@@ -123,11 +123,16 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-lj],[data-
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=document.getElementById("ljmodal");if(m)m.hidden=true}});
 function fitRows(r,link){const f=link?lk:esc;return `<ul class="kit">${r.map(x=>`<li><span>${esc(x[0])}</span><div>${f(x[1])}${x[2]?`<em>${f(x[2])}</em>`:""}</div></li>`).join("")}</ul>`}
 function detectNote(lista,id){const d=LIVE.detectada;return d&&lista.some(x=>x.id===id&&x.classe&&x.classe.some(c=>LIVE.classe.includes(c)))?`<span class="detect">● Nave detectada no jogo: ${esc(LIVE.nave)}</span>`:""}
+// uma nave pode servir em mais de uma categoria (funcoes): cada uma mostra só o fit dela
+const nvCats=x=>[x.cat,...Object.keys(x.funcoes||{}).filter(c=>c!==x.cat)];
+const nvCatDe=x=>nvCats(x).includes(nvCat)?nvCat:x.cat;
+const nvIrCat=c=>{nvCat=c||"";ls("vg-nvcat",nvCat)};
 // abre a aba Naves já na nave certa: a última usada naquele assunto ou a primeira que serve
 const naveDe=(tipo,id)=>D.naves.naves.find(x=>((x.ref||{})[tipo]||[]).includes(id));
 function abrirNave(tipo,ficarNaAtual,alvo){
   const N=D.naves.naves,a=N.find(x=>x.id===nvShip);
   if(!(ficarNaAtual&&a&&((a.ref||{})[tipo]||[]).length)){const id={mineracao:ship,salvage:svShip,combate:cbShip}[tipo],n=naveDe(tipo,id)||N.find(x=>((x.ref||{})[tipo]||[]).length);if(n){nvShip=n.id;nvModo=tipo==="mineracao"?id:"";ls("vg-nv",nvShip)}}
+  nvIrCat(tipo==="combate"?"":tipo);
   nvBusca="";if(location.hash==="#naves")render();else location.hash="naves";
   setTimeout(()=>{const el=document.getElementById(alvo||"nvdet");if(el){el.scrollIntoView({behavior:"smooth",block:"start"});if(alvo)el.classList.add("flash")}},80)}
 function goFit(ore){const g=groupOf(ore);nvGrupo=g?g.id:"comuns";abrirNave("mineracao",true,"nvgrupo")}
@@ -166,7 +171,7 @@ function salvage(){
   <section ${svSub!=="materiais"?"hidden":""}><h2>Materiais e refino</h2>${simpleTable(["Material","De onde vem","Refinar?","Observação","Valor"],S.materiais)}
    <p class="note">Quanto maior a nave, menos denso o material estrutural e maior o rendimento após o refino (Rubble &lt; Pieces &lt; Salvage), em troca de mais tempo na refinaria. Preços de servidor; confira no terminal ou no UEX Corp.</p></section>
   <section ${svSub!=="modulos"?"hidden":""}><h2>Módulos de raspagem</h2>${simpleTable(["Módulo","Raio","Aproveitamento","Perfil","Onde"],S.modulos,[],[0])}
-   <p class="note">Todos são S1 e encaixam nas cabeças S2. O ReadyGrip ocupa um slot e funciona como tractor. Na Hyūn o Abrade é travado.</p></section>
+   <p class="note">Todos são S1 e encaixam nas cabeças S2. O ReadyGrip ocupa um slot e funciona como tractor. Na Hyūn cada cabeça tem dois encaixes e o segundo vem vazio.</p></section>
   <section ${svSub!=="rotina"?"hidden":""}><h2>Rotina e regras</h2><div class="panel">${fitRows(S.rotina)}</div>
    <div class="panel alert" style="margin-top:14px"><h3>Fraturar é destruir</h3>Fraturar uma nave segue as mesmas regras de destruí-la com armas: mata quem estiver dentro e pode render CrimeStat. Só é seguro em nave sem dono, de missão, já destruída, de alvo com CrimeStat 3+ ou fora do alcance do comm array.</div></section>
   <section ${svSub!=="venda"?"hidden":""}><h2>Onde vender e refinar</h2>${simpleTable(["O quê","Onde","Valor / dica"],S.venda)}
@@ -189,30 +194,36 @@ function combate(){
 // ---------- naves (história, para que serve e fits, tudo numa página por nave)
 // os fits de combate, mineração e salvage ficam no arquivo de cada assunto e naves.json aponta para eles (ref)
 function navesFits(sh){
+  const cat=nvCatDe(sh),cats=nvCats(sh),varias=cats.length>1,fn=sh.funcoes||{},nomeCat=c=>(D.naves.categorias.find(x=>x.id===c)||{}).n||c;
+  const serve=c=>!varias||cat===c||!cats.includes(c); // mineração, salvage e mapa de carga só na categoria deles
+  const catDoFit=f=>cats.find(c=>((fn[c]||{}).fits||[]).includes(f.t))||sh.cat;
   const r=sh.ref||{};let h="";const irma=sh.de&&D.naves.naves.find(x=>x.id===sh.de);
   const daNave=x=>((x.ref||{}).combate||[]).flatMap(id=>(D.combate.naves.find(c=>c.id===id)||{fits:[]}).fits).concat(x.fits||[]);
-  const cb=daNave(irma||sh),filtra=cb.some(f=>f.t==="PvP")&&cb.some(f=>f.t==="PvE"),luta=filtra?cbModo:"Todos",ver=cb.filter(f=>luta==="Todos"||f.t.includes(luta));
+  const todos=daNave(irma||sh),cb=varias?todos.filter(f=>catDoFit(f)===cat):todos,filtra=cb.some(f=>f.t==="PvP")&&cb.some(f=>f.t==="PvE"),luta=filtra?cbModo:"Todos",ver=cb.filter(f=>luta==="Todos"||f.t.includes(luta));
   const varios=cb.length&&((r.mineracao||[]).length||(r.salvage||[]).length);
+  const dica=varias&&(fn[cat]||{}).dica?`<div class="tip" style="margin:0 0 12px">${esc(fn[cat].dica)}</div>`:"";
   const htCb=!cb.length?"":`${varios?`<h3 class="nvsub">Armas e componentes</h3>`:""}${irma?`<p class="note">Ainda não há build 5.0 só dela. Estes fits são da ${esc(irma.n)}, que tem o mesmo casco: confira no Erkul se cada peça encaixa.</p>`:""}
    ${!filtra?"":`<div class="tier" role="group" aria-label="Tipo de luta">${["Todos","PvP","PvE"].map(m=>`<button data-cmodo="${m}" aria-pressed="${cbModo===m}">${m}</button>`).join("")}</div>`}
    <div class="ships">${ver.map(fitCard).join("")}</div>
    <p class="note">Monte e confira no <a href="https://www.erkul.games/browse" target="_blank" rel="noopener">Erkul</a> antes de comprar: energia, preço e onde vender cada peça.${cb.some(f=>/^4\./.test(f.v||""))?` Fits marcados "Antes do 5.0" foram salvos no 4.10 e o 5.0 mudou dano, escudos e blindagem.`:""}${cb.some(f=>f.derivado)?" "+esc(D.combate.nota_derivados||""):""}</p>`;
-  const mn=(r.mineracao||[]).map(id=>M().naves.find(x=>x.id===id)).filter(Boolean);
+  const mn=(serve("mineracao")?r.mineracao||[]:[]).map(id=>M().naves.find(x=>x.id===id)).filter(Boolean);
   if(mn.length){
     const mo=mn.find(x=>x.id===nvModo)||mn[0],F=fitsDe(mo),G=M().grupos,g=G.find(x=>x.id===nvGrupo)||G[0],f=F[g.id];
     h+=`${mo.tip?`<div class="tip" style="margin:0 0 12px">${esc(mo.tip)}</div>`:""}${mn.length>1?`<div class="tier" role="group" aria-label="Tripulação">${mn.map(x=>`<button data-nvmodo="${x.id}" aria-pressed="${x.id===mo.id}">${esc(x.n)}</button>`).join("")}</div>`:""}
     ${mo.kit?`<article class="panel ship gen" style="margin-bottom:14px"><h3>Montagem versátil</h3><div class="meta">Para sair sem alvo definido. Indo atrás de um tipo de minério, escolha abaixo.</div>${fitRows(mo.kit,1)}${mo.kitNote?`<p class="note">${esc(mo.kitNote)}</p>`:""}</article>`:""}
     <div class="tier" id="nvgrupo" role="group" aria-label="Tipo de minério">${G.map(x=>`<button data-nvgrupo="${x.id}" aria-pressed="${x.id===g.id}">${esc(x.n.split(" · ")[0])}</button>`).join("")}</div>
     <article class="panel ship${f&&f.na?" na":""}"><h3>${esc(g.n)}</h3><div class="meta">${esc(g.d)}</div><div class="chips">${g.o.map(o=>`<span>${esc(nomePT(o))}</span>`).join("")}</div>${f&&f.na?`<p class="nope">${esc(f.na)}</p>`:fitRows(f,1)}</article>`}
-  const sv=(r.salvage||[]).map(id=>D.salvage.naves.find(x=>x.id===id)).filter(Boolean);
-  h+=sv.map(x=>`${mn.length?`<h3 class="nvsub">Salvage</h3>`:""}<div class="ships"><article class="panel ship gen"><h3>Fit de salvage</h3><div class="meta">Módulos S1 de raspagem</div>${fitRows(x.fit,1)}${x.tip?`<div class="tip">${esc(x.tip)}</div>`:""}</article><article class="panel ship"><h3>O que ela rende</h3>${fitRows(x.info.filter(i=>i[0]!=="Preço"))}</article></div><p class="note">O rendimento depende mais do aproveitamento do módulo do que da área: Cinch e Hart não perdem nada.</p>`).join("");
+  const sv=(serve("salvage")?r.salvage||[]:[]).map(id=>D.salvage.naves.find(x=>x.id===id)).filter(Boolean);
+  h+=sv.map(x=>`${mn.length?`<h3 class="nvsub">Salvage</h3>`:""}<div class="ships"><article class="panel ship gen"><h3>Fit de salvage</h3><div class="meta">Módulos S1 de raspagem</div>${fitRows(x.fit,1)}${x.tip?`<div class="tip">${esc(x.tip)}</div>`:""}${x.fonte?`<p class="nvfonte">Fonte: <a href="${esc(x.fonte[1])}" target="_blank" rel="noopener">${esc(x.fonte[0])}</a></p>`:""}</article><article class="panel ship"><h3>O que ela rende</h3>${fitRows(x.info.filter(i=>i[0]!=="Preço"))}</article></div><p class="note">${esc(x.nota||"O rendimento depende mais do aproveitamento do módulo do que da área: Cinch e Hart não perdem nada.")}</p>`).join("");
   h+=htCb;
-  if(r.transporte)h+=`<button class="go nvmapa" data-tship="${esc(r.transporte)}" data-nvmapa="1">Ver o mapa de carga desta nave</button>`;
-  return cb.length||mn.length||sv.length?h:`<div class="panel"><p style="margin:0">Ainda não há build do 5.0 para ela no Erkul. Enquanto isso, veja as <a href="#combate">armas do meta</a> e escolha pelo tamanho dos encaixes da ficha.</p></div>${h}`}
+  if(r.transporte&&serve("carga"))h+=`<button class="go nvmapa" data-tship="${esc(r.transporte)}" data-nvmapa="1">Ver o mapa de carga desta nave</button>`;
+  const outra=varias&&todos.length?cats.find(c=>c!==cat&&todos.some(f=>catDoFit(f)===c)):"";
+  if(outra&&!cb.length&&!mn.length&&!sv.length)return `${dica}<div class="panel"><p style="margin:0">Para esta função as armas e os componentes não mudam. O fit dela está em <button class="lj" data-nvfun="${outra}">${esc(nomeCat(outra))}</button>.</p></div>${h}`;
+  return dica+(cb.length||mn.length||sv.length?h:`<div class="panel"><p style="margin:0">Ainda não há build do 5.0 para ela no Erkul. Enquanto isso, veja as <a href="#combate">armas do meta</a> e escolha pelo tamanho dos encaixes da ficha.</p></div>${h}`)}
 const semAcento=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 function navesLista(){
   const N=D.naves,sh=N.naves.find(x=>x.id===nvShip)||N.naves[0],q=semAcento(nvBusca);
-  const L=q?N.naves.filter(x=>q.split(" ").every(p=>semAcento(x.n+" "+x.f).includes(p))):N.naves.filter(x=>x.cat===sh.cat),c=N.categorias.find(x=>x.id===sh.cat);
+  const L=q?N.naves.filter(x=>q.split(" ").every(p=>semAcento(x.n+" "+x.f).includes(p))):N.naves.filter(x=>nvCats(x).includes(nvCatDe(sh))),c=N.categorias.find(x=>x.id===nvCatDe(sh));
   return `<p class="meta" role="status">${q?(L.length?`${L.length} ${L.length===1?"nave encontrada":"naves encontradas"}`:"Nenhuma nave com esse nome. Tente só uma parte dele."):`${esc(c.n)}: ${esc(c.d)}`}</p>
   <div class="tier picker" role="group" aria-label="Naves">${L.map(x=>`<button data-nvship="${x.id}" aria-pressed="${x.id===sh.id}">${esc(x.n)}</button>`).join("")}</div>`}
 function naves(){
@@ -221,7 +232,7 @@ function naves(){
   const ficha=[...sh.ficha,...(compra?[["Compra a partir de",fmt(compra)+" aUEC"]]:[]),...(alug?[["Aluguel de 1 dia a partir de",fmt(alug)+" aUEC"]]:[])];
   return `<div class="livehead"><h1>Naves</h1><p>São ${N.naves.length} naves. Escolha pelo que você quer fazer, ou busque pelo nome, e veja a história, o melhor uso e os fits.</p></div>
   <div class="mf nvbusca"><input type="search" data-nvbusca="1" value="${esc(nvBusca)}" placeholder="Buscar nave ou fabricante" aria-label="Buscar nave ou fabricante"></div>
-  <div class="catgrid nvcats" role="group" aria-label="Categoria">${N.categorias.map(c=>{const n=N.naves.filter(x=>x.cat===c.id).length;return n?`<button class="catbtn" data-nvcat="${c.id}" aria-pressed="${c.id===sh.cat}"><b>${esc(c.n)}</b><small>${n} naves</small></button>`:""}).join("")}</div>
+  <div class="catgrid nvcats" role="group" aria-label="Categoria">${N.categorias.map(c=>{const n=N.naves.filter(x=>nvCats(x).includes(c.id)).length;return n?`<button class="catbtn" data-nvcat="${c.id}" aria-pressed="${c.id===nvCatDe(sh)}"><b>${esc(c.n)}</b><small>${n} naves</small></button>`:""}).join("")}</div>
   <div id="nvlista">${navesLista()}</div>
   ${LIVE.nave&&nvDet===sh.id?`<span class="detect">● Nave detectada no jogo: ${esc(LIVE.nave)}</span>`:""}
   <article id="nvdet">
@@ -231,7 +242,7 @@ function naves(){
   <div class="nvduas"><section><h2>No que ela se encaixa</h2><div class="panel"><ul class="nvusos">${[...sh.usos].sort((a,b)=>b[1]-a[1]).map(u=>`<li class="u${u[1]}"><b>${esc(u[0])}</b><span class="nvnota"><i aria-hidden="true">${[1,2,3].map(k=>`<em class="${k<=u[1]?"on":""}"></em>`).join("")}</i>${esc(N.notas[u[1]])}</span><p>${esc(u[2])}</p></li>`).join("")}</ul>
    <p class="nvsim"><b>Ideal para:</b> ${esc(sh.ideal)}</p><p class="nvnao"><b>Escolha outra se:</b> ${esc(sh.evite)}</p></div></section>
   <section><h2>História</h2><div class="panel nvhist">${sh.historia.map(p=>`<p>${esc(p)}</p>`).join("")}<p class="nvfonte">Fonte: ${sh.fontes.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(" · ")}</p></div></section></div>
-  <section><h2>Fits sugeridos</h2>${navesFits(sh)}</section></article>
+  <section id="nvfits"><h2>Fits sugeridos</h2>${nvCats(sh).length>1?`<div class="seg nvfun" role="group" aria-label="Função">${nvCats(sh).map(c=>`<button data-nvfun="${c}" aria-pressed="${c===nvCatDe(sh)}">${esc((N.categorias.find(x=>x.id===c)||{}).n)}</button>`).join("")}</div>`:""}${navesFits(sh)}</section></article>
   <p class="note">Patch ${esc(N.patch)} · revisado em ${esc(N.revisado)}. As notas de uso são avaliação do SC Verse Guide. ${esc(N.fonte)}</p>`}
 
 // ---------- transporte (mapa de carga)
@@ -560,7 +571,7 @@ function bpCard(b){const t=bpTem(b),qtdM=b.m.length;
   const linhaMat=s=>s[1].map(o=>{const min=BP_MIN[o[2]]||o[2],mina=o[3]==="r"&&typeof groupOf==="function"&&D.mineracao&&groupOf(min);
     return `<tr><td data-l="Parte">${esc(s[0])}</td><td data-l="Material"><b>${esc(bpMat(o[2]))}</b>${bpMat(o[2])!==o[2]?` <small class="bpen">${esc(o[2])}</small>`:""}${o[3]==="i"?` <small class="bpen">item coletado</small>`:""}${mina?` <button class="go bpmina" data-bpore="${esc(min)}">onde minerar</button>`:""}</td><td class="n" data-l="Quantidade">${bpQtd(o[0],o[3])}</td><td data-l="Qualidade mín.">${o[1]>1?"≥ "+fmt(o[1]):"qualquer"}</td><td data-l="A qualidade melhora">${s[2].length?esc(s[2].map(x=>BP_MOD[x]||x).join(", ")):"—"}</td></tr>`}).join("");
   const mis=b.m.map(([i,p])=>{const m=BP.missoes[i];return `<li><div><b>${esc(misT(m[0]))}</b><small>${esc(m[2].join(" / "))} · ${esc(m[3].join(", ")||"—")}${m[5]?" · reputação: "+esc(m[5]):""}${m[4]?" · "+fmt(m[4])+" aUEC":""}</small></div><span class="bpch" title="Chance desta blueprint quando a missão sorteia o prêmio">${p>=100?"garantida":"~"+p+"%"}</span><button class="go" data-bpmis="${esc(misT(m[0]))}">ver missão</button></li>`}).join("");
-  return `<details class="panel mi bpc${t?" tem":""}" data-bpn="${esc(b.n)}"><summary><span class="bpico" aria-hidden="true">${t?"✓":"▢"}</span><b>${esc(b.n)}</b>
+  return `<details class="panel mi bpc${t?" tem":""}" data-bpn="${esc(b.n)}"><summary><button class="bpico" data-bpchk="1" role="checkbox" aria-checked="${!!t}" title="${t?"Tenho (toque para desmarcar)":"Toque para marcar que já tenho"}" aria-label="${t?"Desmarcar":"Marcar"} ${esc(b.n)} como já tenho">${t?"✓":""}</button><b>${esc(b.n)}</b>
    <span class="lv bpcat">${esc(b._c[0])}${b._c[1]?" · "+esc(b._c[1]):""}</span>${t?`<span class="lv bptem">${t==="ini"?"inicial":"você tem"}</span>`:""}
 ${b.x?`<span class="lv bpsem" title="Nenhuma missão ou evento do patch dá esta blueprint">sem como ganhar no patch</span>`:b.o&&!qtdM?`<span class="lv bpev">evento / especial</span>`:""}
    <span class="mimeta">${b.f&&b.f!=="Unknown"?esc(b.f)+" · ":""}${mats}${qtdM?` · ${qtdM} ${qtdM>1?"missões":"missão"}`:""}</span></summary>
@@ -568,14 +579,16 @@ ${b.x?`<span class="lv bpsem" title="Nenhuma missão ou evento do patch dá esta
    <div class="scroll"><table class="stack bptab"><thead><tr><th>Parte</th><th>Material</th><th>Quantidade</th><th>Qualidade mín.</th><th>A qualidade melhora</th></tr></thead><tbody>${b.r.map(linhaMat).join("")}</tbody></table></div>
    <p class="meta">Tempo de fabricação: ${b.s>=60?Math.floor(b.s/60)+" min"+(b.s%60?" "+b.s%60+" s":""):b.s+" s"}. Material de qualidade maior deixa o item final melhor nos atributos da última coluna.</p>
    ${b.o?`<h4>Outras origens</h4><ul class="bpmis">${b.o.map(o=>`<li><div><b>${esc(o)}</b></div></li>`).join("")}</ul><p class="note">Não sai de missão comum do mobiGlas: vem de evento ou recompensa especial, que só aparece quando o evento está ativo.</p>`:""}
-   ${b.x?`<h4>Sem como ganhar no patch</h4><p class="note">O jogo tem a receita, mas nenhuma missão ou evento do patch ${esc(String(BP.versao).split("-")[0])} dá esta blueprint. Se você já tem (de um evento antigo, por exemplo), marque abaixo.</p>`:""}
+   ${b.x?`<h4>Sem como ganhar no patch</h4><p class="note">O jogo tem a receita, mas nenhuma missão ou evento do patch ${esc(String(BP.versao).split("-")[0])} dá esta blueprint. Se você já tem (de um evento antigo, por exemplo), toque no quadradinho ao lado do nome.</p>`:""}
    ${b.ini||qtdM?`<h4>${b.ini?"Todo jogador já começa com esta blueprint":"Missões que dão esta blueprint"}</h4>`:""}${qtdM?`<ul class="bpmis">${mis}</ul><p class="note">A missão sorteia uma blueprint de uma lista; "garantida" quer dizer que esta é a única da lista. Para conseguir uma específica, repita a missão.</p>`:""}
    <p class="bpacoes">${bpBotoes(b,t)}</p>
    </div></details>`}
 function bpBotoes(b,t){
-  if(t==="mao")return `<span class="bporig">✓ ${esc(bpOrigem(t))}</span><button class="go" data-bpauto="1">desmarcar</button>`;
-  if(t)return `<span class="bporig">✓ ${esc(bpOrigem(t))}</span><button class="go" data-bpnao="1">não tenho</button>`;
-  return `<button class="go bpsim" data-bpsim="1">✓ marcar que tenho</button>${bpTemManualNao(b)?`<button class="go" data-bpauto="1">voltar ao automático</button>`:""}`}
+  return t?`<span class="bporig">✓ ${esc(bpOrigem(t))}</span><small class="bpdica">Toque no quadradinho ao lado do nome para desmarcar.</small>`:`<small class="bpdica">Já tem esta? Toque no quadradinho ao lado do nome.</small>`}
+// quadradinho: marca "já tenho" ou desmarca; o automático (Game.log / inicial) vale quando não há marcação à mão
+function bpAlternar(nome){const b=BP&&BP.idx[bpK(nome)];if(!b)return;
+  const t=bpTem(b),auto=(BPME&&(BPME.log||[]).some(x=>bpK(x.n)===bpK(b.n)))||!!b.ini;
+  bpMarcar(b.n,t?(auto?false:null):(auto?null:true))}
 function bpTemManualNao(b){const k=bpK(b.n);const man=bpServidor()&&BPME?Object.fromEntries((BPME.manual||[]).map(x=>[bpK(x.n),x])):bpManLocal();return man[k]&&!man[k].tem}
 function bpLista(){const L=bpFiltrar(),tot=BP.bps.filter(bpConta).length,sem=BP.bps.length-tot;
   return `<p class="meta">${L.length} de ${tot} blueprints${sem&&!bpF.q.trim()?` · mais ${fmt(sem)} receitas sem como ganhar no patch aparecem quando você busca pelo nome`:""}</p>${L.slice(0,bpMax).map(bpCard).join("")}${L.length>bpMax?`<button class="go" data-bpmais="1">Mostrar mais ${Math.min(60,L.length-bpMax)}</button>`:""}`}
@@ -644,17 +657,31 @@ function home(){
   <div class="seg" role="group" aria-label="Categoria">${cats.map(c=>`<button data-cat="${esc(c)}" aria-pressed="${c===newsCat}">${esc(c)}</button>`).join("")}</div>
   <div class="news">${list.length?list.map(n=>`<article class="panel item"><time>${d(n.date)}</time><div><span class="cat" style="background:color-mix(in srgb,${CATC[n.cat]||"#888"} 22%,transparent);color:${CATC[n.cat]||"#ccc"}">${esc(n.cat)}</span><h3>${esc(n.title)}</h3><p>${esc(n.summary)}</p><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.source)}</a></div></article>`).join(""):`<p class="note">Sem notícias nesta categoria.</p>`}</div>`}
 
+// ---------- tela pedida por comando de voz ("abrir naves"): vem em /api/estado, uma vez por pedido
+let vozN=null, vozAba="";
+function vozTela(v){
+  if(!v||v.n===vozN)return;
+  vozN=v.n;if(v.ha>6)return; // pedido antigo (página aberta depois)
+  const[id,aba]=v.tela.split(":");
+  if(id==="aovivo"){if(atual==="aovivo")return;vozAba=aba||""} // já no Ao vivo: o próprio painel troca de aba
+  if(id!==atual)location.hash=id}
+
 // ---------- ao vivo (painel da Ponte SC)
 function aovivo(){
+  const aba=vozAba;vozAba="";
   const head=`<div class="livehead"><h1>Ao vivo</h1><p>Sua nave, seu personagem e os comandos do jogo, pela telemetria oficial do Star Citizen.</p></div>`;
   if(LIVE.servidor===false)return head+`<div class="soon"><div class="panel"><h3 style="font-size:18px;color:var(--hud)">Abra o SC Verse Guide no PC</h3><ul><li>A parte ao vivo precisa do SC Verse Guide rodando no seu PC (SCVerseGuide.exe ou iniciar.bat).</li><li>No celular, use o link que aparece no terminal (mesma rede Wi-Fi).</li><li>As outras abas funcionam sem o jogo aberto.</li></ul></div></div>`;
   if(LIVE.servidor&&!T)return head+`<div class="panel alert" style="margin-top:14px"><h3>Falta a senha local</h3>Abra pelo link mostrado no terminal (termina em <code>?t=...</code>). Depois da primeira vez o app lembra sozinho.</div>`;
-  return head+`<iframe class="liveframe" allow="fullscreen" allowfullscreen title="Painel ao vivo" src="ao-vivo.html?embed=1&t=${encodeURIComponent(T)}"></iframe>`}
+  return head+`<iframe class="liveframe" allow="fullscreen" allowfullscreen title="Painel ao vivo" src="ao-vivo.html?embed=1${aba?"&aba="+aba:""}&t=${encodeURIComponent(T)}"></iframe>`}
 
 function soon(id){const s=D.embreve[id];
   return `<div class="soon"><div><h1 style="font-size:clamp(32px,4.5vw,50px)">${esc(s.h)}</h1><p style="color:var(--mute)">${esc(s.p)}</p><div class="note">Em construção · próxima etapa</div></div>
   <div class="panel"><h3 style="font-size:18px;color:var(--hud)">O que vai ter aqui</h3><ul>${s.l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`}
 
+// nave escolhida em cada aba de guia, para o holograma (temas.js)
+const naveDaAba=id=>{const p={mineracao:[()=>M().naves,ship],salvage:[()=>D.salvage.naves,svShip],combate:[()=>D.combate.naves,cbShip],transporte:[()=>D.transporte.naves,trShip],
+    naves:typeof nvShip==="undefined"?null:[()=>D.naves.naves,nvShip]}[id];
+  return p?p[0]().find(x=>x.id===p[1])||null:null};
 let atual="";
 function render(){
   const id=TABS.some(t=>t.id===location.hash.slice(1))?location.hash.slice(1):"inicio";
@@ -665,6 +692,7 @@ function render(){
   atual=id;
   const V={inicio:home,aovivo,naves,mineracao:mining,salvage,combate,transporte,fps,missoes,blueprints};
   document.getElementById("view").innerHTML=V[id]?V[id]():soon(id);
+  if(window.VG)VG.guia(id,naveDaAba(id));
   if(id==="blueprints")bpMeu()}
 
 // ---------- telemetria: indicador no topo e nave detectada
@@ -698,7 +726,7 @@ function detectar(classe){
   LIVE.detectada=m||s||k||tr||null; // usada pelo mapa de carga
   if(m){ship=m.id}if(s){svShip=s.id}if(k){cbShip=k.id}if(tr){trShip=tr.id}
   const nv=acha(D.naves.naves);
-  nvDet=nv?nv.id:"";if(nv){nvShip=nv.id;nvModo=""}
+  nvDet=nv?nv.id:"";if(nv){nvShip=nv.id;nvModo="";nvIrCat("")}
   if((nv&&atual==="naves"&&!nvBusca)||(tr&&atual==="transporte"))render()}
 async function sondar(){
   if(location.protocol==="file:"){LIVE.servidor=false;return}
@@ -707,7 +735,7 @@ async function sondar(){
     if(r.status===404){LIVE.servidor=false}
     else{
       const prev=LIVE.servidor;LIVE.servidor=true;LIVE.token_ok=r.ok;
-      if(r.ok){const e=await r.json();LIVE.conectado=!!e.conectado;LIVE.local=(((e.log||{}).local)||{}).nome||(((e.log||{}).local)||{}).id||"";
+      if(r.ok){const e=await r.json();LIVE.conectado=!!e.conectado;LIVE.voz=!!e.voz_ativa;vozTela(e.tela_voz);LIVE.local=(((e.log||{}).local)||{}).nome||(((e.log||{}).local)||{}).id||"";
         const cls=(((e.quadro||{}).vehicle||{}).state||{}).class_name||"";
         const u=Number((((e.quadro||{}).actor||{}).state||{}).uec_balance);const uAntes=LIVE.uec;LIVE.uec=e.conectado&&u>0?u:null;
         if(uAntes!==LIVE.uec&&atual==="transporte"&&trSub==="trade"&&!trF.manual){const el=document.querySelector('[data-trf="saldo"]');if(el&&document.activeElement!==el)render()}
@@ -728,8 +756,9 @@ document.addEventListener("click",e=>{
   if(b.dataset.trdretry){trdErro="";trdCarregar(true);render();return}
   if(b.dataset.trmodo){trF.modo=b.dataset.trmodo;ls("vg-trmodo",trF.modo);render();return}
   if(b.dataset.trdjogo){trF.manual=false;ls("vg-saldo-man","0");render();return}
-  if(b.dataset.nvcat){const n=D.naves.naves.find(x=>x.cat===b.dataset.nvcat);if(n){nvShip=n.id;nvModo="";ls("vg-nv",nvShip)}nvBusca="";render();return}
-  if(b.dataset.nvship){nvShip=b.dataset.nvship;nvModo="";nvBusca="";ls("vg-nv",nvShip);
+  if(b.dataset.nvcat){const n=D.naves.naves.find(x=>x.cat===b.dataset.nvcat);nvIrCat(b.dataset.nvcat);if(n){nvShip=n.id;nvModo="";ls("vg-nv",nvShip)}nvBusca="";render();return}
+  if(b.dataset.nvfun){nvIrCat(b.dataset.nvfun);render();return}
+  if(b.dataset.nvship){if(nvBusca)nvIrCat("");nvShip=b.dataset.nvship;nvModo="";nvBusca="";ls("vg-nv",nvShip);
     const q=(D.naves.naves.find(x=>x.id===nvShip)||{}).ref||{};
     if(q.mineracao){ship=q.mineracao[0];ls("vg-ship",ship)}if(q.salvage){svShip=q.salvage[0];ls("vg-sv",svShip)}if(q.combate){cbShip=q.combate[0];ls("vg-cb",cbShip)}
     render();const d=document.getElementById("nvdet"); // no celular a ficha fica abaixo da tela: leva até ela
@@ -744,6 +773,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.msub){msSub=b.dataset.msub;render();return}
   if(b.dataset.bpsub){bpSub=b.dataset.bpsub;render();return}
   if(b.dataset.bpmais){bpMax+=60;bpAtualizar();return}
+  if(b.dataset.bpchk){e.preventDefault();const d=b.closest("[data-bpn]");if(d)bpAlternar(d.dataset.bpn);return}
   if(b.dataset.bpsim||b.dataset.bpnao||b.dataset.bpauto){const d=b.closest("[data-bpn]");if(d)bpMarcar(d.dataset.bpn,b.dataset.bpsim?true:b.dataset.bpnao?false:null);return}
   if(b.dataset.bpmis){msSub="todas";msF={q:b.dataset.bpmis.replace(/…/g," ").replace(/\s+/g," ").trim(),tipo:"",sis:"",leg:"",cx:false};msMax=100;location.hash="missoes";return}
   if(b.dataset.bpver){bpSub="lista";bpF={q:b.dataset.bpver,cat:"",mat:"",st:"",sis:""};bpMax=60;location.hash="blueprints";return}
@@ -778,6 +808,6 @@ const carregar=n=>n!=="noticias"||location.protocol==="file:"?carregar0(n):fetch
 Promise.all(["mineracao","salvage","noticias","em-breve","combate","transporte","fps","missoes","missoes-tipos","assinaturas","naves"].map(carregar)).then(([m,s,n,eb,cb,tr,fp,ms,mt,as,nv])=>{D.naves=nv;
   D.assin=as;D.mineracao=m;D.salvage=s;D.noticias=n;D.embreve=eb;D.combate=cb;D.transporte=tr;D.fps=fp;D.missoes=ms;D.mtipos=mt;
   document.getElementById("patch").textContent=m.patch;
-  render();sondar();setInterval(sondar,3000);ljCarregar();bpCarregar();setInterval(()=>{if(atual==="blueprints")bpMeu()},8000);updCarregar();setInterval(updCarregar,3*3600e3);
+  render();sondar();setInterval(sondar,3000);setInterval(()=>{if(LIVE.voz)sondar()},1000);ljCarregar();bpCarregar();setInterval(()=>{if(atual==="blueprints")bpMeu()},8000);updCarregar();setInterval(updCarregar,3*3600e3);
 }).catch(err=>{document.getElementById("view").innerHTML=`<div class="panel alert"><h3>Não consegui carregar os dados do guia</h3>Arquivo: ${esc(err.message)}. Abra o SC Verse Guide pelo atalho (ele serve os arquivos) em vez de abrir o index.html direto.</div>`});
 })();

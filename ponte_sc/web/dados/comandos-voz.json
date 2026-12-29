@@ -1,0 +1,128 @@
+{
+ "_leia": "Comandos de voz por idioma. 'acao' = nome da ação do jogo; 'tela' = aba do app (aovivo:aba para as abas do Ao vivo). Toda palavra das frases precisa existir no vocabulário do modelo. Sem ações de combate nem perigosas (ejetar, autodestruição).",
+ "idiomas": {
+  "pt-BR": {
+   "modelo": {
+    "nome": "vosk-model-small-pt-0.3",
+    "mb": 32,
+    "sha256": "6e1ce909032e1afa7a88e68a3d628ecafff302bdf195befab308826c395e93b7",
+    "urls": [
+     "https://alphacephei.com/vosk/models/vosk-model-small-pt-0.3.zip",
+     "https://huggingface.co/rhasspy/vosk-models/resolve/main/pt/vosk-model-small-pt-0.3.zip"
+    ]
+   },
+   "palavras": [
+    "copiloto",
+    "computador",
+    "verse"
+   ],
+   "grupos": [
+    {
+     "nome": "Voo",
+     "comandos": [
+      {"acao": "v_flightready", "nome": "Preparar a nave para voo", "frases": ["pronto para voo", "preparar para voo"]},
+      {"acao": "v_toggle_landing_system", "nome": "Baixar ou recolher o trem de pouso", "frases": ["trem de pouso"]},
+      {"acao": "v_deploy_landing_system", "nome": "Baixar o trem de pouso", "frases": ["baixar trem", "baixar trem de pouso"]},
+      {"acao": "v_retract_landing_system", "nome": "Recolher o trem de pouso", "frases": ["recolher trem", "recolher trem de pouso", "recolher o trem"]},
+      {"acao": "v_vtol_toggle", "nome": "VTOL (voo vertical)", "frases": ["voo vertical"]},
+      {"acao": "v_master_mode_cycle", "nome": "Alternar entre NAV e SCM", "frases": ["trocar modo"]},
+      {"acao": "v_master_mode_set_nav", "nome": "Modo NAV", "frases": ["modo navegação"]},
+      {"acao": "v_ifcs_vector_decoupling_toggle", "nome": "Acoplar ou desacoplar o voo", "frases": ["desacoplar", "desacoplar a nave"]},
+      {"acao": "v_ifcs_proximity_assist_toggle", "nome": "Assistência de proximidade", "frases": ["assistência de proximidade"]},
+      {"acao": "v_toggle_qdrive_engagement", "nome": "Motor quântico", "frases": ["salto quântico"]},
+      {"acao": "v_atc_request", "nome": "Pedir pouso (ATC)", "frases": ["pedir pouso", "chamar a torre"]},
+      {"acao": "v_toggle_docking_request", "nome": "Pedir acoplagem", "frases": ["pedir acoplagem"]},
+      {"acao": "v_transform_cycle", "nome": "Transformar a nave", "frases": ["transformar a nave"]}
+     ]
+    },
+    {
+     "nome": "Energia",
+     "comandos": [
+      {"acao": "v_power_set_on", "nome": "Ligar a energia", "frases": ["ligar energia", "ligar a energia"]},
+      {"acao": "v_power_set_off", "nome": "Desligar a energia", "frases": ["cortar energia"]},
+      {"acao": "v_power_set_shields_on", "nome": "Ligar os escudos", "frases": ["levantar escudos"]},
+      {"acao": "v_power_set_shields_off", "nome": "Desligar os escudos", "frases": ["baixar escudos"]},
+      {"acao": "v_power_set_thrusters_on", "nome": "Ligar os propulsores", "frases": ["ligar propulsores", "ligar os propulsores"]},
+      {"acao": "v_power_set_thrusters_off", "nome": "Desligar os propulsores", "frases": ["cortar propulsores"]}
+     ]
+    },
+    {
+     "nome": "Modos do operador",
+     "comandos": [
+      {"acao": "v_set_flight_mode", "nome": "Modo voo", "frases": ["modo voo"]},
+      {"acao": "v_set_scan_mode", "nome": "Modo scan", "frases": ["modo varredura"]},
+      {"acao": "v_set_quantum_mode", "nome": "Modo quantum", "frases": ["modo quântico"]},
+      {"acao": "v_set_mining_mode", "nome": "Modo mineração", "frases": ["modo mineração"]},
+      {"acao": "v_set_salvage_mode", "nome": "Modo salvage", "frases": ["modo sucata"]},
+      {"acao": "v_set_refuel_mode", "nome": "Modo reabastecer", "frases": ["modo reabastecer"]},
+      {"acao": "v_invoke_ping", "nome": "Um ping do radar", "frases": ["pulso do radar", "usar o radar"]},
+      {"acao": "v_target_hail", "nome": "Chamar o alvo no rádio", "frases": ["chamar o alvo"]}
+     ]
+    },
+    {
+     "nome": "Nave",
+     "comandos": [
+      {"acao": "v_lights_on", "nome": "Ligar as luzes", "frases": ["acender luzes", "acender as luzes"]},
+      {"acao": "v_lights_off", "nome": "Desligar as luzes", "frases": ["apagar luzes", "apagar as luzes"]},
+      {"acao": "v_light_amplification_toggle", "nome": "Visão noturna", "frases": ["visão noturna"]},
+      {"acao": "v_open_all_doors", "nome": "Abrir as portas", "frases": ["abrir portas", "abrir as portas"]},
+      {"acao": "v_close_all_doors", "nome": "Fechar as portas", "frases": ["fechar portas", "fechar as portas"]},
+      {"acao": "v_lock_all_doors", "nome": "Trancar as portas", "frases": ["trancar portas", "trancar as portas"]},
+      {"acao": "v_unlock_all_doors", "nome": "Destrancar as portas", "frases": ["destrancar portas"]},
+      {"acao": "v_starmap", "nome": "Mapa estelar do jogo", "frases": ["mapa estelar"]}
+     ]
+    },
+    {
+     "nome": "Personagem",
+     "comandos": [
+      {"acao": "mobiglas", "nome": "mobiGlas", "frases": ["abrir celular", "abrir o celular"]},
+      {"acao": "toggle_flashlight", "nome": "Lanterna", "frases": ["usar a lanterna", "lanterna"]},
+      {"acao": "visor_wipe", "nome": "Limpar o visor", "frases": ["limpar visor"]}
+     ]
+    },
+    {
+     "nome": "Emotes",
+     "comandos": [
+      {"acao": "emote_salute", "nome": "Continência", "frases": ["continência"]},
+      {"acao": "emote_wave", "nome": "Acenar", "frases": ["acenar"]},
+      {"acao": "emote_point", "nome": "Apontar", "frases": ["apontar"]},
+      {"acao": "emote_come", "nome": "Vem cá", "frases": ["venha cá"]},
+      {"acao": "emote_wait", "nome": "Esperar", "frases": ["espere aí"]},
+      {"acao": "emote_agree", "nome": "Concordar", "frases": ["concordar"]},
+      {"acao": "emote_disagree", "nome": "Discordar", "frases": ["discordar"]},
+      {"acao": "emote_cheer", "nome": "Comemorar", "frases": ["comemorar"]},
+      {"acao": "emote_clap", "nome": "Aplaudir", "frases": ["aplaudir"]},
+      {"acao": "emote_laugh", "nome": "Rir", "frases": ["dar risada"]},
+      {"acao": "emote_dance", "nome": "Dançar", "frases": ["dançar"]},
+      {"acao": "emote_bow", "nome": "Reverência", "frases": ["reverência"]},
+      {"acao": "emote_sit", "nome": "Sentar", "frases": ["sentar no chão"]},
+      {"acao": "emote_sleep", "nome": "Dormir", "frases": ["dormir"]},
+      {"acao": "emote_cry", "nome": "Chorar", "frases": ["começar a chorar", "chorar"]},
+      {"acao": "emote_chicken", "nome": "Galinha", "frases": ["imitar galinha"]}
+     ]
+    },
+    {
+     "nome": "Telas do app",
+     "comandos": [
+      {"tela": "inicio", "nome": "Início", "frases": ["abrir início", "abrir notícias"]},
+      {"tela": "aovivo:painel", "nome": "Ao vivo: Painel", "frases": ["abrir painel"]},
+      {"tela": "aovivo:scanner", "nome": "Ao vivo: Scanner", "frases": ["abrir scanner"]},
+      {"tela": "aovivo:acoes", "nome": "Ao vivo: Ações", "frases": ["abrir ações"]},
+      {"tela": "aovivo:mapa", "nome": "Ao vivo: Mapa", "frases": ["abrir mapa", "abrir o mapa"]},
+      {"tela": "aovivo:jogadores", "nome": "Ao vivo: Jogadores", "frases": ["abrir jogadores", "mostrar jogadores"]},
+      {"tela": "aovivo:minerios", "nome": "Ao vivo: Minérios", "frases": ["abrir minérios"]},
+      {"tela": "aovivo:refino", "nome": "Ao vivo: Refino", "frases": ["abrir refinaria"]},
+      {"tela": "aovivo:voz", "nome": "Ao vivo: Voz", "frases": ["abrir comandos"]},
+      {"tela": "naves", "nome": "Naves", "frases": ["abrir naves"]},
+      {"tela": "mineracao", "nome": "Mineração", "frases": ["abrir mineração"]},
+      {"tela": "salvage", "nome": "Salvage", "frases": ["abrir sucata", "mostrar sucata"]},
+      {"tela": "combate", "nome": "Combate", "frases": ["abrir combate"]},
+      {"tela": "transporte", "nome": "Transporte", "frases": ["abrir transporte"]},
+      {"tela": "missoes", "nome": "Missões", "frases": ["abrir missões"]},
+      {"tela": "blueprints", "nome": "Blueprints", "frases": ["abrir projetos", "mostrar projetos"]}
+     ]
+    }
+   ]
+  }
+ }
+}

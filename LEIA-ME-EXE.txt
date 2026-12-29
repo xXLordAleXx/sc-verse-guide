@@ -10,6 +10,8 @@ O QUE TEM
   apertam as teclas do jogo, mapa de onde voce esteve, consulta de jogadores
   na pagina publica da RSI e leitores de tela (assinatura de mineracao e
   nomes de jogadores) que usam o OCR do proprio Windows.
+  Comandos de voz em portugues (Ao vivo > Voz): vem desligados. Na primeira
+  vez o app baixa a voz (32 MB). O audio nao e gravado nem enviado.
   Funciona no PC, no celular e no tablet (mesma rede Wi-Fi).
   Usa so a telemetria oficial do jogo, o Game.log e prints da tela. Nao le
   memoria, nao injeta nada e nao mexe no Easy Anti-Cheat.

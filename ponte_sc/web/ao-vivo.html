@@ -148,8 +148,11 @@
   body.modo-acoes .bts{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
   body.modo-acoes .bts button{min-height:78px;font-size:16px;font-weight:600}
   body.modo-acoes .bts button small.tk{font-size:12px}
+  .bts button small.ds{display:block;margin-top:4px;font-size:12px;line-height:1.3;font-weight:400;letter-spacing:0;color:inherit;opacity:.82;overflow-wrap:anywhere}
+  .semdesc .bts button small.ds{display:none}
+  body.modo-acoes #listaacoes:not(.semdesc) .bts{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
   body.modo-acoes .grupo h3{font-size:13px;margin:14px 0 8px}
-  @media (max-width:600px){body.modo-acoes .bts{grid-template-columns:repeat(2,1fr)} body.modo-acoes header #onde, body.modo-acoes header #fps{display:none}}
+  @media (max-width:600px){body.modo-acoes .bts,body.modo-acoes #listaacoes:not(.semdesc) .bts{grid-template-columns:repeat(2,1fr)} body.modo-acoes header #onde, body.modo-acoes header #fps{display:none}}
   .bts button.ativo{background:rgb(var(--h) / .22);border-color:var(--holo);color:#fff;box-shadow:0 0 16px rgb(var(--h) / .45),inset 0 0 18px rgb(var(--h) / .2)}
   .bts button.inativo{background:#010508;color:var(--mu)}
   .bts button.transito{border-color:var(--wa);box-shadow:0 0 14px rgb(var(--wac) / .5);animation:pisca 1s ease-in-out infinite}
@@ -161,7 +164,7 @@
   nav button:active,.ctxbar button:active{background:rgb(var(--h) / .35)}
   .ctxbar button.sel{background:var(--holo);color:var(--sobre);border-color:var(--holo)}
   .ctxbar #ctxinfo{color:var(--ok);font-size:13px;flex:1;min-width:140px}
-  .ctxbar #semtecla{margin-left:auto}
+  .ctxbar #verdesc{margin-left:auto}
   .nota{color:var(--mu);font-size:13px;margin:0 0 10px;border-left:2px solid var(--holo2);padding-left:10px}
   #msg{position:fixed;top:10px;z-index:30;left:50%;transform:translateX(-50%);background:#06202c;border:1px solid var(--holo2);padding:8px 14px;opacity:0;transition:opacity .2s;pointer-events:none}
   #msg.vis{opacity:1}
@@ -1187,32 +1190,45 @@ async function enviarAcao(a, confirmar){
   const s = String(d.status||r.status).replace(/^.*STATUS_/,'');
   return {ok: s==='OK', texto: ({OK:'✓ ok',FILTERED:'bloqueado agora',MAP_INACTIVE:'indisponível nesta posição (sentado/a pé)',RATE_LIMITED:'muitos toques seguidos, espere um pouco',DESCONHECIDA:'esta versão do jogo não tem esse comando',FAILED:'falhou',JOGO_DESCONECTADO:'jogo desconectado',JOGO_FORA_DE_FOCO:'deixe o jogo em primeiro plano no PC',SEM_TECLA:'ação sem tecla no seu perfil',SEM_SUPORTE:'o jogo não aceita comandos externos nesta versão'})[s] || s};
 }
+const SEM_TECLA = 'sem tecla no seu perfil do jogo';
+const PALAVRAS = {toggle:'alternar',set:'',on:'ligar',off:'desligar',cycle:'trocar',fwd:'próximo',forward:'frente',forwards:'próximo',next:'próximo',back:'voltar',backwards:'voltar',prev:'anterior',up:'subir',down:'descer',left:'esquerda',right:'direita',
+  increase:'aumentar',decrease:'diminuir',increment:'aumentar',decrement:'diminuir',max:'máximo',min:'mínimo',reset:'zerar',open:'abrir',close:'fechar',lock:'travar',unlock:'destravar',all:'tudo',hold:'(segurar)',long:'(segurar)',short:'(toque)',
+  mode:'modo',view:'tela',select:'escolher',soft:'',primary:'principal',cast:'projeção',movement:'mover',interact:'usar',self:'da nave',target:'alvo',status:'estado',scanning:'scan',configuration:'configuração',comms:'comunicação',diagnostics:'diagnóstico',resource:'rede',network:'de recursos',
+  power:'energia',weapon:'arma',weapons:'armas',shield:'escudo',shields:'escudos',thrusters:'motores',engine:'motores',lights:'luzes',light:'luz',door:'porta',doors:'portas',turret:'torreta',landing:'pouso',flight:'voo',speed:'velocidade',limiter:'limitador',ship:'nave',missile:'míssil',mining:'mineração',salvage:'salvage',camera:'câmera',helmet:'capacete',request:'pedir',enable:'ligar',disable:'desligar',emote:'gesto'};
+function nomeLegivel(a){
+  const t = a.replace(/^(v|pc|pl|ui)_/,'').replace(/([a-z])([A-Z])/g,'$1_$2').toLowerCase().split('_').map(p=>p in PALAVRAS?PALAVRAS[p]:/^(mfd|hud|ifcs|esp|vtol|atc|ar|vr|hmd)$/.test(p)?p.toUpperCase():p).filter(Boolean).join(' ');
+  return t ? t[0].toUpperCase()+t.slice(1) : a;
+}
+let mostrarDesc = (()=>{try{return localStorage.getItem('vg-acoes-desc')!=='0'}catch(e){return true}})();
 async function carregarAcoes(){
   const d = await lerAcoes(); if (!d){ $('listaacoes').textContent='Link sem token válido. Use o link exibido no terminal.'; return; }
   const teclas = d.teclas || {}, temTeclas = Object.keys(teclas).length > 0;
   const perig = new Set(d.catalogo.perigosas);
-  const conhecidas = new Set();
+  const conhecidas = new Set(), desc = d.catalogo.descricoes || {};
+  const botao = (a, rot, txt, off, dica) => `<button data-a="${esc(a)}" class="${perig.has(a)?'perigo':''}" ${off?'disabled':''} title="${esc(off?dica:txt||rot)}">${esc(rot)}${txt?`<small class="ds">${esc(txt)}</small>`:''}<small class="tk">${esc(teclas[a]||(off&&dica===SEM_TECLA?'sem tecla':''))}</small></button>`;
+  const grupo = (nome, bts) => bts ? `<div class="grupo" data-ctx="${/a pé|emote/i.test(nome)?'pe':/câmera|sem explicação/i.test(nome)?'todos':'nave'}"><h3>${esc(nome)}</h3><div class="bts">${bts}</div></div>` : '';
   let html = '';
   for (const g of d.catalogo.grupos){
-    html += `<div class="grupo" data-ctx="${/a pé|emote/i.test(g.nome)?'pe':'nave'}"><h3>${g.nome}</h3><div class="bts">`;
+    let bts = '';
     for (const [a, rot] of Object.entries(g.acoes)){
       conhecidas.add(a);
-      const tk = teclas[a], semTecla = temTeclas && !tk && !aceitas.size;
-      const off = (aceitas.size && !aceitas.has(a)) || semTecla;
-      html += `<button data-a="${a}" class="${perig.has(a)?'perigo':''}" ${off?`disabled title="${semTecla?'sem tecla no seu perfil do jogo':'não disponível nesta versão'}"`:''}>${rot}<small class="tk">${tk?esc(tk):semTecla?'sem tecla':''}</small></button>`;
+      const semTecla = temTeclas && !teclas[a] && !aceitas.size;
+      bts += botao(a, rot, desc[a], (aceitas.size && !aceitas.has(a)) || semTecla, semTecla ? SEM_TECLA : 'não disponível nesta versão');
     }
-    html += '</div></div>';
+    // só aparecem quando o próprio jogo diz que aceita
+    for (const [a, rot] of Object.entries(g.novas||{})) if (aceitas.has(a) && !conhecidas.has(a)){ conhecidas.add(a); bts += botao(a, rot, desc[a]); }
+    html += grupo(g.nome, bts);
   }
-  const extras = [...aceitas].filter(a=>!conhecidas.has(a));
-  if (extras.length){ html += `<div class="grupo"><h3>Outras (novas no jogo)</h3><div class="bts">${extras.map(a=>`<button data-a="${a}">${a}</button>`).join('')}</div></div>`; }
+  // comando que saiu num patch novo e o app ainda não conhece: nome traduzido palavra por palavra
+  html += grupo('Novos no jogo, ainda sem explicação', [...aceitas].filter(a=>!conhecidas.has(a)).map(a=>botao(a, nomeLegivel(a), 'Nome no jogo: '+a)).join(''));
   if (!aceitas.size) html = (temTeclas
       ? '<p class="nota">Os botões apertam no PC as teclas do seu perfil do jogo. Deixe o Star Citizen em primeiro plano.</p>'
       + (d.erro_teclas ? `<p class="nota">Só li as teclas que você personalizou; as teclas padrão do jogo falharam (${esc(d.erro_teclas)}).</p>` : '')
       : `<p class="vazio">Não consegui ler as teclas do jogo${d.erro_teclas?' ('+esc(d.erro_teclas)+')':''}. Abra o jogo uma vez e reabra o app.</p>`) + html;
   const barra = `<div class="ctxbar" role="group" aria-label="Quais comandos mostrar">
       ${[['auto','Automático'],['nave','Nave'],['pe','A pé'],['todos','Todos']].map(([k,r])=>`<button data-ctx="${k}" class="${ctxEscolha===k?'sel':''}">${r}</button>`).join('')}
-      <span id="ctxinfo"></span><button id="semtecla">${mostrarSem?'Esconder sem tecla':'Mostrar sem tecla'}</button><button id="telacheia" title="Tela cheia">⛶ Tela cheia</button></div>`;
-  $('listaacoes').innerHTML = barra + '<p id="ultacao" class="ultacao">Toque num botão: a resposta do jogo aparece aqui.</p>' + html; $('listaacoes').classList.remove('vazio');
+      <span id="ctxinfo"></span><button id="verdesc" aria-pressed="${mostrarDesc}">${mostrarDesc?'Esconder explicações':'Mostrar explicações'}</button><button id="semtecla">${mostrarSem?'Esconder sem tecla':'Mostrar sem tecla'}</button><button id="telacheia" title="Tela cheia">⛶ Tela cheia</button></div>`;
+  $('listaacoes').innerHTML = barra + '<p id="ultacao" class="ultacao">Toque num botão: a resposta do jogo aparece aqui.</p>' + html; $('listaacoes').classList.remove('vazio'); $('listaacoes').classList.toggle('semdesc', !mostrarDesc);
   aplicarCtx(); pintarAcoes(ultimoQ);
 }
 // ---------- estado atual nos botões (o que a telemetria informa)
@@ -1276,7 +1292,7 @@ function aplicarCtx(){
   document.querySelectorAll('#listaacoes .grupo[data-ctx]').forEach(g=>{
     g.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('oculto', !mostrarSem && b.disabled));
     const vazio = !g.querySelector('button[data-a]:not(.oculto)');
-    g.classList.toggle('oculto', (ef!=='todos' && g.dataset.ctx!==ef) || vazio);
+    g.classList.toggle('oculto', (ef!=='todos' && g.dataset.ctx!=='todos' && g.dataset.ctx!==ef) || vazio);
   });
   document.querySelectorAll('#listaacoes .ctxbar button[data-ctx]').forEach(b=>b.classList.toggle('sel', b.dataset.ctx===ctxEscolha));
   const i=$('ctxinfo'); if(i) i.textContent = ctxEscolha==='auto' ? (ctxJogo==='nave'?'● você está na nave':ctxJogo==='pe'?'● você está a pé':'sem leitura do jogo: mostrando todos') : '';
@@ -1301,6 +1317,7 @@ document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElemen
 $('listaacoes').addEventListener('click', ev => {
   const c = ev.target.closest('.ctxbar button[data-ctx]'); if (c){ ctxEscolha=c.dataset.ctx; try{localStorage.setItem('vg-ctx',ctxEscolha)}catch(e){} aplicarCtx(); return; }
   if (ev.target.closest('#telacheia')) telaCheia();
+  const v = ev.target.closest('#verdesc'); if (v){ mostrarDesc=!mostrarDesc; try{localStorage.setItem('vg-acoes-desc',mostrarDesc?'1':'0')}catch(e){} v.textContent = mostrarDesc?'Esconder explicações':'Mostrar explicações'; v.setAttribute('aria-pressed',mostrarDesc); $('listaacoes').classList.toggle('semdesc',!mostrarDesc); }
   const m = ev.target.closest('#semtecla'); if (m){ mostrarSem=!mostrarSem; m.textContent = mostrarSem?'Esconder sem tecla':'Mostrar sem tecla'; aplicarCtx(); }
 });
 const armados = {};

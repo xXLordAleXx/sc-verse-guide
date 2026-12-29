@@ -23,6 +23,8 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   POST /api/scanner    {"ativo", "minerio", "nomes", "leve", "so_jogo", "sobrepor", "sobrepor_s", "testar_aviso"}
   GET  /api/refino     pedidos de refino anotados (POST {"novo"|"editar"|"coletado"|"remover"|"limpar_coletados"})
   GET  /api/saida-quantum  aviso de saída do quantum: opções e contagem (POST muda as opções; {"testar": true})
+  POST /api/alerta-vida  {"voz", "som", "tela", "testar"}  aviso de vida caindo rápido (o estado vai em /api/estado)
+  POST /api/ferimentos  {"curado": "braco_e" | "tudo"}  tira um ferimento do desenho do corpo
   GET  /api/minerios   histórico de minérios lidos (com o lugar); POST {"remover": t} | {"limpar": true}
   GET  /api/ocr        leitor de assinatura (estado); POST /api/ocr {"ativo", "regiao", "monitor"}
   GET  /api/ocr/tela.jpg | /api/ocr/previa.png   print da tela / do recorte lido
@@ -54,6 +56,7 @@ from .comandos_voz import ComandosVoz
 from . import holograma
 from .ocr import leitor, leitor_nomes, scanner, testar_sobreposicao
 from .saida_quantum import SaidaQuantum
+from .vigia import Vigia
 
 WEB = Path(__file__).parent / "web"
 CATALOGO = json.loads((WEB / "acoes_ptbr.json").read_text(encoding="utf-8"))
@@ -102,6 +105,8 @@ class Painel:
         self.comandos_voz.iniciar()
         self.saida = SaidaQuantum(tele)        # aviso de saída do quantum (só avisa, nunca aperta nada)
         self.saida.iniciar()
+        self.vigia = Vigia(tele, gamelog)      # vida caindo rápido, destino do quantum e corpo novo
+        self.vigia.iniciar()
 
     def acoes(self) -> list[dict]:
         with self._trava:
@@ -174,6 +179,7 @@ class Painel:
         q, em, v = self.tele.ultimo()
         return {
             "sessao": self._estatisticas(q or {}, self.tele.conectado),
+            "vida": self.vigia.estado(),
             "voz_ativa": self.comandos_voz.ativo,
             "tela_voz": self.comandos_voz.tela_pedida(),
             "eventos_t": [[round(t), e] for t, e in self.tele.eventos[-10:]],
@@ -427,6 +433,17 @@ def _handler(painel: Painel):
                 except (ValueError, TypeError, AttributeError, KeyError) as e:
                     return self._json(400, {"erro": f"pedido inválido: {e}"})
                 return self._json(200, painel.saida.estado())
+            if u.path in ("/api/alerta-vida", "/api/ferimentos"):
+                try:
+                    n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                    c = json.loads(self.rfile.read(n) or b"{}")
+                    if u.path == "/api/alerta-vida":
+                        painel.vigia.configurar(c)
+                    elif painel.gamelog and c.get("curado"):
+                        painel.gamelog.curar(None if c["curado"] == "tudo" else str(c["curado"]))
+                except (ValueError, TypeError, AttributeError) as e:
+                    return self._json(400, {"erro": f"pedido inválido: {e}"})
+                return self._json(200, painel.vigia.estado())
             if u.path == "/api/scanner":
                 try:
                     n = min(int(self.headers.get("Content-Length") or 0), 4096)

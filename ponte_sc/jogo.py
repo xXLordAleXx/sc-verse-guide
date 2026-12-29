@@ -35,6 +35,9 @@ CONFIG_NECESSARIA = {
     "server.game.telemetry.trigger.actions.enabled": "1",
 }
 
+# ping, FPS e servidor na telemetria: se não der para gravar, o app funciona sem
+CONFIG_OPCIONAL = {"server.game.telemetry.debug.displayinfo": "1"}
+
 CANAIS = ("LIVE", "PTU", "EPTU", "TECH-PREVIEW", "HOTFIX")
 _LINHA = re.compile(r"^\s*([A-Za-z0-9_.\-]+)\s*=?\s*(.*?)\s*$")
 _COMENTARIO = ("--", ";", "#", "//")
@@ -228,6 +231,8 @@ def aplicar_cfg(caminho: Path) -> list[str]:
     """Acrescenta/ajusta só as linhas necessárias. Mantém todo o resto do arquivo.
     Faz backup em user.cfg.bak-ponte na primeira alteração. Retorna as chaves alteradas."""
     mudar = faltando(caminho)
+    atual = ler_cfg(caminho)
+    mudar.update({k: v for k, v in CONFIG_OPCIONAL.items() if k not in atual})   # se o jogador desligou, fica desligado
     if not mudar:
         return []
     texto = caminho.read_text(encoding="utf-8", errors="ignore") if caminho.exists() else ""

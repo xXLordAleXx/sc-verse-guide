@@ -31,6 +31,10 @@ nav#abas button{box-shadow:none!important;text-shadow:none!important}
  #painel .aneis{grid-template-columns:repeat(2,1fr)}
  #painel>.holo:nth-child(1) .barra{grid-template-columns:78px 1fr 44px}
 }
+/* a pé e ferido: o desenho do corpo toma o lugar da nave */
+#painel.ferido>.vgpalco{display:none}
+@media(min-width:1000px){#painel.ferido>#corpo{grid-column:span 6;order:-2;align-self:stretch}}
+@media(max-width:999px){#painel.ferido>#corpo{order:-2}}
 @media(max-width:700px){.vgpalco{order:-1}.vgpalco .vgimg{min-height:170px}.vgpalco .vgimg>*{max-height:210px}}
 .cfgcaixa{max-width:460px;max-height:92vh;overflow:auto}
 .cfgtemas{display:grid;gap:8px;margin:14px 0}

@@ -50,6 +50,20 @@ jobs:
             O Windows pode avisar "O Windows protegeu o computador" (o instalador não é assinado): clique em "Mais informações" e depois em "Executar assim mesmo".
             Conteúdo para o patch LIVE 5.0.x. Tudo é sugestão da comunidade.
 
+            ### Novidades da 2.7.0
+
+            - **Tela cheia** no tablet e no celular: o botão no topo esconde a barra do navegador, as guias e as margens.
+            - **Aba Naves:** 186 naves do 5.0 por categoria, com foto, história, melhor uso e fits.
+            - **Mapa 3D** de Stanton, Pyro e Nyx, com preços de cada lugar, pontos de salto criados por você e aviso da hora de sair do quantum (o aviso começa desligado, e quem sai é você).
+            - **Três temas** (botão Aparência) e a imagem da sua nave no Ao vivo.
+            - **Jogadores:** marcar alguém como suspeito ou confiável marca a organização principal dele inteira.
+            - **Blueprints:** um toque no quadradinho marca "já tenho".
+            - **Ping do radar:** um ping por toque, sem repetição automática.
+            - **Comandos de voz em português (em teste):** vêm desligados; ligue em Ao vivo > Voz.
+            - O app abre os guias mesmo sem achar o jogo ou a telemetria.
+
+            **Ainda não testado com o jogo aberto:** comandos de voz com microfone real, distâncias e aviso de saída do quantum, detecção da nave no 5.0 e marcação por organização com perfis reais da RSI. A tela cheia foi testada em navegador simulando tablet, não em um aparelho Android. Achou erro? Avise.
+
             ### Ligar a telemetria do jogo (aba Ao vivo)
 
             Desde o Star Citizen 5.0 a telemetria é opcional e vem desligada. Sem ela os guias funcionam, mas a aba **Ao vivo** não mostra os dados da nave e do personagem.

@@ -71,6 +71,8 @@ Dê dois cliques em **`iniciar.bat`**. O terminal mostra dois links:
 - **PC:** `http://127.0.0.1:8765/?t=...`
 - **Celular** (mesmo Wi-Fi): `http://192.168.x.x:8765/?t=...` → no iPhone, Safari → Compartilhar →
   *Adicionar à Tela de Início* para usar como app em tela cheia.
+  No Android o Chrome só abre sem a barra pela tela inicial em https, e o app é http: use o botão **Tela cheia**
+  (`web/telacheia.js`). Ele fica lembrado no aparelho, e o primeiro toque depois de abrir volta à tela cheia.
 
 O `?t=...` é a sua senha local (fica em `%LOCALAPPDATA%\PonteSC\config.json`). Sem ela ninguém na rede
 consegue ver nem mandar comandos. Na primeira vez o Firewall do Windows pergunta: permita só em **rede privada**.

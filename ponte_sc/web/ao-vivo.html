@@ -36,6 +36,21 @@
   .alerta.grave{border-color:var(--er);color:#ffd0d4;background:rgb(var(--erc) / .16)}
   @keyframes pisca{50%{opacity:.55}}
   @media (prefers-reduced-motion:reduce){.alerta{animation:none}}
+  /* party: faixa fixa em todas as abas do Ao vivo */
+  #party{margin:0 16px 10px;padding:8px 12px;border:1px solid var(--linha);background:rgb(var(--h) / .05)}
+  #party[hidden]{display:none}
+  .pyl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+  .pylider{font-size:19px;font-weight:700;color:var(--wa);overflow-wrap:anywhere}
+  .pylider small{font-size:12px;font-weight:400;color:var(--mu);margin-right:6px}
+  .pylider.nd{font-size:14px;font-weight:400;color:var(--mu)}
+  .pym{padding:3px 9px;border:1px solid rgb(var(--h) / .3);font-size:13px;overflow-wrap:anywhere}
+  .pym.novo{border-color:var(--ok);color:var(--ok)}
+  .pym.fora{opacity:.55;border-style:dashed}
+  .pyev{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:6px;font-size:12px;color:var(--mu)}
+  .pyev .rec{color:var(--tx);font-weight:600}
+  .pynota{margin:6px 0 0;font-size:12px;color:var(--mu)}
+  #party button{margin-left:auto;min-height:36px;padding:4px 12px;background:none;border:1px solid var(--linha);color:var(--mu);font:12px inherit;font-family:inherit;cursor:pointer}
+  body.compacta #party{margin:0 10px 6px;padding:5px 10px}
   main{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;padding:12px 16px 30px;align-items:start}
   /* painel holográfico: cantos cortados + colchetes */
   .holo{position:relative;padding:14px 14px 12px;background:linear-gradient(160deg,rgb(var(--h) / .09),rgb(var(--h) / .03) 40%,rgba(10,40,60,.25));border:1px solid var(--linha);
@@ -295,6 +310,7 @@
   <button data-aba="refino" id="abarefino">Refino</button>
   <button data-aba="bruto">Dados brutos</button>
 </nav>
+<section id="party" aria-label="Party" hidden></section>
 <div id="alertas" aria-live="polite"></div>
 <div id="avisojogo" class="holo" hidden></div>
 <form id="senhabox" class="holo" hidden>
@@ -614,6 +630,7 @@ function render(e){
   $('eventos').innerHTML = evs.slice().reverse().map(([t,x])=>{ const k=String(x).replace(/^.*EVENT_TYPE_/,''); return `<div class="linha"><span>${t?hhmm(t):''}</span><b style="font-weight:400">${EVENTOS[k]||limpa(k)}</b></div>`; }).join('') || 'nenhum';
   $('eventos').classList.toggle('vazio', !evs.length);
   renderLog(e.log);
+  renderParty(ultimaParty = e.log && e.log.party);
   atualizarTrilha(e.log);
   alertas(e, temNave, ins, vit, amb, an);
   MFD.receber(e);
@@ -656,6 +673,26 @@ function alertas(e, temNave, ins, vit, amb, an){
   for (const x of REF) if (refEstado(x)==='ok') a.push(['refino','Refino pronto: '+x.estacao+(x.minerio?' · '+x.minerio:'')]);
   $('alertas').innerHTML = a.map(([c,t])=>`<div class="alerta ${c}">${esc(t)}</div>`).join('');
 }
+// ---------- party (avisos do Game.log; o jogo não manda a lista, só quem entra, sai ou vira líder)
+let pyAberta = false;
+const PY_EV = {entrou:n=>n+' entrou',saiu:n=>n+' saiu',lider:n=>n+' virou líder',caiu:n=>n+' caiu do servidor',voltou:n=>n+' conectou',fim:()=>'a party acabou'};
+const pyRecente = ts => { const t = Date.now()-new Date(ts); return t > -60000 && t < 60000; };
+const pyTexto = x => x.eu ? ({lider:'você virou líder',entrou:'você entrou',saiu:'você saiu'})[x.tipo] || PY_EV[x.tipo]('você') : PY_EV[x.tipo](x.nome);
+function renderParty(p){
+  const el = $('party'), evs = p && p.eventos || [], fim = !!p && !p.ativa && evs[0] && pyRecente(evs[0].hora);
+  el.hidden = !(p && (p.ativa || fim));
+  if (el.hidden) return;
+  if (fim) return pintarHtml(el, '<div class="pyl"><b>Party</b> a party acabou</div>');
+  const ld = p.lider, novos = new Set(evs.filter(x => x.tipo==='entrou' && pyRecente(x.hora)).map(x => x.nome));
+  const outros = p.membros.filter(m => !m.lider);
+  pintarHtml(el, `<div class="pyl">${ld ? `<span class="pylider"><small>Líder da party</small>★ ${ld.eu?'você':esc(ld.nome)}${ld.online?'':' (caiu)'}</span>` : '<span class="pylider nd">Party: o jogo ainda não disse quem é o líder</span>'}
+    ${outros.map(m => `<span class="pym ${novos.has(m.nome)?'novo':''} ${m.online?'':'fora'}">${m.eu?'você':esc(m.nome)}${m.online?'':' (caiu)'}</span>`).join('')}
+    <button type="button" aria-expanded="${pyAberta}">${pyAberta?'Menos':'Histórico'}</button></div>
+    <div class="pyev">${evs.slice(0, pyAberta?12:2).map(x => `<span class="${pyRecente(x.hora)?'rec':''}">${hhmm(x.hora)} ${esc(pyTexto(x))}</span>`).join('')}</div>
+    ${pyAberta && p.parcial ? '<p class="pynota">O jogo não manda a lista completa. Quem já estava na party antes de você só aparece quando entra de novo, conecta ou vira líder.</p>' : ''}`);
+}
+$('party').addEventListener('click', e => { if (!e.target.closest('button')) return; pyAberta = !pyAberta; dedo = 0; renderParty(ultimaParty); });
+let ultimaParty = null;
 // ---------- Game.log (sessão, servidor, local, quantum, missões)
 const RESULT_CLS = {'Concluída':'on','Abandonada':'minor','Falhou':'major'};
 function renderLog(g){

@@ -119,7 +119,14 @@ class Painel:
             lista = []
         if lista:
             with self._trava:
+                nova = not self._acoes_cache[1]
                 self._acoes_cache = (time.time(), lista)
+            if nova:                           # guarda a lista: mostra quais comandos ainda estão sem nome no catálogo
+                try:
+                    from .caminhos import pasta_dados
+                    (pasta_dados() / "acoes-jogo.json").write_text(json.dumps(lista, ensure_ascii=False, indent=1), encoding="utf-8")
+                except OSError:
+                    pass
         return lista or self._acoes_cache[1]
 
     def _estatisticas(self, q: dict, conectado: bool) -> dict:
@@ -318,13 +325,16 @@ def _handler(painel: Painel):
                 return self._json(200, painel.gamelog.estado() if painel.gamelog else {})
             if u.path == "/api/acoes":
                 teclas, erro = {}, ""
+                jogo = painel.acoes()
                 if painel.teclado is not None:
                     try:
-                        teclas = painel.teclado.mapa_rotulos([a for g in CATALOGO["grupos"] for a in g["acoes"]])
+                        nomes = [a for g in CATALOGO["grupos"] for a in g["acoes"]]
+                        nomes += [a["action_name"] for a in jogo if a.get("action_name") and a["action_name"] not in nomes]
+                        teclas = painel.teclado.mapa_rotulos(nomes)
                         erro = painel.teclado.erro
                     except Exception as e:
                         erro = f"{type(e).__name__}: {e}"[:300]
-                return self._json(200, {"jogo": painel.acoes(), "catalogo": CATALOGO, "teclas": teclas, "erro_teclas": erro})
+                return self._json(200, {"jogo": jogo, "catalogo": CATALOGO, "teclas": teclas, "erro_teclas": erro})
             if u.path == "/api/celular":
                 link = painel.info.get("celular")
                 svg = None

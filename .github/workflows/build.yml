@@ -50,6 +50,11 @@ jobs:
             O Windows pode avisar "O Windows protegeu o computador" (o instalador não é assinado): clique em "Mais informações" e depois em "Executar assim mesmo".
             Conteúdo para o patch LIVE 5.0.x. Tudo é sugestão da comunidade.
 
+            ### Novidades da 2.7.1
+
+            - **Aviso de atualização confere toda vez que o app abre** (antes podia demorar até 6 horas para aparecer) e de novo a cada 30 minutos.
+            - **Versão instalada no topo do app:** um toque nela procura atualização na hora.
+
             ### Novidades da 2.7.0
 
             - **Tela cheia** no tablet e no celular: o botão no topo esconde a barra do navegador, as guias e as margens.

@@ -641,8 +641,11 @@ function bpDaMissao(m){if(!BP)return[];return BP.porMis[misK(m.t)]||[]}
 function updHTML(){const u=UPD;if(!u||!u.disponivel||ls("vg-upd-ok")===u.versao)return"";
   return `<div class="upd" role="status"><span class="upd-i" aria-hidden="true">⬆</span><p><b>Atualização disponível: versão ${esc(u.versao)}</b><small>Você está na ${esc(u.instalada)}. O instalador roda por cima e mantém suas configurações. · <a href="${esc(u.pagina)}" target="_blank" rel="noopener">O que mudou</a></small></p>
   <a class="upd-b" href="${esc(u.baixar)}" target="_blank" rel="noopener">Baixar</a><button class="upd-x" id="updok" title="Esconder até a próxima versão" aria-label="Esconder aviso">✕</button></div>`}
-function updCarregar(){if(location.protocol==="file:")return;
-  fetch("catalogo/atualizacao.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const antes=JSON.stringify(UPD);UPD=j;if(atual==="inicio"&&antes!==JSON.stringify(UPD))render()}).catch(()=>{})}
+// versão instalada no topo; um toque confere o GitHub na hora
+function updChip(txt){const b=document.getElementById("verapp");if(!b||!UPD||!UPD.instalada)return;b.hidden=false;
+  b.classList.toggle("nova",!!UPD.disponivel);b.textContent=txt||("v"+UPD.instalada+(UPD.disponivel?" · nova "+UPD.versao:""))}
+function updCarregar(forcar){if(location.protocol==="file:")return Promise.resolve();
+  return fetch("catalogo/atualizacao.json"+(forcar?"?forcar=1":""),{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const antes=JSON.stringify(UPD);UPD=j;updChip();if(atual==="inicio"&&antes!==JSON.stringify(UPD))render()}).catch(()=>{})}
 
 // ---------- início (notícias)
 function home(){
@@ -784,6 +787,8 @@ document.addEventListener("click",e=>{
   if(b.dataset.cmodo){cbModo=b.dataset.cmodo;render();return}
   if(b.dataset.ore){goFit(b.dataset.ore);return}
   if(b.dataset.catretry){carregarCatalogo(true);render();return}
+  if(b.id==="verapp"){if(UPD&&UPD.disponivel){location.hash="#inicio";try{localStorage.removeItem("vg-upd-ok")}catch(err){}render();return}
+    updChip("conferindo…");updCarregar(true).then(()=>{if(UPD&&!UPD.disponivel){updChip("v"+UPD.instalada+" · em dia");setTimeout(()=>updChip(),4000)}});return}
   if(b.id==="updok"){if(UPD)ls("vg-upd-ok",UPD.versao);render();return}
   if(b.id==="copyref"){try{navigator.clipboard.writeText(REF).then(()=>{b.textContent="Copiado"},()=>{b.textContent="Selecione e copie"})}catch(err){b.textContent="Selecione e copie"}return}
   if(b.dataset.cat){newsCat=b.dataset.cat;render();return}
@@ -808,6 +813,6 @@ const carregar=n=>n!=="noticias"||location.protocol==="file:"?carregar0(n):fetch
 Promise.all(["mineracao","salvage","noticias","em-breve","combate","transporte","fps","missoes","missoes-tipos","assinaturas","naves"].map(carregar)).then(([m,s,n,eb,cb,tr,fp,ms,mt,as,nv])=>{D.naves=nv;
   D.assin=as;D.mineracao=m;D.salvage=s;D.noticias=n;D.embreve=eb;D.combate=cb;D.transporte=tr;D.fps=fp;D.missoes=ms;D.mtipos=mt;
   document.getElementById("patch").textContent=m.patch;
-  render();sondar();setInterval(sondar,3000);setInterval(()=>{if(LIVE.voz)sondar()},1000);ljCarregar();bpCarregar();setInterval(()=>{if(atual==="blueprints")bpMeu()},8000);updCarregar();setInterval(updCarregar,3*3600e3);
+  render();sondar();setInterval(sondar,3000);setInterval(()=>{if(LIVE.voz)sondar()},1000);ljCarregar();bpCarregar();setInterval(()=>{if(atual==="blueprints")bpMeu()},8000);updCarregar();setInterval(()=>updCarregar(),30*60e3);
 }).catch(err=>{document.getElementById("view").innerHTML=`<div class="panel alert"><h3>Não consegui carregar os dados do guia</h3>Arquivo: ${esc(err.message)}. Abra o SC Verse Guide pelo atalho (ele serve os arquivos) em vez de abrir o index.html direto.</div>`});
 })();

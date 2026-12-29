@@ -36,21 +36,21 @@
   .alerta.grave{border-color:var(--er);color:#ffd0d4;background:rgb(var(--erc) / .16)}
   @keyframes pisca{50%{opacity:.55}}
   @media (prefers-reduced-motion:reduce){.alerta{animation:none}}
-  /* party: faixa fixa em todas as abas do Ao vivo */
-  #party{margin:0 16px 10px;padding:8px 12px;border:1px solid var(--linha);background:rgb(var(--h) / .05)}
-  #party[hidden]{display:none}
-  .pyl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
-  .pylider{font-size:19px;font-weight:700;color:var(--wa);overflow-wrap:anywhere}
-  .pylider small{font-size:12px;font-weight:400;color:var(--mu);margin-right:6px}
-  .pylider.nd{font-size:14px;font-weight:400;color:var(--mu)}
-  .pym{padding:3px 9px;border:1px solid rgb(var(--h) / .3);font-size:13px;overflow-wrap:anywhere}
-  .pym.novo{border-color:var(--ok);color:var(--ok)}
-  .pym.fora{opacity:.55;border-style:dashed}
-  .pyev{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:6px;font-size:12px;color:var(--mu)}
+  /* party: líder no cabeçalho (todas as abas) e tabela no Painel, logo abaixo da nave */
+  #party[hidden],#pymini[hidden]{display:none}
+  #painel>#party{order:-1}
+  #pymini{min-height:32px;max-width:100%;padding:3px 12px;background:none;border:1px solid var(--linha);color:var(--wa);font:600 14px inherit;font-family:inherit;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #pymini.ev{color:var(--ok);border-color:var(--ok)}
+  body.compacta #pymini{flex:0 1 auto;min-width:0;max-width:24vw}
+  .pyt{width:100%;border-collapse:collapse;font-size:14px}
+  .pyt td{padding:4px 0;border-bottom:1px solid rgb(var(--h) / .12);overflow-wrap:anywhere}
+  .pyt td+td{padding-left:10px;text-align:right;color:var(--mu);font-size:12px;white-space:nowrap}
+  .pyt .ld td:first-child{color:var(--wa);font-weight:700;font-size:17px}
+  .pyt .novo td{color:var(--ok)}
+  .pyt .fora td{color:var(--mu)}
+  .pyev{margin-top:10px;font-size:12px;color:var(--mu)}
+  .pyev span{display:inline-block;margin-right:14px}
   .pyev .rec{color:var(--tx);font-weight:600}
-  .pynota{margin:6px 0 0;font-size:12px;color:var(--mu)}
-  #party button{margin-left:auto;min-height:36px;padding:4px 12px;background:none;border:1px solid var(--linha);color:var(--mu);font:12px inherit;font-family:inherit;cursor:pointer}
-  body.compacta #party{margin:0 10px 6px;padding:5px 10px}
   main{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;padding:12px 16px 30px;align-items:start}
   /* painel holográfico: cantos cortados + colchetes */
   .holo{position:relative;padding:14px 14px 12px;background:linear-gradient(160deg,rgb(var(--h) / .09),rgb(var(--h) / .03) 40%,rgba(10,40,60,.25));border:1px solid var(--linha);
@@ -295,6 +295,7 @@
   <div class="dot" id="dot"></div>
   <h1>SC Verse Guide</h1>
   <div id="nave">aguardando o jogo…</div>
+  <button type="button" id="pymini" title="Ver a party no Painel" hidden></button>
   <div id="onde"></div>
   <div id="fps" class="num"></div>
 </header>
@@ -310,7 +311,6 @@
   <button data-aba="refino" id="abarefino">Refino</button>
   <button data-aba="bruto">Dados brutos</button>
 </nav>
-<section id="party" aria-label="Party" hidden></section>
 <div id="alertas" aria-live="polite"></div>
 <div id="avisojogo" class="holo" hidden></div>
 <form id="senhabox" class="holo" hidden>
@@ -348,6 +348,7 @@
     <div id="jogador" style="margin-top:8px"></div>
     <div class="sub">Ambiente</div><div id="ambiente"></div>
   </section>
+  <section class="holo" id="party" hidden><h2>Party <small id="pyqtd"></small></h2><div id="pylista"></div></section>
   <section class="holo"><h2>Sessão <small>desde que o app viu o jogo</small></h2>
     <div class="grandes" id="sessao_g"></div><div id="sessao_l" style="margin-top:8px"></div>
   </section>
@@ -674,24 +675,28 @@ function alertas(e, temNave, ins, vit, amb, an){
   $('alertas').innerHTML = a.map(([c,t])=>`<div class="alerta ${c}">${esc(t)}</div>`).join('');
 }
 // ---------- party (avisos do Game.log; o jogo não manda a lista, só quem entra, sai ou vira líder)
-let pyAberta = false;
 const PY_EV = {entrou:n=>n+' entrou',saiu:n=>n+' saiu',lider:n=>n+' virou líder',caiu:n=>n+' caiu do servidor',voltou:n=>n+' conectou',fim:()=>'a party acabou'};
 const pyRecente = ts => { const t = Date.now()-new Date(ts); return t > -60000 && t < 60000; };
 const pyTexto = x => x.eu ? ({lider:'você virou líder',entrou:'você entrou',saiu:'você saiu'})[x.tipo] || PY_EV[x.tipo]('você') : PY_EV[x.tipo](x.nome);
 function renderParty(p){
-  const el = $('party'), evs = p && p.eventos || [], fim = !!p && !p.ativa && evs[0] && pyRecente(evs[0].hora);
-  el.hidden = !(p && (p.ativa || fim));
-  if (el.hidden) return;
-  if (fim) return pintarHtml(el, '<div class="pyl"><b>Party</b> a party acabou</div>');
-  const ld = p.lider, novos = new Set(evs.filter(x => x.tipo==='entrou' && pyRecente(x.hora)).map(x => x.nome));
-  const outros = p.membros.filter(m => !m.lider);
-  pintarHtml(el, `<div class="pyl">${ld ? `<span class="pylider"><small>Líder da party</small>★ ${ld.eu?'você':esc(ld.nome)}${ld.online?'':' (caiu)'}</span>` : '<span class="pylider nd">Party: o jogo ainda não disse quem é o líder</span>'}
-    ${outros.map(m => `<span class="pym ${novos.has(m.nome)?'novo':''} ${m.online?'':'fora'}">${m.eu?'você':esc(m.nome)}${m.online?'':' (caiu)'}</span>`).join('')}
-    <button type="button" aria-expanded="${pyAberta}">${pyAberta?'Menos':'Histórico'}</button></div>
-    <div class="pyev">${evs.slice(0, pyAberta?12:2).map(x => `<span class="${pyRecente(x.hora)?'rec':''}">${hhmm(x.hora)} ${esc(pyTexto(x))}</span>`).join('')}</div>
-    ${pyAberta && p.parcial ? '<p class="pynota">O jogo não manda a lista completa. Quem já estava na party antes de você só aparece quando entra de novo, conecta ou vira líder.</p>' : ''}`);
+  const evs = p && p.eventos || [], ld = p && p.lider, ult = evs[0], ev = ult && Math.abs(Date.now()-new Date(ult.hora)) < 8000;
+  const mini = $('pymini');
+  mini.hidden = !(p && (p.ativa || ev));
+  mini.classList.toggle('ev', !!ev);
+  const t = ev ? 'Party: '+pyTexto(ult) : ld ? '★ Líder: '+(ld.eu ? 'você' : ld.nome) : 'Party: líder ainda não informado';
+  if (mini.textContent !== t) mini.textContent = t;
+  $('party').hidden = !(p && p.ativa);
+  if (!p || !p.ativa) return;
+  $('pyqtd').textContent = p.membros.length + (p.parcial ? ' conhecidos' : '');
+  const novos = new Set(evs.filter(x => x.tipo==='entrou' && pyRecente(x.hora)).map(x => x.nome));
+  const lista = [...p.membros].sort((a,b) => b.lider-a.lider || b.online-a.online);
+  pintarHtml($('pylista'), `<table class="pyt">${lista.map(m => `<tr class="${m.lider?'ld':!m.online?'fora':novos.has(m.nome)?'novo':''}"><td>${m.lider?'★ ':''}${m.eu?'você':esc(m.nome)}</td><td>${
+      [m.lider?'líder':'', !m.online?'caiu':m.eu?'':m.desde?'entrou '+hhmm(m.desde):'já estava'].filter(Boolean).join(' · ')}</td></tr>`).join('')}</table>
+    ${ld ? '' : '<div class="pyev">O jogo ainda não disse quem é o líder.</div>'}
+    ${evs.length ? `<div class="pyev">${evs.filter(x => x.tipo!=='entrou').slice(0,4).map(x => `<span class="${pyRecente(x.hora)?'rec':''}">${hhmm(x.hora)} ${esc(pyTexto(x))}</span>`).join('')}</div>` : ''}
+    ${p.parcial ? '<div class="pyev">Pode haver mais gente: quem já estava antes de você só aparece quando o jogo cita o nome.</div>' : ''}`);
 }
-$('party').addEventListener('click', e => { if (!e.target.closest('button')) return; pyAberta = !pyAberta; dedo = 0; renderParty(ultimaParty); });
+$('pymini').addEventListener('click', () => { document.querySelector('#abas button[data-aba=painel]').click(); if (!$('party').hidden) $('party').scrollIntoView({block:'center'}); });
 let ultimaParty = null;
 // ---------- Game.log (sessão, servidor, local, quantum, missões)
 const RESULT_CLS = {'Concluída':'on','Abandonada':'minor','Falhou':'major'};

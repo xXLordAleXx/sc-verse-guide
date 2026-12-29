@@ -12,6 +12,7 @@
       "v_master_mode_cycle": "Alternar NAV/SCM",
       "v_master_mode_set_nav": "Modo NAV",
       "v_master_mode_set_scm": "Modo SCM",
+      "v_master_mode_set_stealth": "Modo furtivo",
       "v_ifcs_vector_decoupling_toggle": "Desacoplado",
       "v_ifcs_vector_decoupling_on": "Desacoplado ligar",
       "v_ifcs_vector_decoupling_off": "Desacoplado desligar",
@@ -20,6 +21,12 @@
       "v_ifcs_gsafe_off": "G-Safe desligar",
       "v_ifcs_proximity_assist_toggle": "Assist. proximidade",
       "v_ifcs_toggle_esp": "ESP",
+      "v_ifcs_speed_limiter_toggle": "Limitador de velocidade",
+      "v_ifcs_throttle_swap_mode": "Cruzeiro",
+      "v_ifcs_gravity_compensation_toggle": "Comp. gravidade",
+      "v_ifcs_wind_compensation_toggle": "Comp. vento",
+      "v_ifcs_stability_toggle": "Estabilidade",
+      "v_ifcs_command_toggle": "Comando",
       "v_ifcs_reset_gmeter_max": "Zerar G máx",
       "v_flight_advanced_hud_toggle": "HUD avançado",
       "v_toggle_qdrive_engagement": "Quantum",
@@ -56,6 +63,14 @@
       "v_operator_mode_cycle_forward": "Próximo modo",
       "v_target_hail": "Saudar alvo"
     }},
+    {"nome": "Ajustes das armas", "acoes": {
+      "v_weapon_gimbals_state_toggle": "Gimbal travado",
+      "v_weapon_staggered_fire_toggle": "Tiro alternado",
+      "v_weapon_pip_prec_line_toggle": "Linhas de precisão",
+      "v_weapon_pip_toggle_lead_lag": "Pips de atraso",
+      "v_weapon_pip_combination_type_toggle": "Pip único",
+      "v_weapon_ui_scale_toggle": "Mira ampliada"
+    }},
     {"nome": "Nave", "acoes": {
       "v_lights": "Luzes",
       "v_lights_on": "Luzes ligar",
@@ -66,6 +81,7 @@
       "v_toggle_all_doors": "Portas",
       "v_lock_all_doors": "Trancar portas",
       "v_unlock_all_doors": "Destrancar portas",
+      "v_toggle_all_doorlocks": "Trancas das portas",
       "v_enter_remote_turret_1": "Torreta remota 1",
       "v_enter_remote_turret_2": "Torreta remota 2",
       "v_enter_remote_turret_3": "Torreta remota 3",

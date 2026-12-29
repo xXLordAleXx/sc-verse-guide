@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#04121a">
 <title>SC Verse Guide · Ao vivo</title>
 <link rel="stylesheet" href="ao-vivo-botoes.css">
+<link rel="stylesheet" href="mfd.css">
 <style>
   /* Visual holográfico inspirado em interfaces de pulso de ficção científica (sem arte do jogo) */
   :root{--bg:#03101a;--holo:#5fe3ff;--holo2:#38b6d6;--fraco:rgb(var(--h) / .55);--linha:rgb(var(--h) / .28);--pn:rgba(28,120,160,.10);--tx:#d9f6ff;--mu:#7fb3c4;
@@ -284,6 +285,7 @@
 </header>
 <nav id="abas">
   <button data-aba="painel" class="sel">Painel</button>
+  <button data-aba="mfd" title="Telas de cabine para o tablet ou o segundo monitor">MFD</button>
   <button data-aba="scanner">Scanner</button>
   <button data-aba="acoes">Ações</button>
   <button data-aba="voz">Voz</button>
@@ -423,6 +425,7 @@
   <section class="holo largo"><h2>Meus pedidos <small id="refresumo"></small></h2><div id="reflista" class="reflista"><div class="vazio">nenhum pedido ainda</div></div>
   <div class="refbts"><button id="reflimpar" hidden>Apagar os já coletados</button></div></section></main>
 <main id="bruto" class="oculto"><section class="holo acoes"><pre id="json">–</pre></section></main>
+<div id="mfd" class="oculto"></div>
 <div id="msg"></div>
 <script>
 const P = new URLSearchParams(location.search);
@@ -451,7 +454,12 @@ const fmt = (n, d=0) => (n === null || n === undefined || isNaN(n)) ? '–' : Nu
 const limpa = (s, ...pref) => { s = String(s ?? ''); for (const p of pref) s = s.replace(p,''); return s.replace(/_/g,' ').toLowerCase(); };
 const get = (o, path) => path.split('.').reduce((a,k)=> a == null ? undefined : a[k], o);
 const esc = t => String(t??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-function linhas(el, pares){ el.innerHTML = pares.filter(p => p[1] !== undefined && p[1] !== null && p[1] !== '' && p[1] !== '–').map(([k,v]) => `<div class="linha"><span>${k}</span><b>${v}</b></div>`).join('') || '<div class="vazio">sem dados</div>'; }
+// enquanto o dedo está na tela nada é redesenhado: trocar o botão no meio do toque faria o clique se perder
+let dedo = 0;
+document.addEventListener('pointerdown', () => { dedo = Date.now(); }, true);
+for (const ev of ['pointerup','pointercancel']) document.addEventListener(ev, () => setTimeout(() => { dedo = 0; }), true);
+function pintarHtml(el, html){ if (el._html === html || Date.now()-dedo < 1500) return; el._html = html; el.innerHTML = html; }
+function linhas(el, pares){ pintarHtml(el, pares.filter(p => p[1] !== undefined && p[1] !== null && p[1] !== '' && p[1] !== '–').map(([k,v]) => `<div class="linha"><span>${k}</span><b>${v}</b></div>`).join('') || '<div class="vazio">sem dados</div>'); }
 const corF = (f, inverso) => { if (f===null) return ''; const r = inverso ? 1-f : f; return r<.2?'er':r<.4?'wa':''; };
 const barra = (rot, f, txt, inverso) => f===null ? '' : `<div class="barra"><span>${rot}</span><i><em class="${corF(f,inverso)}" style="width:${Math.max(0,Math.min(1,f))*100}%"></em></i><b class="num">${txt ?? fmt(f*100)+'%'}</b></div>`;
 function anel(rot, f, txt, inverso){
@@ -477,6 +485,11 @@ const FUNCAO = {PILOT:'piloto',GUNNER:'artilheiro',CREW:'tripulante'};
 const IFCS = [['ifcs_coupled','Acoplado','Desacoplado'],['ifcs_speed_limiter','Limitador'],['ifcs_cruise_mode','Cruzeiro'],['ifcs_g_safe','G-Safe'],['ifcs_esp','ESP'],
   ['ifcs_proximity_assist','Assist. proximidade'],['ifcs_proximity_assist_landing','Assist. pouso'],['ifcs_gravity_compensation','Comp. gravidade'],['ifcs_wind_compensation','Comp. vento'],
   ['ifcs_stability','Estabilidade'],['ifcs_command_behaviour','Comando']];
+// comando que liga/desliga cada ajuste (mesma tabela do SDK oficial da telemetria)
+const ACAO_IFCS = {ifcs_coupled:'v_ifcs_vector_decoupling_toggle',ifcs_speed_limiter:'v_ifcs_speed_limiter_toggle',ifcs_cruise_mode:'v_ifcs_throttle_swap_mode',ifcs_g_safe:'v_ifcs_toggle_gforce_safety',ifcs_esp:'v_ifcs_toggle_esp',
+  ifcs_proximity_assist:'v_ifcs_proximity_assist_toggle',ifcs_gravity_compensation:'v_ifcs_gravity_compensation_toggle',ifcs_wind_compensation:'v_ifcs_wind_compensation_toggle',ifcs_stability:'v_ifcs_stability_toggle',ifcs_command_behaviour:'v_ifcs_command_toggle'};
+const ACAO_ENERGIA = {powerplants:'v_power_toggle',engines:'v_power_toggle_thrusters',weapons:'v_power_toggle_weapons',shield_generators:'v_power_toggle_shields'};
+const ACAO_ARMA = {gimbals_locked:'v_weapon_gimbals_state_toggle',staggered_fire:'v_weapon_staggered_fire_toggle',precision_lines:'v_weapon_pip_prec_line_toggle',use_lag_pips:'v_weapon_pip_toggle_lead_lag',use_single_pips:'v_weapon_pip_combination_type_toggle',magnified_ui:'v_weapon_ui_scale_toggle'};
 const EXTRAS = [['advanced_hud_enabled_scm','HUD avançado (SCM)'],['advanced_hud_enabled_nav','HUD avançado (NAV)'],['course_prediction','Previsão de rota'],['flight_light_amplification','Amplif. luz']];
 const ARMA_CFG = [['gimbals_locked','Gimbal travado'],['staggered_fire','Tiro alternado'],['precision_lines','Linhas de precisão'],['use_lag_pips','Pips de atraso'],['use_single_pips','Pip único'],['magnified_ui','Mira ampliada']];
 const EVENTOS = {ACTOR_SPAWN:'Apareceu no mundo',ACTOR_DEAD:'Morreu',ACTOR_ENTER_SEAT:'Sentou no assento',ACTOR_LEAVE_SEAT:'Saiu do assento',ACTOR_RESPAWN:'Renasceu',ACTOR_DOWNED:'Derrubado (incapacitado)'};
@@ -484,13 +497,15 @@ const EVENTOS = {ACTOR_SPAWN:'Apareceu no mundo',ACTOR_DEAD:'Morreu',ACTOR_ENTER
 (function(){ const f=$('fita'); let h=''; for (let k=0;k<3;k++) for (let d=0; d<360; d+=15){ const p=({0:'N',90:'L',180:'S',270:'O'})[d]; h+=`<span class="${p?'p':''}">${p||d}</span>`; } f.innerHTML=h; })();
 function rumo(deg){ const f=$('fita'), box=f.parentElement; if(deg===null){ f.style.transform=''; return; } const px = (360+deg)/15*30 + 15; f.style.transform=`translateX(${box.clientWidth/2 - px}px)`; }
 // ---------- render
-let ultimoQ = {}, assinatura = null, qtViu = false;
+let acoesT = 0, ultimoQ = {}, assinatura = null, qtViu = false;
 function render(e){
   $('dot').classList.toggle('on', e.conectado);
   const aviso = (e.info||{}).aviso || '';
   $('avisojogo').hidden = !aviso; $('avisojogo').textContent = aviso;
   $('fps').textContent = e.conectado ? `${fmt(e.fps,1)} q/s` : (e.erro && !aviso ? 'jogo: '+e.erro : '');
   $('senhabox').hidden = !e.precisa_senha;
+  // os comandos aceitos só chegam com o jogo aberto: pergunta ao conectar e repete enquanto vier vazio
+  if (e.conectado && !aceitas.size && Date.now()-acoesT > 15000){ acoesT = Date.now(); lerAcoes().catch(()=>{}); }
   vzTela(e.tela_voz);
   const q = ultimoQ = e.quadro || {};
   pintarAcoes(q);
@@ -522,21 +537,21 @@ function render(e){
   ].join('') : '<div class="vazio">sente-se em uma nave para ver o voo</div>';
   const chips = [];
   if (temNave){
-    for (const [k,on,off] of IFCS){ const a=cfgv[k]; if(!a||!a.enabled&&!a.active) continue; const ativo=!!a.active; chips.push(`<span class="chip ${ativo?'on':(off?'minor':'')}">${ativo||!off?on:off}</span>`); }
+    for (const [k,on,off] of IFCS){ const a=cfgv[k]; if(!a||!a.enabled&&!a.active) continue; const ativo=!!a.active; chips.push(indic('chip '+(ativo?'on':(off?'minor':'')), ativo||!off?on:off, ACAO_IFCS[k])); }
     for (const [k,rot] of EXTRAS) if (cfgv[k]) chips.push(`<span class="chip on">${rot}</span>`);
     const tg=DEP(fst.gear), tv=DEP(fst.vtol), tt=DEP(fst.transformation);
     if (fst.is_landed) chips.push('<span class="chip on">Pousado</span>');
-    if (tg) chips.push(`<span class="chip ${/baixado/.test(tg)?'on':''}">Trem ${tg}</span>`);
-    if (tv) chips.push(`<span class="chip">VTOL ${tv}</span>`);
-    if (tt) chips.push(`<span class="chip">Modo ${tt}</span>`);
+    if (tg) chips.push(indic('chip '+(/baixado/.test(tg)?'on':''), 'Trem '+tg, 'v_toggle_landing_system'));
+    if (tv) chips.push(indic('chip '+(/baixado/.test(tv)?'on':''), 'VTOL '+tv, 'v_vtol_toggle'));
+    if (tt) chips.push(indic('chip', 'Modo '+tt, 'v_transform_cycle'));
     if (boost.critical) chips.push('<span class="chip major">Boost crítico</span>');
     const dens = num(ins.atmospheric_density); if (dens) chips.push(`<span class="chip">Atmosfera ${fmt(dens,2)}</span>`);
     const ra = num(ins.radar_altitude); if (ra!==null && ra>0 && ra<FLT_MAX && ra<5000) chips.push(`<span class="chip">Radar ${fmt(ra)} m</span>`);
   }
-  $('voo_chips').innerHTML = chips.join('');
+  pintarHtml($('voo_chips'), chips.join(''));
   // ----- sistemas
   const pw = vs.power || {};
-  $('energia').innerHTML = temNave ? Object.keys(NOMES_ENERGIA).filter(k=>k in pw).map(k => `<div class="lad ${pw[k]?'on':''}">${NOMES_ENERGIA[k]}</div>`).join('') || '<span class="vazio">sem dados</span>' : '<span class="vazio">–</span>';
+  pintarHtml($('energia'), temNave ? Object.keys(NOMES_ENERGIA).filter(k=>k in pw).map(k => indic('lad '+(pw[k]?'on':''), NOMES_ENERGIA[k], ACAO_ENERGIA[k])).join('') || '<span class="vazio">sem dados</span>' : '<span class="vazio">–</span>');
   const an = vs.annunciators || {};
   $('anunc').innerHTML = temNave ? Object.keys(NOMES_ALERTA).filter(k=>k in an).map(k => { const v=String(an[k]).toLowerCase(); const c = v.includes('major')?'major':v.includes('minor')?'minor':v.includes('nominal')?'on':''; return `<div class="lad ${c}">${NOMES_ALERTA[k]}</div>`; }).join('') || '<span class="vazio">sem dados</span>' : '<span class="vazio">–</span>';
   const portas = vs.doors || {}, po = String(portas.open_state||''), pl = String(portas.lock_state||'');
@@ -544,21 +559,21 @@ function render(e){
   if (!$('mapa').classList.contains('oculto')) mapaEnviar({salto: e.conectado && /TRAVELING$/.test(qst) && num(qt.remaining_distance_m)!==null ? {destino:qt.destination?qt.destination.display_name||'':'', falta_gm:num(qt.remaining_distance_m)/1e9, eta:num(qt.eta_seconds)} : null});
   linhas($('naveinfo'), temNave ? [
     ['Casco', pct(vs.health)], ['Escudo', vs.shields ? pct(vs.shields.level) : null],
-    ['Modo', vs.master_mode && vs.master_mode.mode && !/UNSPECIFIED/.test(vs.master_mode.mode) ? limpa(vs.master_mode.mode,'VEHICLE_MASTER_MODE_')+(vs.master_mode.spooled?'':' (carregando)') : null],
+    ['Modo', vs.master_mode && vs.master_mode.mode && !/UNSPECIFIED/.test(vs.master_mode.mode) ? limpa(vs.master_mode.mode,'VEHICLE_MASTER_MODE_')+(vs.master_mode.spooled?'':' (carregando)') : null, ...(/SCM/.test(get(vs,'master_mode.mode'))?['v_master_mode_set_nav']:['v_master_mode_set_scm']), 'v_master_mode_cycle'],
     ['Quantum', qst && !/UNSPECIFIED|IDLE|NONE/.test(qst) ? limpa(qst)+(qt.destination?' → '+esc(qt.destination.display_name||qt.destination.id||''):'')+(num(qt.eta_seconds)?' · '+dur(num(qt.eta_seconds)):'') : null],
-    ['Portas', /OPENED/.test(po)?'abertas':/CLOSED/.test(po)?'fechadas':null], ['Trava', /UNLOCKED/.test(pl)?'destravadas':/LOCKED/.test(pl)?'travadas':null],
-    ['Luzes', vs.lights_enabled?'ligadas':'desligadas'],
+    ['Portas', /OPENED/.test(po)?'abertas':/CLOSED/.test(po)?'fechadas':null, 'v_toggle_all_doors'], ['Trava', /UNLOCKED/.test(pl)?'destravadas':/LOCKED/.test(pl)?'travadas':null, 'v_toggle_all_doorlocks', /UNLOCKED/.test(pl)?'v_lock_all_doors':'v_unlock_all_doors'],
+    ['Luzes', vs.lights_enabled?'ligadas':'desligadas', 'v_lights'],
     ['Tipo', vs.type && !/UNSPECIFIED/.test(vs.type) ? (({SPACESHIP:'nave espacial',GROUND:'veículo terrestre',GRAVLEV:'gravlev',BOAT:'barco'})[String(vs.type).replace('VEHICLE_TYPE_','')] || limpa(vs.type,'VEHICLE_TYPE_')) : null],
     ['Visão noturna (torreta)', get(q,'turret.light_amplification') ? 'ligada' : null],
-  ] : []);
+  ].map(([k,v,...a]) => [k, v && a.length ? indic('vlr', v, ...a) : v]) : []);
   if (window.VG) VG.palco(e.conectado ? vs.class_name||'' : '', temNave ? nomeNave(vs.class_name) : '', temNave ? fabricante(vs) : '');
   // ----- armas
   const w = q.weapons || {};
   const lista = (w.weapons||[]).map(x => `<div class="arma"><span><i class="${x.ready_to_fire?'on':''}"></i>${esc(nomeArma(x.name))}</span><small style="color:var(--mu)">${x.is_powered===false?'desligada':x.ready_to_fire?'pronta':'carregando'}${x.contained_in_preset?' · no grupo':''}</small></div>`).join('');
   const cm = (w.countermeasures||[]).map(c => `<span class="chip on">${({DECOY:'Iscas',NOISE:'Ruído'})[String(c.type||'').replace('COUNTERMEASURE_TYPE_','')] || limpa(c.type,'COUNTERMEASURE_TYPE_')}: ${c.amount ?? '?'}</span>`).join('');
-  const cfgA = ARMA_CFG.filter(([k])=>get(w,'settings.'+k)).map(([,r])=>`<span class="chip">${r}</span>`).join('');
-  $('armas').innerHTML = (lista||cm) ? `${w.preset_name?`<div class="linha"><span>Grupo de armas</span><b>${esc(w.preset_name)}</b></div>`:''}${lista}
-    ${cm?`<div class="sub">Contramedidas</div><div class="chips" style="margin-top:0">${cm}</div>`:''}${cfgA?`<div class="chips">${cfgA}</div>`:''}` : `<div class="vazio">${temNave?'sem armas nesta posição':'–'}</div>`;
+  const cfgA = ARMA_CFG.map(([k,r]) => { const on = !!get(w,'settings.'+k); return on || w.settings && alvo(ACAO_ARMA[k]) ? indic('chip '+(on?'on':''), r, ACAO_ARMA[k]) : ''; }).join('');
+  pintarHtml($('armas'), (lista||cm) ? `${w.preset_name?`<div class="linha"><span>Grupo de armas</span><b>${esc(w.preset_name)}</b></div>`:''}${lista}
+    ${cm?`<div class="sub">Contramedidas</div><div class="chips" style="margin-top:0">${cm}</div>`:''}${cfgA?`<div class="chips">${cfgA}</div>`:''}` : `<div class="vazio">${temNave?'sem armas nesta posição':'–'}</div>`);
   // ----- personagem
   const temp = vit.body_temperature ? num(vit.body_temperature.current) : null;
   $('aneis').innerHTML = e.conectado ? [anel('Saúde', frac(vit.health)), anel('Oxigênio', frac(vit.oxygen)), anel('Fome', frac(vit.hunger)), anel('Sede', frac(vit.thirst))].join('') : '';
@@ -601,6 +616,7 @@ function render(e){
   renderLog(e.log);
   atualizarTrilha(e.log);
   alertas(e, temNave, ins, vit, amb, an);
+  MFD.receber(e);
 }
 // ---------- campos novos do 5.0 (casco, escudo, local, contrato)
 function pct(v){ const n = num(v); if (n===null) return null; return fmt(n<=1.0001 ? n*100 : n)+'%'; }
@@ -973,11 +989,40 @@ function conectar(){
   es.onerror = () => { $('dot').classList.remove('on'); $('nave').textContent='painel desconectado — tentando…'; };
 }
 // ---------- ações
-let aceitas = new Set();
+let aceitas = new Set(), teclasJogo = {};
+// a versão do jogo aceita a ação (ou há tecla para ela no perfil)? alvo(): a primeira que servir
+const disponivel = a => !!a && (aceitas.size ? aceitas.has(a) : !!teclasJogo[a]);
+const alvo = (...l) => l.find(disponivel);
+async function lerAcoes(){
+  const r = await fetch('/api/acoes?t='+encodeURIComponent(T)); if (!r.ok) return null;
+  const d = await r.json(); aceitas = new Set((d.jogo||[]).map(a=>a.action_name)); teclasJogo = d.teclas || {}; return d;
+}
+// indicador: vira botão quando existe comando para ligar e desligar aquilo
+const indic = (cls, txt, ...acoes) => { const a = alvo(...acoes);
+  return a ? `<button type="button" class="${cls} clic${armado(a)?' arm':''}" data-ind="${a}">${armado(a)?'toque de novo':txt}</button>` : cls==='vlr' ? txt : `<span class="${cls}">${txt}</span>`; };
+// desligar a energia geral deixa a nave parada: pede dois toques, em qualquer indicador
+const armadoEm = {};
+const armado = a => Date.now() - (armadoEm[a]||0) < 3000;
+async function comandar(a){
+  const e = estadoAcoes(ultimoQ)[a];
+  if (a==='v_power_toggle' && e && e.on && !armado(a)){ armadoEm[a]=Date.now(); return {ok:false, texto:'toque de novo para desligar'}; }
+  delete armadoEm[a];
+  return enviarAcao(a, false);
+}
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button[data-ind]'); if (!b) return;
+  const r = await comandar(b.dataset.ind); toast(r.texto);
+});
+async function enviarAcao(a, confirmar){
+  let r, d={};
+  try { r = await fetch('/api/acao',{method:'POST',headers:{'Content-Type':'application/json','X-Token':T},body:JSON.stringify({acao:a,confirmar})}); d = await r.json().catch(()=>({})); }
+  catch(err){ ultimo(a,'sem resposta do app ('+err.message+')'); return {ok:false, texto:'sem resposta do app'}; }
+  ultimo(a, d.status==='OK' && d.via==='teclado' ? `apertou ${d.tecla}${d.segurou_s>=0.3?' (segurou '+fmt(d.segurou_s,1)+' s)':''}` : (d.status||('HTTP '+r.status)) + (d.detalhe?' · '+d.detalhe:''));
+  const s = String(d.status||r.status).replace(/^.*STATUS_/,'');
+  return {ok: s==='OK', texto: ({OK:'✓ ok',FILTERED:'bloqueado agora',MAP_INACTIVE:'indisponível nesta posição (sentado/a pé)',RATE_LIMITED:'muitos toques seguidos, espere um pouco',DESCONHECIDA:'esta versão do jogo não tem esse comando',FAILED:'falhou',JOGO_DESCONECTADO:'jogo desconectado',JOGO_FORA_DE_FOCO:'deixe o jogo em primeiro plano no PC',SEM_TECLA:'ação sem tecla no seu perfil',SEM_SUPORTE:'o jogo não aceita comandos externos nesta versão'})[s] || s};
+}
 async function carregarAcoes(){
-  const r = await fetch('/api/acoes?t='+encodeURIComponent(T)); if (r.status===401){ $('listaacoes').textContent='Link sem token válido. Use o link exibido no terminal.'; return; }
-  const d = await r.json();
-  aceitas = new Set((d.jogo||[]).map(a=>a.action_name));
+  const d = await lerAcoes(); if (!d){ $('listaacoes').textContent='Link sem token válido. Use o link exibido no terminal.'; return; }
   const teclas = d.teclas || {}, temTeclas = Object.keys(teclas).length > 0;
   const perig = new Set(d.catalogo.perigosas);
   const conhecidas = new Set();
@@ -1030,10 +1075,19 @@ function estadoAcoes(q){
   if ('shield_generators' in pw) e('_shields', pw.shield_generators);
   if ('engines' in pw) e('_thrusters', pw.engines);
   if ('weapons' in pw) e('_weapons', pw.weapons);
+  // modos e ajustes
+  const mm = String(get(vs,'master_mode.mode')||''), ativo = on => ({on, txt: on?'ativo':''});
+  if (mm && !/UNSPECIFIED/.test(mm)){ r.v_master_mode_set_scm=ativo(/SCM/.test(mm)); r.v_master_mode_set_nav=ativo(/NAVIGATION/.test(mm)); r.v_master_mode_set_stealth=ativo(/STEALTH/.test(mm)); }
+  const op = String(get(q,'actor.state.operator_mode')||'');
+  if (op && !/UNSPECIFIED/.test(op)) for (const [a,m] of [['flight','FLIGHT'],['guns','COMBAT'],['scan','SCANNING'],['quantum','QUANTUM_NAVIGATION'],['mining','MINING'],['salvage','SALVAGE'],['refuel','REFUEL']]) r['v_set_'+a+'_mode']=ativo(op.endsWith('_MODE_'+m));
+  const qs = String(get(vs,'quantum_travel.state')||'').replace('QUANTUM_TRAVEL_STATE_','');
+  if (/ALIGNING|TRAVELING|COOLDOWN|IDLE|OFF/.test(qs)) r.v_toggle_qdrive_engagement={on:/ALIGNING|TRAVELING/.test(qs), txt:({ALIGNING:'alinhando',TRAVELING:'viajando',COOLDOWN:'esfriando',IDLE:'pronto',OFF:'desligado'})[qs]};
+  for (const [k,a] of Object.entries(ACAO_IFCS)) if (!r[a] && at(k)!==undefined) r[a]=lig(at(k));
+  for (const [k,a] of Object.entries(ACAO_ARMA)){ const v=get(q,'weapons.settings.'+k); if (v!==undefined) r[a]=lig(v); }
   // portas
   const po=String(pt.open_state||''), pl=String(pt.lock_state||'');
   if (/OPENED|CLOSED/.test(po)){ const ab=/OPENED/.test(po); const t=ab?'abertas':'fechadas'; r.v_toggle_all_doors={on:ab,txt:t}; r.v_open_all_doors={on:ab,txt:t}; r.v_close_all_doors={on:!ab,txt:t}; }
-  if (/LOCKED/.test(pl)){ const tv=!/UNLOCKED/.test(pl); const t=tv?'trancadas':'destrancadas'; r.v_lock_all_doors={on:tv,txt:t}; r.v_unlock_all_doors={on:!tv,txt:t}; }
+  if (/LOCKED/.test(pl)){ const tv=!/UNLOCKED/.test(pl); const t=tv?'trancadas':'destrancadas'; r.v_lock_all_doors={on:tv,txt:t}; r.v_unlock_all_doors={on:!tv,txt:t}; r.v_toggle_all_doorlocks={on:tv,txt:t}; }
   return r;
 }
 function pintarAcoes(q){
@@ -1077,7 +1131,7 @@ async function telaCheia(){
   }
   marcarCheia(true);   // iPhone/iPad: ocupa a tela toda dentro do app
 }
-document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && cheia && !document.body.classList.contains('pseudo-cheia')) marcarCheia(false); });
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && cheia && !document.body.classList.contains('pseudo-cheia')){ marcarCheia(false); MFD.saiuDaTela(); } });
 $('listaacoes').addEventListener('click', ev => {
   const c = ev.target.closest('.ctxbar button[data-ctx]'); if (c){ ctxEscolha=c.dataset.ctx; try{localStorage.setItem('vg-ctx',ctxEscolha)}catch(e){} aplicarCtx(); return; }
   if (ev.target.closest('#telacheia')) telaCheia();
@@ -1092,14 +1146,9 @@ $('listaacoes').addEventListener('click', async ev => {
     if (!armados[a]){ armados[a]=true; b.classList.add('armado'); b.dataset.orig=b.innerHTML; b.textContent='TOQUE DE NOVO'; setTimeout(()=>{armados[a]=false;b.classList.remove('armado');b.innerHTML=b.dataset.orig;},3000); return; }
     confirmar = true; armados[a]=false; b.classList.remove('armado'); b.innerHTML=b.dataset.orig;
   }
-  let r, d={};
-  try { r = await fetch('/api/acao',{method:'POST',headers:{'Content-Type':'application/json','X-Token':T},body:JSON.stringify({acao:a,confirmar})}); d = await r.json().catch(()=>({})); }
-  catch(err){ ultimo(a,'sem resposta do app ('+err.message+')'); b.classList.add('falha'); setTimeout(()=>b.classList.remove('falha'),900); return; }
-  ultimo(a, d.status==='OK' && d.via==='teclado' ? `apertou ${d.tecla}${d.segurou_s>=0.3?' (segurou '+fmt(d.segurou_s,1)+' s)':''}` : (d.status||('HTTP '+r.status)) + (d.detalhe?' · '+d.detalhe:''));
-  const s = String(d.status||r.status).replace(/^.*STATUS_/,'');
-  const ok = s==='OK';
-  b.classList.add(ok?'ok':'falha'); setTimeout(()=>b.classList.remove('ok','falha'),900);
-  toast(({OK:'✓ ok',FILTERED:'bloqueado agora',MAP_INACTIVE:'indisponível nesta posição (sentado/a pé)',FAILED:'falhou',JOGO_DESCONECTADO:'jogo desconectado',JOGO_FORA_DE_FOCO:'deixe o jogo em primeiro plano no PC',SEM_TECLA:'ação sem tecla no seu perfil',SEM_SUPORTE:'o jogo não aceita comandos externos nesta versão'})[s] || s);
+  const r = await enviarAcao(a, confirmar);
+  b.classList.add(r.ok?'ok':'falha'); setTimeout(()=>b.classList.remove('ok','falha'),900);
+  toast(r.texto);
 });
 // ---------- pedidos de refino (anotados pelo jogador; o aviso do Game.log marca como pronto)
 const REFINARIAS = {
@@ -1222,12 +1271,16 @@ $('sq').addEventListener('change', ev => { const e = ev.target.closest('[data-sq
 $('sqligar').onclick = () => sqPost({ligado: !$('sqligar').classList.contains('sel')});
 $('sqtestar').onclick = () => sqPost({testar: true});
 // ---------- abas
+</script>
+<script src="mfd.js"></script>
+<script>
 document.querySelectorAll('#abas button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#abas button').forEach(x=>x.classList.toggle('sel', x===b));
-  for (const id of ['painel','scanner','acoes','voz','mapa','jogadores','minerios','refino','bruto']) $(id).classList.toggle('oculto', id!==b.dataset.aba);
+  for (const id of ['painel','mfd','scanner','acoes','voz','mapa','jogadores','minerios','refino','bruto']) $(id).classList.toggle('oculto', id!==b.dataset.aba);
   $('alertas').classList.toggle('oculto', b.dataset.aba!=='painel');
   document.body.classList.toggle('modo-acoes', b.dataset.aba==='acoes');
-  if (b.dataset.aba!=='acoes' && cheia) telaCheia();
+  if (!['acoes','mfd'].includes(b.dataset.aba) && cheia) telaCheia();
+  if (b.dataset.aba==='mfd') MFD.abrir(); else MFD.fechar();
   if (b.dataset.aba==='acoes') carregarAcoes();
   if (b.dataset.aba==='mapa') abrirMapa();
   clearInterval(jogTimer); if (b.dataset.aba==='jogadores'){ jogCarregar(); jogTimer=setInterval(jogCarregar,10000); }
@@ -1237,7 +1290,7 @@ document.querySelectorAll('#abas button').forEach(b => b.onclick = () => {
   clearInterval(sqTimer); if (b.dataset.aba==='mapa') sqTimer=setInterval(sqGet,250);
   if (b.dataset.aba==='refino'){ refGet(); refPintar(); }
 });
-if (['scanner','acoes','voz','mapa','jogadores','minerios','refino'].includes(P.get('aba'))) document.querySelector(`#abas button[data-aba=${P.get('aba')}]`).click();
+if (['mfd','scanner','acoes','voz','mapa','jogadores','minerios','refino'].includes(P.get('aba'))) document.querySelector(`#abas button[data-aba=${P.get('aba')}]`).click();
 conectar();
 scGet(); setInterval(scGet, 1200);
 </script>

@@ -74,6 +74,11 @@ def _autoconfigurar(i: jogo.Instalacao) -> bool:
                     print("Não consegui gravar o user.cfg. Veja o LEIAME para fazer à mão.")
             else:
                 print("Permissão negada. Veja o LEIAME para adicionar as linhas à mão.")
+    else:
+        try:                                  # só os extras (ping e FPS): sem pedir permissão de administrador
+            jogo.aplicar_cfg(i.user_cfg)
+        except OSError:
+            pass
     if not jogo.ambiente_ok():
         try:
             jogo.ligar_ambiente()

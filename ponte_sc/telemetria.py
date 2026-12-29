@@ -113,6 +113,7 @@ class Telemetria:
         self._trava = threading.Lock()
         self._quadro: dict | None = None
         self._quadro_em = 0.0
+        self._contrato: tuple = (None, None)   # (revisão, detalhes) do contrato rastreado
         self._versao = 0                    # sobe a cada quadro novo
         self.eventos: list[tuple[float, str]] = []
         self.conectado = False
@@ -134,6 +135,16 @@ class Telemetria:
         with self._trava:
             return self._quadro, self._quadro_em, self._versao
 
+    def _completar_contrato(self, q: dict) -> None:
+        """O jogo manda os detalhes do contrato uma vez por mudança; os quadros seguintes trazem só a revisão."""
+        c = ((q.get("actor") or {}).get("state") or {}).get("tracked_contract")
+        if not c:
+            return
+        if c.get("details"):
+            self._contrato = (c.get("revision"), c["details"])
+        elif c.get("revision") == self._contrato[0] and self._contrato[1]:
+            c["details"] = self._contrato[1]
+
     def _meta(self):
         s = self._senha()
         return (("authorization", f"Bearer {s}"),) if s else None
@@ -154,6 +165,7 @@ class Telemetria:
                     if self._parar.is_set():
                         break
                     q = _para_dict(msg)
+                    self._completar_contrato(q)
                     evs = [e.get("type") for e in (q.get("events") or {}).get("events", [])
                            if isinstance(e, dict) and e.get("type")]
                     agora = time.time()

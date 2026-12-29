@@ -33,6 +33,8 @@
   #alertas{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}
   .alerta{padding:6px 12px;border:1px solid var(--wa);color:var(--wa);background:rgb(var(--wac) / .08);font-size:12px;letter-spacing:.08em;text-transform:uppercase;animation:pisca 1.6s ease-in-out infinite}
   .alerta.refino{border-color:var(--ok);color:var(--ok);background:rgb(var(--okc) / .08)}
+  #alertas .alerta.critico{flex-basis:100%;text-align:center;font-size:22px!important;font-weight:700;padding:12px;border:2px solid var(--er);color:#fff;background:rgb(var(--erc) / .5);animation-duration:.8s}
+  #alertas .alerta.critico small{display:block;font-size:14px;font-weight:400;letter-spacing:.04em;text-transform:none}
   .alerta.grave{border-color:var(--er);color:#ffd0d4;background:rgb(var(--erc) / .16)}
   @keyframes pisca{50%{opacity:.55}}
   @media (prefers-reduced-motion:reduce){.alerta{animation:none}}
@@ -281,6 +283,30 @@
   .refped .acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.refped .acoes button{padding:5px 10px;font-size:12px}
   .refped .acoes button.x{border-color:var(--linha);color:var(--mu)}
   .refbarra{height:5px;background:rgb(var(--wac) / .15)}.refbarra i{display:block;height:100%;background:var(--wa)}
+  /* ----- corpo ferido, naves destruídas e avisos do jogo */
+  .corpo{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1.5fr);gap:14px;align-items:center}
+  .corpo svg{width:100%;max-height:360px}
+  .ferido .corpo svg{max-height:480px}
+  .cpf{fill:var(--holo);opacity:.3}.cpv{fill:var(--holo)}
+  .cpl{stroke:var(--holo);stroke-width:2;stroke-dasharray:3 7}
+  .cpsvg text{fill:var(--mu)!important;font-size:26px!important;text-anchor:middle}
+  .cp{animation:fere 2.2s ease-in-out infinite}
+  .cp.g3 rect{fill:var(--wa)}.cp.g2 rect{fill:#ff8a3d}.cp.g1 rect{fill:#ff3344}
+  .cp.g3{filter:drop-shadow(0 0 7px var(--wa))}.cp.g2{filter:drop-shadow(0 0 9px #ff8a3d)}.cp.g1{filter:drop-shadow(0 0 12px #ff3344)}
+  .cp.al{animation:none;filter:none;opacity:.22}
+  @keyframes fere{50%{opacity:.72}}
+  @media (prefers-reduced-motion:reduce){.cp{animation:none}}
+  .fer{border-left:4px solid var(--wa);padding:4px 0 4px 10px;margin-bottom:8px}
+  .fer.g2{border-color:#ff8a3d}.fer.g1{border-color:var(--er)}.fer.al{border-left-style:dotted}.fer.nota{border-color:var(--holo2)}
+  .fer b,.fer small{display:block}.fer small{color:var(--mu)}
+  .fer button,.filtros button,.corpopes button{background:none;border:1px solid var(--linha);color:var(--holo);padding:5px 10px;margin-top:5px;font:12px inherit;font-family:inherit;cursor:pointer}
+  .filtros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .filtros button{margin:0;color:var(--mu)}.filtros button.sel{color:var(--holo);border-color:var(--holo2)}
+  .avl{max-height:340px;overflow:auto}
+  .linha b .neg{color:var(--er)}
+  .avl .linha b{font-weight:400;text-align:right;overflow-wrap:anywhere;min-width:0}
+  .ctr{border:1px solid var(--linha);padding:8px 10px;margin-bottom:10px}.ctr small{display:block;color:var(--mu)}
+  .avcfg label{display:block;padding:4px 0}
   /* ----- aviso de saída do quantum */
   #sq [hidden]{display:none!important}
   .sqplaca{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border:1px solid var(--linha);padding:12px 14px;margin-top:12px}
@@ -347,7 +373,13 @@
     <div class="aneis" id="aneis"></div>
     <div id="jogador" style="margin-top:8px"></div>
     <div class="sub">Ambiente</div><div id="ambiente"></div>
+    <details class="scdet avcfg" id="avcfg"><summary>Aviso de vida caindo</summary>
+      <label><input type="checkbox" data-av="voz"> Voz</label>
+      <label><input type="checkbox" data-av="som"> Bipe</label>
+      <label><input type="checkbox" data-av="tela"> Texto na tela do jogo</label>
+      <button class="onchip" id="avtestar">Testar</button></details>
   </section>
+  <section class="holo" id="corpo" hidden><h2>Ferimentos <small id="corposub"></small></h2><div id="corpoc"></div></section>
   <section class="holo" id="party" hidden><h2>Party <small id="pyqtd"></small></h2><div id="pylista"></div></section>
   <section class="holo"><h2>Sessão <small>desde que o app viu o jogo</small></h2>
     <div class="grandes" id="sessao_g"></div><div id="sessao_l" style="margin-top:8px"></div>
@@ -355,8 +387,10 @@
   <section class="holo sig"><h2>Mineração <small>Scanner</small></h2><div id="assin" class="vazio">carregando…</div></section>
   <section class="holo"><h2>Local e viagem <small>Game.log</small></h2><div id="viagem"></div></section>
   <section class="holo log"><h2>Onde estive <small>Game.log</small></h2><div id="ondeestive" class="vazio">nenhum local ainda</div></section>
-  <section class="holo log"><h2>Missões e avisos <small>Game.log</small></h2><div id="missoes" class="vazio">nenhuma</div></section>
-  <section class="holo"><h2>Servidor <small>Game.log</small></h2><div id="servidor" class="vazio">lendo o Game.log…</div></section>
+  <section class="holo log" id="naves" hidden><h2>Naves destruídas <small id="navesub"></small></h2><div id="naveslista" class="avl"></div></section>
+  <section class="holo log"><h2>Missões e avisos</h2><div id="contrato"></div>
+    <div class="filtros" id="avfiltros"></div><div id="missoes" class="avl vazio">nenhuma</div></section>
+  <section class="holo"><h2>Servidor e desempenho</h2><div id="rede"></div><div id="servidor" class="vazio">lendo o Game.log…</div></section>
   <section class="holo log"><h2>Eventos</h2><div id="eventos" class="vazio">nenhum</div></section>
 </main>
 <main id="acoes" class="oculto"><section class="holo acoes"><div id="listaacoes" class="vazio">carregando…</div></section></main>
@@ -602,7 +636,6 @@ function render(e){
     ['Onde', local5(st.location)],
     ['Jurisdição', st.location && st.location.jurisdiction ? esc(st.location.jurisdiction.display_name||'') + (st.location.armistice_zone?' · armistício':'') : null],
     ['CrimeStat', num(st.crime_stat) ? '<span class="neg">'+fmt(num(st.crime_stat))+'</span>' : null],
-    ['Contrato', contrato5(st.tracked_contract)],
     ['Batimentos', num(vit.heart_rate) ? fmt(num(vit.heart_rate))+' bpm' : null],
     ['Temp. corporal', temp ? fmt(temp,1)+' °C' : null],
     ['Intoxicação', num(vit.intoxication_level) ? fmt(num(vit.intoxication_level)) : null],
@@ -630,7 +663,12 @@ function render(e){
   const evs = e.eventos_t || (e.eventos||[]).map(x=>[null,x]);
   $('eventos').innerHTML = evs.slice().reverse().map(([t,x])=>{ const k=String(x).replace(/^.*EVENT_TYPE_/,''); return `<div class="linha"><span>${t?hhmm(t):''}</span><b style="font-weight:400">${EVENTOS[k]||limpa(k)}</b></div>`; }).join('') || 'nenhum';
   $('eventos').classList.toggle('vazio', !evs.length);
-  renderLog(e.log);
+  renderLog(e.log, st.location);
+  renderRede(e.conectado ? get(q,'game.debug') : null, e.conectado);
+  nivelVida = e.conectado ? frac(vit.health) : null;
+  renderCorpo(e.log, e.conectado && !temNave, e.vida);
+  renderVida(e.vida);
+  const ct = contrato5(st.tracked_contract); pintarHtml($('contrato'), ct ? `<div class="ctr">${ct}</div>` : '');
   renderParty(ultimaParty = e.log && e.log.party);
   atualizarTrilha(e.log);
   alertas(e, temNave, ins, vit, amb, an);
@@ -642,7 +680,9 @@ function local5(l){ const h = l && l.hierarchy; if (!h || !h.length) return null
 function contrato5(c){ const d = c && c.details; if (!d || !d.title) return null;
   const obj = d.current_objective && d.current_objective.text ? ' · '+esc(d.current_objective.text) : '';
   const n = num(d.objectives_total) ? ` (${num(d.objectives_completed)||0}/${num(d.objectives_total)})` : '';
-  return esc(d.title)+n+obj; }
+  const f = contratoFalta(d);
+  return `<b>${esc(d.title)}</b>${n}${obj}${d.giver_name || f !== null ? `<small>${[d.giver_name ? 'de '+esc(d.giver_name) : '', f===null ? '' : f > 0 ? 'faltam '+(f < 60 ? 'menos de 1 min' : dur(f)) : 'prazo esgotado'].filter(Boolean).join(' · ')}</small>` : ''}`; }
+function contratoFalta(d){ const f = num(d && d.ends_at_unix_ms); return f ? (f - (num(get(ultimoQ,'header.game_time_unix_ms')) || Date.now()))/1000 : null; }
 // ---------- senha da telemetria (5.0+)
 $('senhabox').addEventListener('submit', async ev => {
   ev.preventDefault();
@@ -659,7 +699,8 @@ function alertas(e, temNave, ins, vit, amb, an){
   if (e.conectado){
     const o2 = frac(vit.oxygen), hp = frac(vit.health);
     if (o2!==null && o2 < .25) a.push(['grave','Oxigênio baixo: '+fmt(o2*100)+'%']);
-    if (hp!==null && hp < .5) a.push([hp<.25?'grave':'', 'Saúde em '+fmt(hp*100)+'%']);
+    const vd = e.vida && e.vida.tipo; // a vida caindo já tem o aviso grande
+    if (!vd && hp!==null && hp < .5) a.push([hp<.25?'grave':'', 'Saúde em '+fmt(hp*100)+'%']);
     if (amb.breathable_atmosphere===false && /ON_FOOT|EVA/.test(String(get(ultimoQ,'actor.state.locomotion')||''))) a.push(['','Ar não respirável: capacete fechado!']);
     if (num(amb.ambient_radiation_rate) > 0) a.push(['','Radiação no ambiente']);
     if (temNave){
@@ -671,8 +712,11 @@ function alertas(e, temNave, ins, vit, amb, an){
       for (const k of Object.keys(NOMES_ALERTA)) if (String(an[k]||'').includes('MAJOR')) a.push(['grave','Alerta: '+NOMES_ALERTA[k]]);
     }
   }
+  const ctd = get(ultimoQ,'actor.state.tracked_contract.details'), ctf = e.conectado && ctd ? contratoFalta(ctd) : null;
+  if (ctf !== null && ctf > 0 && ctf < 300) a.push(['','Contrato acaba em '+(ctf < 60 ? 'menos de 1 min' : dur(ctf))+': '+ctd.title]);
   for (const x of REF) if (refEstado(x)==='ok') a.push(['refino','Refino pronto: '+x.estacao+(x.minerio?' · '+x.minerio:'')]);
-  $('alertas').innerHTML = a.map(([c,t])=>`<div class="alerta ${c}">${esc(t)}</div>`).join('');
+  const v = e.vida || {};
+  $('alertas').innerHTML = (v.tipo ? `<div class="alerta critico" role="alert">${esc(v.titulo)}<small>${esc(v.texto)}${zeraEm(v)}</small></div>` : '') + a.map(([c,t])=>`<div class="alerta ${c}">${esc(t)}</div>`).join('');
 }
 // ---------- party (avisos do Game.log; o jogo não manda a lista, só quem entra, sai ou vira líder)
 const PY_EV = {entrou:n=>n+' entrou',saiu:n=>n+' saiu',lider:n=>n+' virou líder',caiu:n=>n+' caiu do servidor',voltou:n=>n+' conectou',fim:()=>'a party acabou'};
@@ -700,11 +744,83 @@ $('pymini').addEventListener('click', () => { document.querySelector('#abas butt
 let ultimaParty = null;
 // ---------- Game.log (sessão, servidor, local, quantum, missões)
 const RESULT_CLS = {'Concluída':'on','Abandonada':'minor','Falhou':'major'};
-function renderLog(g){
+// ferimentos: corpo em holograma, de frente (imagens em corpo/, uma por parte, usadas como máscara da cor)
+const PARTE = {cabeca:'Cabeça',torso:'Torso',braco_e:'Braço esquerdo',braco_d:'Braço direito',perna_e:'Perna esquerda',perna_d:'Perna direita'};
+const GRAVE = {1:'Grave',2:'Moderado',3:'Leve'}, CAMA = {1:'cama médica nível 1',2:'cama médica nível 2 ou 1',3:'qualquer cama médica'};
+const CW = 400, CH = 1024;
+function corpoSvg(f, attr='', id='c'){
+  const masc = n => `<mask id="${id}-${n}" maskUnits="userSpaceOnUse" x="0" y="0" width="${CW}" height="${CH}"><image href="corpo/${n}.webp" width="${CW}" height="${CH}"/></mask>`;
+  // cada parte é pintada separada: a sã com a cor do tema, a ferida só com a cor da gravidade
+  const todas = Object.keys(PARTE), pinta = (cls, n) => `<g mask="url(#${id}-${n})"><rect class="${cls}" width="${CW}" height="${CH}"/></g>`, sas = todas.filter(k => !f[k] || f[k].aliviado);
+  return `<svg viewBox="0 0 ${CW} ${CH}" ${attr} class="cpsvg" role="img" aria-label="${Object.keys(f).map(k=>PARTE[k]+': '+GRAVE[f[k].nivel]).join(', ')}"><defs>${todas.map(masc).join('')}</defs>
+    ${sas.map(k => pinta('cpf',k)+pinta('cpv',k)).join('')}<line class="cpl" x1="20" x2="${CW-20}"/>
+    ${Object.keys(f).map(k => `<g class="cp g${f[k].nivel}${f[k].aliviado?' al':''}">${pinta('',k)}</g>`).join('')}
+    <text x="22" y="590">D</text><text x="378" y="590">E</text></svg>`; }
+// a parte acesa do holograma sobe e desce com a vida
+let nivelVida = null;
+function nivelCorpo(el){ const s = el.querySelector('.cpsvg'); if (!s) return;
+  const y = Math.round(CH*(nivelVida===null ? 0 : (1-nivelVida)*.98)), l = s.querySelector('.cpl');
+  if (l.getAttribute('y1') !== String(y)){ s.querySelectorAll('.cpv').forEach(r => { r.setAttribute('y', y); r.setAttribute('height', CH-y); }); l.setAttribute('y1', y); l.setAttribute('y2', y); l.style.opacity = y > 8 && y < CH-30 ? 1 : 0; } }
+const zeraEm = v => v.zera_s && v.zera_s < 600 && v.tipo !== 'caido' ? ` · nesse ritmo acaba em ${v.zera_s < 60 ? fmt(Math.max(1,v.zera_s))+' s' : dur(v.zera_s)}` : '';
+const textoVida = v => v.titulo + zeraEm(v);
+const PARALISIA = {bracos:'Braços',pernas:'Pernas'};
+function renderCorpo(g, ape, v){
+  const av = get(g||{},'avisos') || {}, f = av.ferimentos || {}, ks = Object.keys(f).sort((a,b) => f[a].nivel-f[b].nivel);
+  $('corpo').hidden = !ks.length; $('painel').classList.toggle('ferido', !!ks.length && ape);
+  if (!ks.length) return;
+  const sub = nivelVida===null ? '' : `vida em ${fmt(nivelVida*100)}%${v && v.subindo ? ', recuperando' : ''}`;
+  if ($('corposub').textContent !== sub) $('corposub').textContent = sub;
+  const rm = av.remedio, rec = rm && Date.now()-new Date(rm.hora) < 1200000;
+  pintarHtml($('corpoc'), `<div class="corpo">${corpoSvg(f)}<div>${ks.map(k => { const x = f[k], n = GRAVE[x.nivel].toLowerCase();
+      return `<div class="fer g${x.nivel}${x.aliviado?' al':''}"><b>${PARTE[k]}: ${n}${x.aliviado?', aliviado':''}</b><small>${x.aliviado ? 'Vida cheia, mas só sara em ' : 'Trata em '}${CAMA[x.nivel]} · desde ${hhmm(x.hora)}</small><button data-curado="${k}">Já tratei</button></div>`; }).join('')}
+    ${Object.keys(av.paralisia||{}).map(k => `<div class="fer nota"><b>${PARALISIA[k]} com paralisia parcial</b><small>OpioPen (Roxaphen) devolve o movimento por um tempo</small></div>`).join('')}
+    ${rec ? `<div class="fer nota"><b>${esc(rm.nome)}</b><small>na mão às ${hhmm(rm.hora)}</small></div>` : ''}
+    ${ks.length > 1 ? '<div class="corpopes"><button data-curado="tudo">Tratei tudo</button></div>' : ''}</div></div>`);
+  nivelCorpo($('corpoc'));
+}
+$('corpoc').addEventListener('click', async ev => { const b = ev.target.closest('[data-curado]'); if (!b) return; dedo = 0;
+  try { const d = await jogApi('/api/ferimentos', {curado: b.dataset.curado}); if (d.erro) toast(d.erro); else b.disabled = true; } catch(e){ toast('sem resposta do app'); } });
+function renderVida(v){ if (v) document.querySelectorAll('[data-av]').forEach(x => { if (x !== document.activeElement) x.checked = !!v.cfg[x.dataset.av]; }); }
+$('avcfg').addEventListener('change', ev => { const x = ev.target.closest('[data-av]'); if (x){ jogApi('/api/alerta-vida', {[x.dataset.av]: x.checked}).catch(()=>toast('sem resposta do app')); x.blur(); } });
+$('avtestar').onclick = () => jogApi('/api/alerta-vida', {testar: true}).catch(()=>toast('sem resposta do app'));
+// ping, FPS e servidor: só vêm com server.game.telemetry.debug.displayinfo ligado no user.cfg
+function renderRede(d, conectado){
+  if (!d){ pintarHtml($('rede'), conectado ? '<div class="vazio">Ping e FPS aparecem depois de fechar e abrir o jogo com o app já instalado.</div>' : ''); return; }
+  const n = d.network, s = d.server, v = d.vram, cor = (x, ruim, pessimo, t) => `<span style="color:${x >= pessimo ? 'var(--er)' : x >= ruim ? 'var(--wa)' : 'var(--ok)'}">${t}</span>`;
+  linhas($('rede'), [
+    ['Ping', n ? cor(num(n.ping_ms)||0, 120, 250, fmt(num(n.ping_ms)||0)+' ms') : null],
+    ['Perda de pacotes', n ? cor(num(n.packet_loss_percent)||0, 1, 5, fmt(num(n.packet_loss_percent)||0,1)+' %') : null],
+    ['FPS do servidor', s ? cor(-(num(s.fps)||0), -20, -10, fmt(num(s.fps)||0)) : null],
+    ['Seu FPS', num(d.fps) ? fmt(num(d.fps)) : null],
+    ['Memória de vídeo', v ? fmt((num(v.used_mb)||0)/1024,1)+' de '+fmt((num(v.budget_mb)||0)/1024,1)+' GB' : null],
+  ]);
+}
+// avisos do jogo por assunto
+const AVF = {tudo:['Principais',t=>t!=='zona'&&t!=='nave'],contrato:['Contratos',t=>t==='contrato'],dinheiro:['Dinheiro',t=>t==='dinheiro'||t==='blueprint'],crime:['Crimes',t=>t==='crime'],lugar:['Hangar e zonas',t=>['hangar','zona','nave','quantum'].includes(t)]};
+let avf = 'tudo', ultimoLog = null, ultimoLocal = null;
+$('avfiltros').innerHTML = Object.entries(AVF).map(([k,[r]]) => `<button data-avf="${k}" class="${k===avf?'sel':''}">${r}</button>`).join('');
+$('avfiltros').addEventListener('click', ev => { const b = ev.target.closest('[data-avf]'); if (!b) return; avf = b.dataset.avf; dedo = 0;
+  document.querySelectorAll('[data-avf]').forEach(x => x.classList.toggle('sel', x===b)); if (ultimoLog) renderLog(ultimoLog, ultimoLocal); });
+function renderAvisos(g){
+  const av = g.avisos || {}, l = (av.feed||[]).map(x => [x.hora, x.tipo, x.tipo==='crime' ? `<span class="neg">${esc(x.txt)}</span>` : esc(x.txt)]);
+  for (const m of g.missoes||[]) l.push([m.hora,'contrato',`${esc(m.titulo || 'Contrato')} <span class="chip ${RESULT_CLS[m.resultado]||''}">${esc(m.resultado)}</span>`]);
+  for (const x of g.compras||[]) l.push([x.hora,'dinheiro',`Compra: ${x.qtd}× ${esc(x.item)}, ${fmt(x.preco)} aUEC`]);
+  const h = l.filter(x => AVF[avf][1](x[1])).sort((a,b) => a[0] < b[0] ? 1 : -1).slice(0, avf==='tudo' ? 12 : 40);
+  const tot = [av.auec ? 'Prêmios: '+fmt(av.auec)+' aUEC' : '', av.crimes ? 'Crimes: '+av.crimes : ''].filter(Boolean).join(' · ');
+  $('missoes').classList.toggle('vazio', !h.length);
+  pintarHtml($('missoes'), (tot ? `<div class="linha"><span>${tot}</span></div>` : '') + h.map(x => `<div class="linha"><span>${hhmm(x[0])}</span><b>${x[2]}</b></div>`).join('') || 'nenhum aviso deste tipo');
+  const nv = av.naves || []; $('naves').hidden = !nv.length;
+  $('navesub').textContent = [av.abates ? av.abates+' por você' : '', av.perdas ? av.perdas+(av.perdas>1?' suas':' sua') : ''].filter(Boolean).join(' · ');
+  pintarHtml($('naveslista'), nv.slice(0,12).map(x => `<div class="linha"><span>${hhmm(x.hora)}</span><b>${x.minha ? '<span class="neg">Sua nave: </span>' : ''}${esc(x.nave)}${x.npc ? ' (NPC)' : ''}<br><small style="color:var(--mu)">${
+    esc(x.eu && x.minha ? x.motivo+' (você)' : x.eu && x.combate ? 'destruída por você' : x.motivo + (x.quem && !x.eu ? ', por '+x.quem : ''))}</small></b></div>`).join(''));
+}
+function renderLog(g, loc){
+  ultimoLog = g; ultimoLocal = loc;
   if (!g){ $('servidor').innerHTML='<div class="vazio">Game.log não encontrado</div>'; return; }
   $('servidor').classList.remove('vazio');
   const s=g.sessao||{}, c=g.conta||{}, sv=g.servidor||{}, l=g.local||{}, n=g.nave||{}, q=g.quantum||{};
-  $('onde').textContent = [l.nome ? String(l.nome).replace(/_/g,' ') : '', sv.shard||''].filter(Boolean).join(' · ');
+  const aqui = get(loc||{},'hierarchy');
+  $('onde').textContent = [aqui && aqui.length ? aqui.map(x=>x.display_name||x.id).filter(Boolean).slice(-2).join(' · ') : l.nome ? String(l.nome).replace(/_/g,' ') : '', sv.shard||''].filter(Boolean).join(' · ');
   linhas($('servidor'), [
     ['Versão', s.versao], ['Build', s.build], ['Branch', s.branch],
     ['Handle', c.handle && esc(c.handle)], ['Shard', sv.shard && esc(sv.shard)],
@@ -717,15 +833,11 @@ function renderLog(g){
     ['Local', nomeLocal(l.nome) || (l.id? 'id '+l.id : null)],
     ['Desde', hhmm(l.desde)],
     ['Nave (log)', n.atual ? esc(n.atual) : (n.ultima? esc(n.ultima)+' (última)' : null)],
-    ['Quantum', q.em_viagem ? 'EM VIAGEM → '+(nomeLocal(q.destino)||'?') : (q.ultimo_destino ? 'último: '+nomeLocal(q.ultimo_destino)+(q.ultimo_salto_s!=null? ' · '+fmt(q.ultimo_salto_s,1)+' s':'') : null)],
+    ['Quantum', q.em_viagem && nomeLocal(q.destino) ? (/TRAVELING/.test(String(get(ultimoQ,'vehicle.state.quantum_travel.state')||'')) ? 'em viagem → ' : 'destino: ')+nomeLocal(q.destino) : (q.ultimo_destino ? 'último: '+nomeLocal(q.ultimo_destino)+(q.ultimo_salto_s!=null? ' · '+fmt(q.ultimo_salto_s,1)+' s':'') : null)],
     ['Saltos na sessão', q.saltos || null],
     ['Pedidos de seguro', (g.seguro||{}).pedidos || null],
   ]);
-  const ms = (g.missoes||[]).slice(0,5).map(m=>`<div class="linha"><span>${hhmm(m.hora)} ${esc(m.motivo)}</span><b><span class="chip ${RESULT_CLS[m.resultado]||''}">${m.resultado}</span></b></div>`).join('');
-  const hs = (g.notificacoes||[]).slice(0,5).map(x=>`<div class="linha"><span>${hhmm(x.hora)}</span><b style="font-weight:400;text-align:right">${esc(x.texto)}</b></div>`).join('');
-  const cs = (g.compras||[]).slice(0,3).map(x=>`<div class="linha"><span>${hhmm(x.hora)} ${x.qtd}× ${esc(x.item)}</span><b>${fmt(x.preco)} aUEC</b></div>`).join('');
-  $('missoes').innerHTML = (ms+hs+cs) || 'nenhuma';
-  $('missoes').classList.toggle('vazio', !(ms+hs+cs));
+  renderAvisos(g);
 }
 // ---------- lugares citados no Game.log (o jogo não informa coordenadas; o desenho do mapa fica em mapa3d/)
 const MAPA = {
@@ -760,8 +872,15 @@ function lugar(cod){
     if (resto && lua && !nome.toLowerCase().includes(lua.toLowerCase())) nome += ' · '+lua;
     return {sis:s,no,lua,nome};
   }
+  if ((m = c.match(/^(HUR|CRU|ARC|MIC)[ -]?L\d/i))) return {sis:'Stanton',no:RR[m[1].toUpperCase()],nome:c};
   const k=c.toLowerCase().replace(/[^a-z0-9]/g,'');
   for (const [ck,v] of Object.entries(CIDADES)) if (k.includes(ck)) return {sis:v[0],no:v[1],nome:bonito(c)};
+  // nome como aparece no jogo ("Daymar", "microTech"), que vem da telemetria
+  for (const [sis,d] of Object.entries(MAPA)) for (const no of Object.keys(d.nos)){
+    const L = ((d.luas||{})[no]||[]).find(x => k===x.toLowerCase());
+    if (L) return {sis,no,lua:L,nome:c};
+    if (k===no || k===d.nos[no].n.toLowerCase().replace(/ \(.*/,'').replace(/[^a-z0-9]/g,'')) return {sis,no,nome:c};
+  }
   return {sis:null,no:null,nome:bonito(c)};
 }
 function cap(s){ s=String(s).toLowerCase(); return s[0].toUpperCase()+s.slice(1); }

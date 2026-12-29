@@ -20,7 +20,7 @@ Integração direta na Ponte SC:
 
 Só usa a biblioteca padrão do Python. Padrões de linha baseados na documentação
 de PetitCastor/ocrx-plugins (MIT) — https://github.com/PetitCastor/ocrx-plugins
-Observação: desde a 4.6 o jogo não grava mais mortes (Actor Death), então não há killfeed.
+Observação: desde a 4.6 o jogo não grava mais mortes de pessoas (Actor Death). Naves destruídas ele grava (avisos.py).
 """
 
 from __future__ import annotations
@@ -58,6 +58,14 @@ except ImportError:
     except ImportError:
         Party = None
 
+try:
+    from .avisos import Avisos
+except ImportError:
+    try:
+        from avisos import Avisos
+    except ImportError:
+        Avisos = None
+
 CAMINHO_PADRAO = r"C:\Program Files\Roberts Space Industries\StarCitizen\LIVE\Game.log"
 PASTA_DADOS = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "PonteSC"
 ARQ_LOCAIS = PASTA_DADOS / "locais.json"
@@ -71,6 +79,8 @@ RE_BUILD = re.compile(r'BackupNameAttachment="\s*Build\((\d+)\)')
 RE_CABECALHO = re.compile(r"^(FileVersion|ProductVersion|Branch|Changelist|Host CPU|Executable|Built on)\s*:?\s*(.+)$")
 RE_HANDLE = re.compile(r"Handle\[([^\]]+)\]")
 RE_AUTENTICADO = re.compile(r"Fully authenticated : handle\[([^\]]+)\]")
+RE_SO_NUMERO = re.compile(r"(?:PartyMemberMarker_)?\d+$")      # destino que não é um nome de lugar
+RE_PERSONAGEM = re.compile(r"Character: .*\bgeid (\d+) .*\bname (\S+)")
 RE_JOIN = re.compile(r"address\[([^\]]*)\]\s*port\[(\d*)\]\s*shard\[([^\]]*)\]")
 RE_LOC_MUDANCA = re.compile(r"\bLocation \[(\d+)\] -> \[(\d+)\]")
 RE_LOC_NOME = re.compile(r"requested inventory for Location\[([^\]]+)\]")
@@ -90,7 +100,7 @@ REGIOES = {
     "eun": "Europa", "apse": "Ásia/Oceania", "apne": "Ásia", "sae": "América do Sul",
 }
 
-TRADUCAO_MISSAO = {"Complete": "Concluída", "Abandon": "Abandonada", "Fail": "Falhou"}
+TRADUCAO_MISSAO = {"Complete": "Concluída", "Abandon": "Abandonada", "Fail": "Falhou", "Deactivate": "Encerrada"}
 
 
 def _agora() -> str:
@@ -150,16 +160,19 @@ class GameLog:
         self._notifs = deque(maxlen=10)
         self._compras = deque(maxlen=10)
         self._locais = self._carregar_locais()
+        self._qt_nome = ("", 0.0)       # destino do salto pela telemetria (o log do 5.0 só tem o número)
         self._trilha, self._trilha_chaves = self._carregar_trilha()
         self._trilha_suja = False
         self._party = Party() if Party else None
+        self._avisos = Avisos() if Avisos else None
         self._aviso_aberto = None       # (hora, título) de um aviso que continua na linha seguinte
         self._parar = threading.Event()
 
     # --- trilha: locais, saltos quantum, onde deixou a nave e compras (para voltar depois)
     def _carregar_trilha(self):
         try:
-            lista = json.loads(ARQ_TRILHA.read_text(encoding="utf-8"))[-MAX_TRILHA:]
+            lista = [x for x in json.loads(ARQ_TRILHA.read_text(encoding="utf-8"))
+                     if not RE_SO_NUMERO.match(str(x.get("cod")))][-MAX_TRILHA:]   # até a 2.8.0 o número do destino entrava aqui
         except Exception:
             lista = []
         return deque(lista, maxlen=MAX_TRILHA), {(x.get("h"), x.get("tipo"), x.get("cod")) for x in lista}
@@ -192,6 +205,35 @@ class GameLog:
         except OSError:
             pass
 
+    # --- o que só a telemetria sabe (chamado pelo vigia.py)
+    def destino_quantum(self, nome: str, agora: float):
+        self._qt_nome = (nome, agora)
+        q = self._e["quantum"]
+        if q["em_viagem"]:
+            q["destino"] = nome
+
+    def morreu(self):
+        with self._trava:
+            if self._avisos:
+                self._avisos.morreu()
+
+    def ferido(self) -> bool:
+        with self._trava:
+            return bool(self._avisos and self._avisos._fer)
+
+    def sangrando(self, agora: float) -> bool:
+        return bool(self._avisos and self._avisos.sangrando(agora))
+
+    def vida_cheia(self, limite_voltou: bool):
+        with self._trava:
+            if self._avisos:
+                self._avisos.vida_cheia(limite_voltou)
+
+    def curar(self, parte: str | None):
+        with self._trava:
+            if self._avisos:
+                self._avisos.curar([parte] if parte else None)
+
     # --- outros jogadores citados nos avisos do HUD (o jogo não lista quem está perto)
     def _jogadores(self, ts, texto):
         if _jog is None:
@@ -221,11 +263,13 @@ class GameLog:
         with self._trava:
             e = copy.deepcopy(self._e)
             party = self._party.estado() if self._party else None
+            avisos = self._avisos.estado() if self._avisos else None
         e["missoes"] = list(self._missoes)[::-1]
         e["notificacoes"] = list(self._notifs)[::-1]
         e["compras"] = list(self._compras)[::-1]
         e["trilha"] = list(self._trilha)[::-1][:60]
         e["party"] = party
+        e["avisos"] = avisos
         return e
 
     def _nova_sessao(self):
@@ -233,6 +277,7 @@ class GameLog:
         self._e["arquivo"] = str(self.caminho)
         self._missoes.clear(); self._notifs.clear(); self._compras.clear()
         self._party = Party() if Party else None
+        self._avisos = Avisos() if Avisos else None
         self._aviso_aberto = None
 
     # --- interpreta uma linha; devolve True se mudou algo
@@ -248,7 +293,9 @@ class GameLog:
         if self._aviso_aberto:          # segunda linha do aviso
             aberto, self._aviso_aberto = self._aviso_aberto, None
             if not tag and (f := RE_NOTIF_FECHA.match(resto)):
-                return bool(self._party and self._party.aviso(aberto[1], f.group(1), aberto[0], e["conta"]["handle"]))
+                if self._party and self._party.aviso(aberto[1], f.group(1), aberto[0], e["conta"]["handle"]):
+                    return True
+                return bool(self._avisos and self._avisos.aviso(aberto[0], aberto[1], f.group(1), resto))
 
         # cabeçalho (linhas sem tag)
         if not tag:
@@ -277,6 +324,27 @@ class GameLog:
         if tag == "CLoginSession" and (h := RE_AUTENTICADO.search(resto)):
             e["conta"]["handle"] = h.group(1)
             return True
+
+        if tag == "AccountLoginCharacterStatus_Character" and (c := RE_PERSONAGEM.search(resto)):
+            e["conta"]["handle"] = e["conta"]["handle"] or c.group(2)
+            if self._avisos:
+                self._avisos.geid = c.group(1)
+            return True
+
+        if self._avisos and tag == "Vehicle Destroyed":
+            x = self._avisos.destruida(ts, resto, e["conta"]["handle"])
+            if x and x["minha"] and x["jogador"] and not x["eu"] and _jog is not None:
+                _jog.visto(x["quem"], ts, f"destruiu sua {x['nave']} ({x['motivo']})", self._ultimo_lugar())
+            return bool(x)
+
+        if self._avisos and tag == "AttachmentReceived":
+            return self._avisos.remedio(ts, resto, e["conta"]["handle"])
+
+        if self._avisos and tag == "MED BED HEAL":
+            return self._avisos.cama(resto, ts)
+
+        if self._avisos and tag == "[ActorState] Dead" and e["conta"]["handle"] and f"Actor '{e['conta']['handle']}'" in resto:
+            return self._avisos.morreu(ts)
 
         if tag == "Join PU" and (j := RE_JOIN.search(resto)):
             ip, porta, shard = j.groups()
@@ -328,7 +396,7 @@ class GameLog:
         if tag.startswith("Player Selected Quantum Target"):
             q = e["quantum"]
             d = RE_QT_DESTINO.search(resto)
-            q["em_viagem"], q["destino"], q["inicio"] = True, (d.group(1) if d else None), ts
+            q["em_viagem"], q["destino"], q["inicio"] = True, (d.group(1) if d and not RE_SO_NUMERO.match(d.group(1)) else None), ts
             if (v := RE_NAVE.search(resto)):
                 e["nave"]["atual"], e["nave"]["id"] = _nome_nave(v.group(1)), v.group(2)
             return True
@@ -340,6 +408,8 @@ class GameLog:
                     q["ultimo_salto_s"] = round(_ts_seg(ts) - _ts_seg(q["inicio"]), 1)
                 except ValueError:
                     pass
+            if not q["destino"] and 0 <= _ts_seg(ts) - self._qt_nome[1] < 20:   # o log pode chegar antes do vigia
+                q["destino"] = self._qt_nome[0]
             q["ultimo_destino"] = q["destino"]
             self._marcar(ts, "quantum", q["destino"])
             q["em_viagem"], q["destino"], q["inicio"] = False, None, None
@@ -349,6 +419,7 @@ class GameLog:
         if tag == "EndMission" and (mm := RE_MISSAO_FIM.search(resto)):
             mid, tipo, motivo = mm.groups()
             self._missoes.append({"hora": ts, "id": mid, "resultado": TRADUCAO_MISSAO.get(tipo, tipo),
+                                  "titulo": self._avisos.titulo_missao(mid) if self._avisos else None,
                                   "motivo": motivo})
             return True
 
@@ -366,17 +437,19 @@ class GameLog:
                     _ref.aviso_do_log(texto, _ts_seg(ts))     # "Refinery Work Order has been Completed at ..."
                 except (ValueError, OSError):
                     pass
+            if self._avisos:
+                self._avisos.aviso(ts, texto, linha=resto)
             if texto:
                 self._notifs.append({"hora": ts, "texto": texto})
                 return True
             return False
 
-        if "New Insurance Claim Request" in resto:
+        if tag == "Claim request sent" or "New Insurance Claim Request" in resto:   # 5.0 / antes
             e["seguro"]["pedidos"] += 1
             e["seguro"]["ultimo"] = ts
             return True
 
-        if "SendShopBuyRequest" in tag and (c := RE_COMPRA.search(resto)):
+        if tag.endswith(("::SendShopBuyRequest", "::SendStandardItemBuyRequest")) and (c := RE_COMPRA.search(resto)):
             loja, preco, item, qtd = c.groups()
             self._compras.append({"hora": ts, "loja": loja, "item": item, "qtd": int(qtd),
                                   "preco": float(preco)})

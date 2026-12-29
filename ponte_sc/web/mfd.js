@@ -148,10 +148,12 @@ const lider = () => { const p = get(E,'log.party'); return p && p.ativa && p.lid
 function pintar(){
   if (!aberto) return;
   const v = nave(), at = v ? atacado(v) : '', an = v && v.annunciators || {}, grave = AV.some(([k]) => /MAJOR/.test(String(an[k]||'')));
+  const fer = !v && E.conectado && Object.keys(get(E,'log.avisos.ferimentos')||{}).length ? E.log.avisos.ferimentos : null, vd = E.vida && E.vida.tipo ? textoVida(E.vida) : '';
   const quem = v ? (v.name && v.name !== v.class_name ? v.name : nomeNave(v.class_name)) : '';
   cx.querySelectorAll('.mfd').forEach(m => {
     const p = pags[m.dataset.i];
-    pintarHtml(m.querySelector('svg'), v ? D[p](v) : !E.conectado ? vazio('Aguardando o jogo','abra o Star Citizen no PC') : vazio('Fora dos controles','sente-se no comando de uma nave'));
+    pintarHtml(m.querySelector('svg'), v ? D[p](v) : fer ? corpoSvg(fer,'x="0" y="52" width="400" height="345"','m'+m.dataset.i) + T_(200,34,'Ferimentos','','middle','font-size:24px;font-weight:600') : !E.conectado ? vazio('Aguardando o jogo','abra o Star Citizen no PC') : vazio('Fora dos controles','sente-se no comando de uma nave'));
+    if (fer) nivelCorpo(m);
     for (const x of m.querySelectorAll('.cen,.msgl,.topo')) x.style.opacity = brilho;
     m.querySelectorAll('.lado [data-b]').forEach(b => {
       const a = acaoDe(b.dataset.b), e = v && est[B[b.dataset.b][1]] || {}, arm = !!a && armado(a), s = b.querySelector('small'), t = arm ? 'toque de novo' : !a && E.conectado ? 'sem comando' : e.txt || '';
@@ -159,8 +161,8 @@ function pintar(){
       if (s.textContent !== t) s.textContent = t;
     });
     m.querySelector('[data-p=alertas]').classList.toggle('al', grave && p !== 'alertas');
-    const g = m.querySelector('.msgl'), t = Date.now()-msgT < 4000 && msg ? msg : (at || quem) + lider();
-    if (g.textContent !== t) g.textContent = t; g.classList.toggle('g', !!at && t.startsWith(at));
+    const g = m.querySelector('.msgl'), t = vd || (Date.now()-msgT < 4000 && msg ? msg : (at || quem) + lider());
+    if (g.textContent !== t) g.textContent = t; g.classList.toggle('g', !!vd || !!at && t.startsWith(at));
   });
 }
 async function pedirTela(){ voltar = false; try{ await document.documentElement.requestFullscreen({navigationUI:'hide'}); marcarCheia(true); }catch(e){} }

@@ -6,9 +6,12 @@ A versão instalada vem de um lugar só, o instalador (AppVersao em instalador/S
 - rodando pelo código (iniciar.bat) ou pelo dist\\ do gerar_exe.bat: lê o próprio .iss.
 Sem saber a versão instalada, não avisa nada (melhor calar do que avisar errado).
 
-Consulta o GitHub no máximo a cada 6 horas e guarda a resposta em %LOCALAPPDATA%\\PonteSC.
-Sem internet, usa a última resposta guardada. Nada é baixado sozinho: o painel só mostra o aviso
-com o botão para baixar o instalador, que roda por cima e mantém as configurações.
+Consulta o GitHub sempre que o app abre e depois a cada 30 minutos (com ETag: quando nada mudou o
+GitHub responde 304, que não gasta o limite de consultas). A resposta fica guardada em
+%LOCALAPPDATA%\\PonteSC só para quando estiver sem internet: a cópia guardada nunca impede uma
+consulta nova (antes ela valia 6 horas e escondia um Release recém-publicado).
+Nada é baixado sozinho: o painel só mostra o aviso com o botão para baixar o instalador, que roda
+por cima e mantém as configurações.
 """
 from __future__ import annotations
 
@@ -17,6 +20,7 @@ import re
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -27,11 +31,12 @@ URL = f"https://api.github.com/repos/{REPO}/releases/latest"
 PAGINA = f"https://github.com/{REPO}/releases/latest"
 ARQUIVO = "SCVerseGuide-Setup.exe"
 APP_ID = "{1E300325-BB76-46FE-8DE0-C67767DA850B}_is1"   # o mesmo AppId do instalador
-VALIDADE = 6 * 3600
+VALIDADE = 30 * 60      # app aberto: confere de novo a cada 30 min
+FORCAR_MIN = 60         # botão "procurar agora": no máximo 1 consulta por minuto
 UA = "SCVerseGuide (app local de fã; aviso de atualização)"
 _RE_ISS = re.compile(r'#define\s+AppVersao\s+"([^"]+)"')
 _trava = threading.Lock()
-_mem: dict = {"quando": 0.0, "dados": None}
+_mem: dict = {"quando": 0.0, "dados": None, "ok": False}
 
 
 def numeros(v: str | None) -> tuple[int, ...] | None:
@@ -90,10 +95,7 @@ def versao_instalada() -> str | None:
     return _versao_iss() or _versao_registro()
 
 
-def _baixar() -> dict | None:
-    req = urllib.request.Request(URL, headers={"User-Agent": UA, "Accept": "application/vnd.github+json"})
-    with urllib.request.urlopen(req, timeout=15) as r:
-        j = json.loads(r.read().decode("utf-8"))
+def _resumir(j: dict) -> dict | None:
     if not isinstance(j, dict) or j.get("draft") or j.get("prerelease") or not j.get("tag_name"):
         return None
     link = j.get("html_url") or PAGINA
@@ -104,35 +106,56 @@ def _baixar() -> dict | None:
             "notas": str(j.get("body") or "")[:1500]}
 
 
-def _ultima() -> dict | None:
-    """Último Release publicado: da memória, do GitHub ou da cópia guardada no PC."""
+def _baixar(etag: str | None) -> tuple[bool, dict | None, str | None]:
+    """(mudou, release, etag). mudou=False quando o GitHub responde 304 (igual à cópia guardada)."""
+    h = {"User-Agent": UA, "Accept": "application/vnd.github+json"}
+    if etag:
+        h["If-None-Match"] = etag
+    try:
+        with urllib.request.urlopen(urllib.request.Request(URL, headers=h), timeout=15) as r:
+            j = json.loads(r.read().decode("utf-8"))
+            return True, _resumir(j), r.headers.get("ETag")
+    except urllib.error.HTTPError as e:
+        if e.code == 304:
+            return False, None, etag
+        raise
+
+
+def _ultima(forcar: bool = False) -> dict | None:
+    """Último Release publicado. Confere no GitHub ao abrir o app e a cada 30 min (ou já, se forcar);
+    a cópia em disco só é usada quando a consulta falha (sem internet, limite do GitHub...)."""
     with _trava:
-        if _mem["dados"] is not None and time.time() - _mem["quando"] < VALIDADE:
+        idade = time.time() - _mem["quando"]
+        if _mem["ok"] and idade < (FORCAR_MIN if forcar else VALIDADE):
             return _mem["dados"]
         cache = pasta_dados() / "atualizacao.json"
-        guardado = None
+        guardado: dict = {}
         try:
-            guardado = json.loads(cache.read_text(encoding="utf-8"))
+            g = json.loads(cache.read_text(encoding="utf-8"))
+            guardado = g if isinstance(g, dict) else {}
         except (OSError, ValueError):
             pass
-        if isinstance(guardado, dict) and time.time() - float(guardado.get("conferido", 0)) < VALIDADE:
-            dados = guardado.get("release")
-        else:
+        try:
+            mudou, rel, etag = _baixar(guardado.get("etag") if guardado.get("release") else None)
+            dados = rel if mudou else guardado.get("release")
             try:
-                dados = _baixar()
-                cache.write_text(json.dumps({"conferido": time.time(), "release": dados}, ensure_ascii=False),
-                                 encoding="utf-8")
-            except Exception:
-                dados = guardado.get("release") if isinstance(guardado, dict) else None
-        _mem.update(quando=time.time(), dados=dados)
+                cache.write_text(json.dumps({"conferido": time.time(), "etag": etag, "release": dados},
+                                            ensure_ascii=False), encoding="utf-8")
+            except OSError:
+                pass
+            _mem.update(quando=time.time(), dados=dados, ok=True)
+        except Exception:
+            # Falhou: usa a última resposta e tenta de novo daqui a 5 min (não espera os 30).
+            dados = _mem["dados"] or guardado.get("release")
+            _mem.update(quando=time.time() - VALIDADE + 300, dados=dados, ok=True)
         return dados
 
 
-def atualizacao() -> dict:
+def atualizacao(forcar: bool = False) -> dict:
     """{"instalada", "disponivel": bool, e quando houver: "versao", "baixar", "pagina", "nome", "notas"}."""
     instalada = versao_instalada()
     r = {"instalada": instalada, "disponivel": False}
-    rel = _ultima()
+    rel = _ultima(forcar)
     if rel:
         r["ultima"] = rel.get("versao")
     a, b = numeros(instalada), numeros(rel.get("versao") if rel else None)

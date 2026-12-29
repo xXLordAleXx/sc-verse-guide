@@ -13,7 +13,7 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   GET  /catalogo/noticias.json notícias da página inicial (baixa a versão mais nova, 1 vez por hora)
   GET  /catalogo/lojas.json    onde comprar/alugar naves e equipamentos (UEX Corp, cache de 12 h)
   GET  /catalogo/comercio.json preços de compra e venda de mercadorias para rotas de trade (UEX Corp, cache de 1 h)
-  GET  /catalogo/atualizacao.json  versão instalada x último Release no GitHub (confere a cada 6 h)
+  GET  /catalogo/atualizacao.json  versão instalada x último Release no GitHub (ao abrir e a cada 30 min; ?forcar=1 confere já)
   GET  /api/estado       último quadro + situação da conexão (JSON)
   GET  /api/fluxo        Server-Sent Events, ~5 quadros/s
   GET  /api/gamelog      sessão lida do Game.log (build, shard, local, quantum, missões)
@@ -265,7 +265,7 @@ def _handler(painel: Painel):
                     return self._json(503, {"erro": "sem notícias"})
                 return self._json(200, dados)
             if u.path == "/catalogo/atualizacao.json":
-                return self._json(200, atualizacao())
+                return self._json(200, atualizacao(forcar=qs.get("forcar", [""])[0] == "1"))
             if u.path == "/catalogo/lojas.json":
                 dados = lojas()
                 if dados is None:  # a página usa a cópia que vem com o app

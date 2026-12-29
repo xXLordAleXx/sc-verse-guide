@@ -81,6 +81,9 @@ Para não abrir na rede: `python -m ponte_sc --so-local`.
 Abas do painel:
 - **Painel:** velocidade, altitude, G, trem/VTOL, casco, escudos, energia por sistema, alertas do cockpit,
   armas, saúde/oxigênio/fome/sede, aUEC, eventos.
+  Os indicadores que têm comando no jogo (`ACAO_IFCS`, `ACAO_ENERGIA`, `ACAO_ARMA` em `web/ao-vivo.html`) são botões; desligar o reator pede dois toques.
+- **MFD:** telas de cabine (`web/mfd.js`, `web/mfd.css`). A página muda sozinha pela telemetria (combate, quantum, pouso), mas isso só troca
+  o desenho: nenhum comando sai sem um toque, porque a CIG proíbe automatizar o jogo.
 - **Ações:** botões para tudo que a versão do jogo aceita. Ejetar, saída de emergência e autodestruição
   exigem **dois toques** em até 3 s.
 - **Voz:** comandos de voz (`ponte_sc/comandos_voz.py`). As frases ficam em `web/dados/comandos-voz.json`, por idioma; toda palavra

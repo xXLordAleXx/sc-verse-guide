@@ -50,6 +50,13 @@ try:
     from . import refino as _ref
 except ImportError:
     _ref = None
+try:
+    from .party import Party
+except ImportError:
+    try:
+        from party import Party
+    except ImportError:
+        Party = None
 
 CAMINHO_PADRAO = r"C:\Program Files\Roberts Space Industries\StarCitizen\LIVE\Game.log"
 PASTA_DADOS = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "PonteSC"
@@ -63,6 +70,7 @@ RE_LINHA = re.compile(r"^<(?P<ts>\d{4}-\d\d-\d\dT[\d:.]+Z)>\s*(?:\[(?P<sev>\w+)\
 RE_BUILD = re.compile(r'BackupNameAttachment="\s*Build\((\d+)\)')
 RE_CABECALHO = re.compile(r"^(FileVersion|ProductVersion|Branch|Changelist|Host CPU|Executable|Built on)\s*:?\s*(.+)$")
 RE_HANDLE = re.compile(r"Handle\[([^\]]+)\]")
+RE_AUTENTICADO = re.compile(r"Fully authenticated : handle\[([^\]]+)\]")
 RE_JOIN = re.compile(r"address\[([^\]]*)\]\s*port\[(\d*)\]\s*shard\[([^\]]*)\]")
 RE_LOC_MUDANCA = re.compile(r"\bLocation \[(\d+)\] -> \[(\d+)\]")
 RE_LOC_NOME = re.compile(r"requested inventory for Location\[([^\]]+)\]")
@@ -70,6 +78,8 @@ RE_NAVE = re.compile(r"\b([A-Z]{3,6}(?:_[A-Za-z0-9]+)+)_(\d{10,})\b")
 RE_QT_DESTINO = re.compile(r"selected point (\S+) as their destination")
 RE_MISSAO_FIM = re.compile(r"MissionId\[([^\]]+)\].*?CompletionType\[([^\]]*)\](?:.*?Reason\[([^\]]*)\])?")
 RE_NOTIF = re.compile(r'Added notification "([^"]*)"')
+RE_NOTIF_ABRE = re.compile(r'Added notification "([^"]*)$')      # aviso de duas linhas: título aqui...
+RE_NOTIF_FECHA = re.compile(r'^(.*?):?\s*" \[\d+\]')               # ...e o texto na linha seguinte
 RE_SAIDA = re.compile(r"cause=(\d+),?\s*reason=([^,]+?)(?:,\s*exitCode=(-?\d+))?\s*(?:\[|$)")
 RE_CANAL_NAVE = re.compile(r"joined channel '(.+?)\s*:\s*([A-Za-z0-9_-]{2,40})'")
 RE_CRIME_CONTRA = re.compile(r"^([A-Za-z0-9_-]{2,40}) (?:has )?committed (.+?) against you", re.I)
@@ -142,6 +152,8 @@ class GameLog:
         self._locais = self._carregar_locais()
         self._trilha, self._trilha_chaves = self._carregar_trilha()
         self._trilha_suja = False
+        self._party = Party() if Party else None
+        self._aviso_aberto = None       # (hora, título) de um aviso que continua na linha seguinte
         self._parar = threading.Event()
 
     # --- trilha: locais, saltos quantum, onde deixou a nave e compras (para voltar depois)
@@ -208,16 +220,20 @@ class GameLog:
     def estado(self) -> dict:
         with self._trava:
             e = copy.deepcopy(self._e)
+            party = self._party.estado() if self._party else None
         e["missoes"] = list(self._missoes)[::-1]
         e["notificacoes"] = list(self._notifs)[::-1]
         e["compras"] = list(self._compras)[::-1]
         e["trilha"] = list(self._trilha)[::-1][:60]
+        e["party"] = party
         return e
 
     def _nova_sessao(self):
         self._e = _estado_vazio()
         self._e["arquivo"] = str(self.caminho)
         self._missoes.clear(); self._notifs.clear(); self._compras.clear()
+        self._party = Party() if Party else None
+        self._aviso_aberto = None
 
     # --- interpreta uma linha; devolve True se mudou algo
     def processar(self, linha: str) -> bool:
@@ -228,6 +244,11 @@ class GameLog:
         ts, tag, resto = m["ts"], (m["tag"] or ""), m["resto"]
         e = self._e
         e["sessao"]["linhas"] += 1
+
+        if self._aviso_aberto:          # segunda linha do aviso
+            aberto, self._aviso_aberto = self._aviso_aberto, None
+            if not tag and (f := RE_NOTIF_FECHA.match(resto)):
+                return bool(self._party and self._party.aviso(aberto[1], f.group(1), aberto[0], e["conta"]["handle"]))
 
         # cabeçalho (linhas sem tag)
         if not tag:
@@ -249,6 +270,11 @@ class GameLog:
             return False
 
         if tag == "Legacy login response" and (h := RE_HANDLE.search(resto)):
+            e["conta"]["handle"] = h.group(1)
+            return True
+
+        # em alguns logs do 5.0 a linha acima não vem; esta aparece em todos
+        if tag == "CLoginSession" and (h := RE_AUTENTICADO.search(resto)):
             e["conta"]["handle"] = h.group(1)
             return True
 
@@ -326,6 +352,10 @@ class GameLog:
                                   "motivo": motivo})
             return True
 
+        if tag == "SHUDEvent_OnNotification" and (ab := RE_NOTIF_ABRE.search(resto)):
+            self._aviso_aberto = (ts, ab.group(1))
+            return False
+
         if tag == "SHUDEvent_OnNotification" and (nt := RE_NOTIF.search(resto)):
             texto = nt.group(1).strip().rstrip(":").strip()
             self._jogadores(ts, texto)
@@ -356,6 +386,8 @@ class GameLog:
         if tag == "SystemQuit" and (s := RE_SAIDA.search(resto)):
             e["saida"] = {"hora": ts, "causa": s.group(1), "motivo": s.group(2).strip(),
                           "codigo": s.group(3)}
+            if self._party:
+                self._party.encerrar(ts)
             return True
 
         return False

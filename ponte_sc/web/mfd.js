@@ -49,6 +49,13 @@ function trocarSozinho(){
   if (!auto) return;
   pags = [...SIT[k]]; if (!ataque) dizer('Página automática: ' + NSIT[k]); else msg = ''; if (aberto) montar();
 }
+// quem entrou, saiu ou virou líder aparece por 4 s na linha de baixo
+let pyVisto = null;
+function avisarParty(){
+  const x = (get(E,'log.party.eventos') || [])[0], k = x ? x.hora + x.tipo + x.nome : '';
+  if (pyVisto !== null && k !== pyVisto && x && pyRecente(x.hora)) dizer('Party: ' + pyTexto(x));
+  pyVisto = k;
+}
 function dizer(t){ msg = t; msgT = Date.now(); }
 
 // ---------- desenhos (quadro de 400 x 400)
@@ -136,6 +143,8 @@ function montar(){
     <div class="msgl"></div><div class="pe">${bt('data-auto="1" title="Trocar de página sozinho conforme a situação"',auto?'Auto: sim':'Auto: não',auto)}${bt('data-l="-1" aria-label="Diminuir brilho"','Brilho −')}${bt('data-l="1" aria-label="Aumentar brilho"','Brilho +')}${largo()?bt('data-n="1"',n===2?'Uma tela':'Duas telas'):''}${bt('data-sair="1"','Sair')}</div></div></section>`).join('')}</div>`;
   pintar();
 }
+// líder da party na linha de baixo, junto do nome da nave ou do aviso de ataque
+const lider = () => { const p = get(E,'log.party'); return p && p.ativa && p.lider ? ' · ★ Líder: ' + (p.lider.eu ? 'você' : p.lider.nome) : ''; };
 function pintar(){
   if (!aberto) return;
   const v = nave(), at = v ? atacado(v) : '', an = v && v.annunciators || {}, grave = AV.some(([k]) => /MAJOR/.test(String(an[k]||'')));
@@ -150,8 +159,8 @@ function pintar(){
       if (s.textContent !== t) s.textContent = t;
     });
     m.querySelector('[data-p=alertas]').classList.toggle('al', grave && p !== 'alertas');
-    const g = m.querySelector('.msgl'), t = Date.now()-msgT < 4000 && msg ? msg : at || quem;
-    if (g.textContent !== t) g.textContent = t; g.classList.toggle('g', !!at && t === at);
+    const g = m.querySelector('.msgl'), t = Date.now()-msgT < 4000 && msg ? msg : (at || quem) + lider();
+    if (g.textContent !== t) g.textContent = t; g.classList.toggle('g', !!at && t.startsWith(at));
   });
 }
 async function pedirTela(){ voltar = false; try{ await document.documentElement.requestFullscreen({navigationUI:'hide'}); marcarCheia(true); }catch(e){} }
@@ -173,7 +182,7 @@ return {
   fechar(){ aberto = false; voltar = false; cx.innerHTML = ''; },
   receber(e){ E = e; est = estadoAcoes(e.quadro || {});
     const d = est.v_ifcs_vector_decoupling_toggle; if (d) est.v_ifcs_vector_decoupling_toggle = {on:!d.on, txt:d.on?'não':'sim'};  // a tecla daqui diz "Acoplado"
-    trocarSozinho(); pintar(); },
+    avisarParty(); trocarSozinho(); pintar(); },
   // o navegador saiu da tela cheia: se só apagou a tela ou trocou de app, volta no próximo toque
   saiuDaTela(){ if (!aberto) return; if (document.hidden){ voltar = true; marcarCheia(true); } else document.querySelector('#abas button[data-aba=painel]').click(); }
 };

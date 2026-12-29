@@ -50,6 +50,15 @@ jobs:
             O Windows pode avisar "O Windows protegeu o computador" (o instalador não é assinado): clique em "Mais informações" e depois em "Executar assim mesmo".
             Conteúdo para o patch LIVE 5.0.x. Tudo é sugestão da comunidade.
 
+            ### Novidades da 2.9.0
+
+            - **Corpo em holograma** (Ao vivo > Painel e MFD): a pé e com ferimentos, mostra onde é cada um e a gravidade, em amarelo (leve), laranja (moderado) ou vermelho (grave). O brilho acompanha a sua vida, e as marcas se renovam quando ela volta ao total.
+            - **Alerta de dano crítico:** se a vida cai rápido, o app avisa na tela, com bipe e com voz. Dá para ajustar em "Aviso de vida caindo", no Painel.
+            - **Remédio e paralisia:** mostra o remédio que está na sua mão e a paralisia parcial de braços ou pernas.
+            - **Party no Ao vivo:** tabela com o líder, quem está, quem entrou e quem saiu. O jogo não lista quem já estava na party antes de você entrar.
+            - **Mais dados do jogo no Painel:** naves destruídas, crimes, prêmios, contratos com prazo, hangar, ping e FPS (ping e FPS são opcionais).
+            - **Consertos no 5.0:** destino do quantum, seguro, compras e detalhes do contrato.
+
             ### Novidades da 2.8.0
 
             - **Modo MFD** (Ao vivo > MFD): telas de cabine para o tablet, o celular ou o segundo monitor, com páginas de voo, escudo, energia, armas, quantum e alertas. No tablet deitado cabem duas telas.
@@ -70,7 +79,7 @@ jobs:
             - **Comandos de voz em português (em teste):** vêm desligados; ligue em Ao vivo > Voz.
             - O app abre os guias mesmo sem achar o jogo ou a telemetria.
 
-            **Ainda não testado com o jogo aberto:** o modo MFD e os novos botões do Painel (testados com um jogo simulado), comandos de voz com microfone real, distâncias e aviso de saída do quantum, detecção da nave no 5.0 e marcação por organização com perfis reais da RSI. A tela cheia foi testada em navegador simulando tablet, não em um aparelho Android. Achou erro? Avise.
+            **Ainda não testado com o jogo aberto:** as novidades da 2.9.0 (testadas com logs reais e um jogo simulado), o modo MFD e os novos botões do Painel (testados com um jogo simulado), comandos de voz com microfone real, distâncias e aviso de saída do quantum, detecção da nave no 5.0 e marcação por organização com perfis reais da RSI. A tela cheia foi testada em navegador simulando tablet, não em um aparelho Android. Achou erro? Avise.
 
             ### Ligar a telemetria do jogo (aba Ao vivo)
 

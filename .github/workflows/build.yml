@@ -50,6 +50,11 @@ jobs:
             O Windows pode avisar "O Windows protegeu o computador" (o instalador não é assinado): clique em "Mais informações" e depois em "Executar assim mesmo".
             Conteúdo para o patch LIVE 5.0.x. Tudo é sugestão da comunidade.
 
+            ### Novidades da 2.10.0
+
+            - **Botões da aba Ações com nome e explicação** (Ao vivo > Ações): os comandos que o 5.0 trouxe apareciam com o nome interno do jogo. Agora têm nome em português, ficam no grupo certo e dizem para que servem. O botão "Esconder explicações" volta ao visual curto.
+            - **Dois toques para "Renascer" e "Ejetar carga instável"**, como já era em ejetar e autodestruição.
+
             ### Novidades da 2.9.1
 
             - **Seu corpo sempre à vista:** a pé, o Painel e o MFD mostram o corpo em holograma também sem ferimentos, no lugar da nave.
@@ -84,7 +89,7 @@ jobs:
             - **Comandos de voz em português (em teste):** vêm desligados; ligue em Ao vivo > Voz.
             - O app abre os guias mesmo sem achar o jogo ou a telemetria.
 
-            **Ainda não testado com o jogo aberto:** as novidades da 2.9.0 e da 2.9.1 (testadas com logs reais e um jogo simulado), o modo MFD e os novos botões do Painel (testados com um jogo simulado), comandos de voz com microfone real, distâncias e aviso de saída do quantum, detecção da nave no 5.0 e marcação por organização com perfis reais da RSI. A tela cheia foi testada em navegador simulando tablet, não em um aparelho Android. Achou erro? Avise.
+            **Ainda não testado com o jogo aberto:** os nomes e explicações da aba Ações (testados com um jogo simulado), as novidades da 2.9.0 e da 2.9.1 (testadas com logs reais e um jogo simulado), o modo MFD e os novos botões do Painel (testados com um jogo simulado), comandos de voz com microfone real, distâncias e aviso de saída do quantum, detecção da nave no 5.0 e marcação por organização com perfis reais da RSI. A tela cheia foi testada em navegador simulando tablet, não em um aparelho Android. Achou erro? Avise.
 
             ### Ligar a telemetria do jogo (aba Ao vivo)
 

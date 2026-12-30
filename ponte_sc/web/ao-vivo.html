@@ -62,6 +62,16 @@
   .holo::after{bottom:4px;left:4px;border-right:0;border-top:0}
   .holo.largo{grid-column:span 2}
   @media (max-width:700px){.holo.largo{grid-column:auto}}
+  /* tablet em pé: party na largura toda, com os avisos ao lado da lista; o nome da nave tem preferência sobre o servidor */
+  @media (min-width:701px) and (max-width:999px){
+    #painel:not(.ape)>#party,#painel.ape:has(>#party[hidden])>#corpo{grid-column:1/-1}
+    #painel:not(.ape) #pylista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;align-items:start}
+    #painel:not(.ape) #pylista .pyt{grid-row:span 3}
+    body:not(.compacta)>header{flex-wrap:nowrap}
+    body:not(.compacta) #nave{flex:1 0 auto;max-width:60%}
+    body:not(.compacta) #onde{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    body:not(.compacta) #pymini{flex:0 1 auto;min-width:120px}
+    #fps{white-space:nowrap}}
   .holo h2{margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--holo);display:flex;align-items:center;gap:8px}
   .holo h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--linha),transparent)}
   .holo h2 small{font-weight:400;letter-spacing:.1em;color:var(--mu)}
@@ -219,7 +229,16 @@
   .jlista{display:flex;flex-direction:column;gap:4px}
   .jitem{display:flex;gap:8px;align-items:center;border:1px solid var(--linha);background:var(--fd);padding:6px 8px}
   @media(max-width:560px){.jitem{flex-wrap:wrap}.jitem .jnome{flex:1 1 100%;min-width:0}.jitem .jh{margin-left:auto}}
-  @media(max-width:560px){nav{flex-wrap:wrap;gap:4px;padding:8px 10px}nav button{padding:6px 10px;letter-spacing:.08em}}
+  @media(max-width:560px){nav{gap:4px;padding:8px 10px;scrollbar-width:none}nav button{padding:6px 10px;letter-spacing:.08em}
+    /* celular: abas numa linha só, que desliza; a ponta apagada mostra que há mais */
+    nav#abas{flex-wrap:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);padding-right:36px}
+    nav#abas button{flex:none;min-height:44px}
+    /* a nave e a conexão já aparecem no topo do app; aqui sobra só a party */
+    body.embed:not(.compacta)>header{padding:4px 10px 0;border:0}
+    body.embed:not(.compacta)>header:has(#pymini[hidden]),body.embed:not(.compacta)>header>:not(#pymini,#abas){display:none}
+    body.embed #telacheia{display:none}
+    #msg{top:auto;bottom:64px;width:max-content;max-width:90vw}
+    .ctxbar{gap:6px}.ctxbar button{flex:1 1 auto;padding:10px 8px;letter-spacing:0;text-transform:none}.ctxbar #ctxinfo{flex:1 1 100%;order:9}.ctxbar #verdesc{margin-left:0}}
   .jitem.suspeito{border-color:var(--er)}.jitem.confiavel{border-color:rgb(var(--okc) / .6)}
   .jnome{flex:1;min-width:0;display:flex;gap:10px;align-items:center;background:none;border:0;color:var(--tx);text-align:left;cursor:pointer;font:inherit;padding:0}
   .jnome img,.jav{width:34px;height:34px;object-fit:cover;flex:none;display:grid;place-items:center}
@@ -311,7 +330,6 @@
   .linha b .neg{color:var(--er)}
   .avl .linha b{font-weight:400;text-align:right;overflow-wrap:anywhere;min-width:0}
   .ctr{border:1px solid var(--linha);padding:8px 10px;margin-bottom:10px}.ctr small{display:block;color:var(--mu)}
-  .avcfg label{display:block;padding:4px 0}
   /* ----- aviso de saída do quantum */
   #sq [hidden]{display:none!important}
   .sqplaca{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border:1px solid var(--linha);padding:12px 14px;margin-top:12px}
@@ -378,11 +396,6 @@
     <div class="aneis" id="aneis"></div>
     <div id="jogador" style="margin-top:8px"></div>
     <div class="sub">Ambiente</div><div id="ambiente"></div>
-    <details class="scdet avcfg" id="avcfg"><summary>Aviso de vida caindo</summary>
-      <label><input type="checkbox" data-av="voz"> Voz</label>
-      <label><input type="checkbox" data-av="som"> Bipe</label>
-      <label><input type="checkbox" data-av="tela"> Texto na tela do jogo</label>
-      <button class="onchip" id="avtestar">Testar</button></details>
   </section>
   <section class="holo" id="corpo" hidden><h2><span id="corpotit">Ferimentos</span> <small id="corposub"></small></h2><div id="corpoc"></div></section>
   <section class="holo" id="party" hidden><h2>Party <small id="pyqtd"></small></h2><div id="pylista"></div></section>
@@ -405,17 +418,13 @@
   <div class="onestado"><button id="sqligar">…</button><small id="sqvoz"></small></div>
   <div class="sqplaca" id="sqplaca" aria-live="off"><b id="sqnum" class="num">–</b><span id="sqtxt"></span></div>
   <p class="mnota" id="sqult"></p>
-  <div class="scopcoes">
-    <label><input type="checkbox" data-sq="voz"> Voz</label>
-    <label><input type="checkbox" data-sq="som"> Bipes</label>
-    <label><input type="checkbox" data-sq="tela"> Texto na tela do jogo</label>
-  </div>
   <div class="refform">
     <label>Avisar em<select data-sq="modo"><option value="ponto">Rota escolhida no mapa</option><option value="distancia">Distância que eu escolher</option></select></label>
     <label class="sqdist">Sair quando faltarem (Gm)<input data-sq="distancia_gm" type="number" min="0.01" max="500" step="0.01"></label>
     <label>Avisar antes (segundos)<input data-sq="antecedencia_s" type="number" min="0" max="5" step="0.1"></label>
   </div>
   <div class="refbts"><button id="sqtestar">Testar o aviso</button></div>
+  <p class="mnota">Voz, bipes e texto na tela se ligam em Configurações. <button class="onchip" data-ircfg="1">Abrir Configurações</button></p>
   <p class="mnota">O app só avisa: quem sai do quantum é você, porque a CIG proíbe que um programa aperte sozinho. O som sai no PC. Se você costuma passar do ponto, aumente "Avisar antes". 1 Gm = 1 milhão de km. O texto na tela precisa do jogo em "Janela sem bordas".</p></section>
   <section class="holo mapa"><h2>Onde estive <small>do mais novo ao mais antigo</small></h2><div id="mapalista" class="mapalista"></div>
   <p class="mnota">O lugar vem do nome que aparece no Game.log; o jogo não informa coordenadas. 📍 esteve · ⚡ chegou por salto · 🚀 deixou a nave · 🛒 comprou. Toque num lugar para ver no mapa. Itens deixados no chão podem sumir ao trocar de servidor.</p></section></main>
@@ -427,7 +436,7 @@
   <section class="holo"><h2>Jogadores vistos <small>Game.log e consultas</small></h2><div id="jlista" class="jlista"></div></section></main>
 <main id="scanner" class="oculto"><section class="holo largo"><h2>Scanner <small>mineração + jogadores · um interruptor só</small></h2>
   <div id="scestado" class="onestado">carregando…</div>
-  <div id="scopcoes" class="scopcoes"></div>
+  <p class="mnota">O que ler e o aviso na tela do jogo se escolhem em Configurações. <button class="onchip" data-ircfg="1">Abrir Configurações</button></p>
   <div class="scgrade">
     <div class="sccard scmin" id="scmincard"><h3>Mineração <small>número do scanner (TAB) · <a href="#" data-irminerios="1">minérios por local ›</a></small></h3><div id="scmin" class="vazio">—</div></div>
     <div class="sccard" id="scjogcard"><h3>Jogadores <small>nome com a distância embaixo</small></h3><div id="scjog" class="onrecentes"></div><div id="scperfil" hidden></div></div>
@@ -442,7 +451,7 @@
   </details>
   <details class="scdet" id="ondiag"><summary>Diagnóstico (o que o leitor está vendo)</summary><div id="ondiagc" style="font-size:12px;margin-top:6px"></div></details>
   <p class="mnota">Só tira print de dois pedaços da tela e passa no OCR do Windows, sem mexer no jogo. Fica ligado até você desligar, e volta ligado quando o app abre de novo. Mineração: o número do scanner vira o minério na hora, e o nome aparece por alguns segundos ao lado da mira, no próprio jogo (precisa do jogo em "Janela sem bordas"; em tela cheia exclusiva o Windows não deixa nada aparecer por cima). O aviso não recebe clique nem tira o foco do jogo. Jogadores: só conta o nome com a distância logo embaixo (ex.: "Nome_123" e "2.3km"); textos fixos da tela (UNKNOWN…), planetas, luas, estações, cidades, lojas, torretas e códigos de nave vazia são ignorados. Se algo que não é jogador aparecer, toque no ✕ do nome e ele nunca mais é considerado. Cada nome é conferido na RSI uma única vez (no máximo 6 consultas por minuto).</p>
-  <p class="mnota">Desempenho: cada volta faz 1 leitura pequena da mineração e 2 dos nomes (~1 vez por segundo). Se o jogo perder FPS, marque "Modo leve" (alterna as duas leituras, metade do trabalho) ou desmarque o que não estiver usando.</p></section></main>
+  <p class="mnota">Desempenho: cada volta faz 1 leitura pequena da mineração e 2 dos nomes (~1 vez por segundo). Se o jogo perder FPS, ligue o "Modo leve" em Configurações (alterna as duas leituras, metade do trabalho) ou desligue o que não estiver usando.</p></section></main>
 <main id="voz" class="oculto"><section class="holo largo"><h2>Comandos de voz <small>você fala, o app faz uma ação por vez</small></h2>
   <div id="vzbaixar" class="onestado" hidden></div>
   <div class="scgrade">
@@ -457,9 +466,8 @@
   <div class="vzouve" aria-live="polite"><span id="vzluz"></span><b id="vzult">–</b><small id="vzdet"></small><i class="vznivel"><i id="vznivel"></i></i></div>
   <div class="scopcoes">
     <label>Microfone <select data-vzsel="microfone"></select></label>
-    <label><input type="checkbox" data-vzopt="som"> Bipe na resposta</label>
-    <label><input type="checkbox" data-vzopt="sobrepor"> Resposta na tela do jogo</label>
   </div>
+  <p class="mnota">O bipe e o texto da resposta se ligam em Configurações. <button class="onchip" data-ircfg="1">Abrir Configurações</button></p>
   <p class="mnota">A sua voz é entendida neste PC: o áudio não é gravado nem enviado. O app só conhece as frases da lista abaixo; o resto ele ignora.</p></section>
   <section class="holo largo"><h2>O que você pode falar</h2><div id="vzlista" class="vzlista"></div>
   <p class="mnota">Combate, ejetar e autodestruição ficam de fora de propósito.</p></section></main>
@@ -555,6 +563,7 @@ function rumo(deg){ const f=$('fita'), box=f.parentElement; if(deg===null){ f.st
 // ---------- render
 let acoesT = 0, ultimoQ = {}, assinatura = null, qtViu = false;
 function render(e){
+  mudo = !!e.mudo;
   $('dot').classList.toggle('on', e.conectado);
   const aviso = (e.info||{}).aviso || '';
   $('avisojogo').hidden = !aviso; $('avisojogo').textContent = aviso;
@@ -672,7 +681,6 @@ function render(e){
   renderRede(e.conectado ? get(q,'game.debug') : null, e.conectado);
   nivelVida = e.conectado ? frac(vit.health) : null;
   renderCorpo(e.log, e.conectado && !temNave, e.vida);
-  renderVida(e.vida);
   const ct = contrato5(st.tracked_contract); pintarHtml($('contrato'), ct ? `<div class="ctr">${ct}</div>` : '');
   renderParty(ultimaParty = e.log && e.log.party);
   atualizarTrilha(e.log);
@@ -788,9 +796,6 @@ function renderCorpo(g, ape, v){
 }
 $('corpoc').addEventListener('click', async ev => { const b = ev.target.closest('[data-curado]'); if (!b) return; dedo = 0;
   try { const d = await jogApi('/api/ferimentos', {curado: b.dataset.curado}); if (d.erro) toast(d.erro); else b.disabled = true; } catch(e){ toast('sem resposta do app'); } });
-function renderVida(v){ if (v) document.querySelectorAll('[data-av]').forEach(x => { if (x !== document.activeElement) x.checked = !!v.cfg[x.dataset.av]; }); }
-$('avcfg').addEventListener('change', ev => { const x = ev.target.closest('[data-av]'); if (x){ jogApi('/api/alerta-vida', {[x.dataset.av]: x.checked}).catch(()=>toast('sem resposta do app')); x.blur(); } });
-$('avtestar').onclick = () => jogApi('/api/alerta-vida', {testar: true}).catch(()=>toast('sem resposta do app'));
 // ping, FPS e servidor: só vêm com server.game.telemetry.debug.displayinfo ligado no user.cfg
 function renderRede(d, conectado){
   if (!d){ pintarHtml($('rede'), conectado ? '<div class="vazio">Ping e FPS aparecem depois de fechar e abrir o jogo com o app já instalado.</div>' : ''); return; }
@@ -922,6 +927,8 @@ function atualizarTrilha(g){
   $('ondeestive').classList.toggle('vazio', !ult);
   if (!$('mapa').classList.contains('oculto')) desenharMapa();
 }
+document.addEventListener('click', e => { if (!e.target.closest('[data-ircfg]')) return;
+  if (EMBED) window.parent.location.hash = 'configuracoes'; else location.href = '/?t='+encodeURIComponent(T)+'#configuracoes'; });
 document.addEventListener('click', e => { if (e.target.closest('[data-abrirmapa]')) document.querySelector('#abas button[data-aba=mapa]').click(); });
 // ---------- jogadores (só o que o Game.log cita + perfil público da RSI)
 let JOG = [], JORGS = {}, jogTimer = null, jogAberto = '';
@@ -1006,7 +1013,7 @@ function scPintar(){
   if (el){ el.classList.toggle('vazio', !m.valor);
     el.innerHTML = !s.disponivel ? 'Leitor indisponível (faltam bibliotecas). Abra pelo iniciar.bat.'
       : !s.ativo ? 'Scanner desligado. <button class="onchip" data-irscanner="1">Ligar na aba Scanner</button>'
-      : !s.minerio ? 'Leitura da mineração desmarcada no Scanner.'
+      : !s.minerio ? 'Leitura da mineração desligada em Configurações.'
       : m.valor ? `<b class="num">${fmt(m.valor)}</b><div class="res">${esc(minerio(m.valor))}</div><small style="color:var(--mu)">lido há ${fmt(m.idade)} s</small>` : (s.pausado ? esc(s.pausado)+'…' : 'Lendo a tela… aperte TAB e mire na rocha.'); }
   // jogador novo lido na tela: abre o perfil no Scanner (sem consultar de novo: vem do cache)
   const q = n.ultimo && n.ultimo.quando || '';
@@ -1015,12 +1022,7 @@ function scPintar(){
   if (!scAberta()) return;
   $('scestado').innerHTML = !s.disponivel ? `Scanner indisponível: faltam ${esc(s.falta)}. Abra o app pelo iniciar.bat.`
     : `<button data-sc="${s.ativo?'off':'on'}" class="${s.ativo?'sel':''}">${s.ativo?'● Ligado · desligar':'Ligar scanner'}</button>
-       <small>${s.ativo?(s.pausado?esc(s.pausado):`lendo${s.leve?' (modo leve)':''} · ${s.voltas} voltas · última volta ${s.ms} ms`):'Desligado. Liga uma vez e fica lendo mineração e jogadores ao mesmo tempo.'}${m.erro?' · <span class="err">mineração: '+esc(m.erro)+'</span>':''}${n.erro?' · <span class="err">nomes: '+esc(n.erro)+'</span>':''}</small>`;
-  if (!$('scopcoes').contains(document.activeElement))
-    $('scopcoes').innerHTML = [['minerio','Número da mineração'],['nomes','Nomes de jogadores'],['so_jogo','Só com o jogo na frente'],['leve','Modo leve (pesa menos)'],['sobrepor','Nome do minério na tela do jogo, ao lado da mira']]
-      .map(([k,t])=>`<label><input type="checkbox" data-scopt="${k}" ${s[k]?'checked':''}> ${t}</label>`).join('')
-      + `<label>aceso por <select data-scseg>${[2,3,4,5,7,10].map(n=>`<option value="${n}" ${n==s.sobrepor_s?'selected':''}>${n} s</option>`).join('')}</select></label> <button class="onchip" data-sctestar="1">Testar aviso na tela</button>`
-      + (s.sobrepor_erro?` <span class="err">aviso: ${esc(s.sobrepor_erro)}</span>`:'');
+       <small>${s.ativo?(s.pausado?esc(s.pausado):`lendo${s.leve?' (modo leve)':''} · ${s.voltas} voltas · última volta ${s.ms} ms`):'Desligado. Liga uma vez e fica lendo mineração e jogadores ao mesmo tempo.'}${m.erro?' · <span class="err">mineração: '+esc(m.erro)+'</span>':''}${s.sobrepor_erro?' · <span class="err">aviso na tela: '+esc(s.sobrepor_erro)+'</span>':''}${n.erro?' · <span class="err">nomes: '+esc(n.erro)+'</span>':''}</small>`;
   $('scmincard').classList.toggle('off', !s.minerio); $('scjogcard').classList.toggle('off', !s.nomes);
   $('scmin').classList.toggle('vazio', !m.valor);
   $('scmin').innerHTML = m.valor ? `<b class="num">${fmt(m.valor)}</b><div class="res">${esc(minerio(m.valor))}</div><small style="color:var(--mu)">lido há ${fmt(m.idade)} s</small>`
@@ -1067,7 +1069,6 @@ function vzPintar(){
   op(document.querySelector('[data-vzsel=palavra]'), v.palavras.map(p=>`<option ${p===v.palavra?'selected':''}>${esc(p)}</option>`).join(''));
   const mics = v.microfone && !v.microfones.includes(v.microfone) ? [...v.microfones, v.microfone] : v.microfones;
   op(document.querySelector('[data-vzsel=microfone]'), `<option value="">o padrão do Windows</option>`+mics.map(p=>`<option value="${esc(p)}" ${p===v.microfone?'selected':''}>${esc(p)}</option>`).join(''));
-  document.querySelectorAll('[data-vzopt]').forEach(c=>c.checked = !!v[c.dataset.vzopt]);
   const u = v.ultimo, rec = u && Date.now()/1000 - u.quando < 60;
   $('vzluz').className = v.ouvindo ? 'on' : '';
   $('vzult').textContent = v.erro ? 'Sem microfone' : v.ouvindo==='tecla' ? 'Ouvindo…' : v.ouvindo==='armado' ? 'Pode falar…' : rec ? u.titulo : v.ouvindo ? `Esperando “${v.palavra}”` : v.ativo ? `Segure ${v.tecla_nome} e fale` : 'Voz desligada';
@@ -1084,8 +1085,8 @@ document.addEventListener('click', e => {
   else if (b.dataset.vztecla){ vzPegando = !vzPegando; if (vzPegando) b.textContent = 'Aperte a tecla… (Esc cancela)'; else vzPintar(); }
   else vzPost({[b.dataset.vz]: !VZ[b.dataset.vz]});
 });
-document.addEventListener('change', e => { const o = e.target.closest('[data-vzopt],[data-vzsel]'); if (!o) return;
-  vzPost(o.dataset.vzopt ? {[o.dataset.vzopt]: o.checked} : {[o.dataset.vzsel]: o.value}); o.blur(); });
+document.addEventListener('change', e => { const o = e.target.closest('[data-vzsel]'); if (!o) return;
+  vzPost({[o.dataset.vzsel]: o.value}); o.blur(); });
 function vzTela(v){  // "abrir mapa": troca de aba uma vez por pedido
   if (!v || v.n === vzN) return; vzN = v.n; if (v.ha > 4) return;
   const [id, aba] = v.tela.split(':');
@@ -1120,14 +1121,11 @@ document.addEventListener('click', async e => {
   else if (b.dataset.mhlimpar){ if (!mhApagar){ mhApagar = true; b.textContent = 'Toque de novo para apagar tudo'; setTimeout(()=>{ mhApagar=false; b.textContent='Apagar histórico'; }, 4000); return; }
     mhApagar = false; b.textContent='Apagar histórico'; MH = (await jogApi('/api/minerios', {limpar:true})).lista||[]; mhPintar(); }
 });
-document.addEventListener('change', e => { const c = e.target.closest('[data-scopt]'); if (c) scPost({[c.dataset.scopt]: c.checked});
-  const g = e.target.closest('[data-scseg]'); if (g) scPost({sobrepor_s: +g.value}); });
 document.addEventListener('toggle', e => { if (e.target.id==='scajustes' && e.target.open){ $('onpick').dataset.k=''; scPintar(); onPrevia(); } if (e.target.id==='ondiag') scPintar(); }, true);
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-sc],[data-sctestar],[data-irminerios],[data-scalvo],[data-onpre],[data-onprint],[data-onmon],[data-scver],[data-scign],[data-irscanner]'); if (!b) return;
+  const b = e.target.closest('[data-sc],[data-irminerios],[data-scalvo],[data-onpre],[data-onprint],[data-onmon],[data-scver],[data-scign],[data-irscanner]'); if (!b) return;
   if (b.dataset.irscanner) document.querySelector('#abas button[data-aba=scanner]').click();
   else if (b.dataset.irminerios){ e.preventDefault(); document.querySelector('#abas button[data-aba=minerios]').click(); }
-  else if (b.dataset.sctestar){ scPost({testar_aviso:true}); toast('Aviso de teste: olhe ao lado da mira no jogo'); }
   else if (b.dataset.sc) scPost({ativo: b.dataset.sc==='on'});
   else if (b.dataset.scalvo){ onAlvo = b.dataset.scalvo; $('onpick').dataset.k=''; scPintar(); onPrevia(); }
   else if (b.dataset.onprint) onPrint();
@@ -1369,15 +1367,22 @@ function refForm(x){
   $('refcancelar').hidden = !x;
   $('reftit').firstChild.textContent = x ? 'Editar pedido ' : 'Novo pedido de refino ';
 }
+// mudo: todos os sons desligados em Configurações (vem em /api/estado; null = ainda não chegou)
+let mudo = null;
 function refAvisar(){
+  if (mudo === null) return;
   const vistos = new Set(lsGet('vg-ref-avisados', [])), novos = REF.filter(x => refEstado(x)==='ok' && !vistos.has(x.id));
   if (!novos.length) return;
   for (const x of novos) vistos.add(x.id);
   lsSet('vg-ref-avisados', [...vistos].slice(-300));
   const txt = novos.length > 1 ? `${novos.length} pedidos de refino prontos` : `Refino pronto em ${novos[0].estacao}`;
   toast('✓ '+txt);
+  if (mudo || lsGet('vg-ref-som', 1) === 0) return refNotificar(txt, novos);
   try { const C = new (window.AudioContext||window.webkitAudioContext)(); [0,.18,.36].forEach((t,i)=>{ const o=C.createOscillator(), g=C.createGain(); o.frequency.value=[660,880,1100][i]; g.gain.setValueAtTime(.15,C.currentTime+t); g.gain.exponentialRampToValueAtTime(.001,C.currentTime+t+.16); o.connect(g).connect(C.destination); o.start(C.currentTime+t); o.stop(C.currentTime+t+.17); }); } catch(e){}
   try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch(e){}
+  refNotificar(txt, novos);
+}
+function refNotificar(txt, novos){
   try { if (window.Notification && Notification.permission==='granted') new Notification('SC Verse Guide · Refino', {body: txt + (novos.length===1 && novos[0].minerio ? ' · '+novos[0].minerio : '')}); } catch(e){}
 }
 function refPintar(){
@@ -1428,7 +1433,7 @@ function sqPintar(d){
   mapaEnviar({saida: d});
   const c = d.cfg, a = d.alvo, porMapa = c.modo==='ponto', p = porMapa && c.ponto, et = p && p.etapas[d.etapa];
   $('sqligar').textContent = c.ligado ? 'Aviso LIGADO · desligar' : 'Aviso desligado · ligar'; $('sqligar').classList.toggle('sel', c.ligado);
-  $('sqvoz').textContent = c.voz && d.tem_voz===false ? 'O Windows deste PC não tem voz em português, então só os bipes tocam. Para instalar: Configurações > Hora e idioma > Fala.' : '';
+  $('sqvoz').textContent = mudo ? 'Todos os sons estão desligados em Configurações.' : !c.voz && !c.som ? 'A voz e os bipes deste aviso estão desligados em Configurações.' : '';
   document.querySelectorAll('.sqdist').forEach(x=>x.hidden=porMapa);
   document.querySelectorAll('[data-sq]').forEach(e=>{ if (e===document.activeElement) return; if (e.type==='checkbox') e.checked=!!c[e.dataset.sq]; else e.value=c[e.dataset.sq]; });
   const f = d.fase, q = $('sqplaca'), t = d.falta_s;
@@ -1459,6 +1464,7 @@ $('sqtestar').onclick = () => sqPost({testar: true});
 <script>
 document.querySelectorAll('#abas button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#abas button').forEach(x=>x.classList.toggle('sel', x===b));
+  { const n = $('abas'); if (n.scrollWidth > n.clientWidth) n.scrollLeft = b.offsetLeft - n.offsetLeft - (n.clientWidth-b.offsetWidth)/2; }
   for (const id of ['painel','mfd','scanner','acoes','voz','mapa','jogadores','minerios','refino','bruto']) $(id).classList.toggle('oculto', id!==b.dataset.aba);
   $('alertas').classList.toggle('oculto', b.dataset.aba!=='painel');
   document.body.classList.toggle('modo-acoes', b.dataset.aba==='acoes');

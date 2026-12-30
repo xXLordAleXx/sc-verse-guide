@@ -28,7 +28,7 @@ h3{font-size:24px;font-weight:700}
  .tabs a{padding:8px 24px!important;font-size:24px}
  .live,.celbtn{order:2;margin:0 16px 8px!important}
  .live{margin-top:auto!important;border:0;padding:12px 0 4px;white-space:normal;max-width:none}
- .live[hidden]+.celbtn[hidden]+#cfgbtn{margin-top:auto!important}
+ .live[hidden]+.celbtn[hidden]+#tcbtn{margin-top:auto!important}
  .patch{order:3;margin:4px 16px 18px;flex-wrap:wrap}
 }
 .scene{height:16px;opacity:1;-webkit-mask-image:none;mask-image:none;background:repeating-linear-gradient(-45deg,var(--acc) 0 14px,var(--bg) 14px 28px)}

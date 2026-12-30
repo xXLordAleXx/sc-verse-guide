@@ -108,20 +108,15 @@ function noGuia(aba,n){R.dataset.aba=aba;
   const onde=aba==="transporte"?v.querySelector(".hero .panel h3"):[...v.querySelectorAll("section:not([hidden]) .picker")].pop();
   if(onde)onde.after(criar({nome:n.n}))}
 
-// ---------- janela Aparência
-function janela(){let m=document.getElementById("cfgmodal");
-  if(!m){m=document.createElement("div");m.className="celmodal";m.id="cfgmodal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-labelledby","cfgtit");document.body.appendChild(m);
-    m.addEventListener("click",e=>{if(e.target===m||e.target.closest(".celfechar")){m.hidden=true;document.getElementById("cfgbtn").focus();return}
-      const b=e.target.closest("[data-tema-op]");if(b){ls("vg-tema",b.dataset.temaOp);aplicar(b.dataset.temaOp);m.querySelectorAll("[data-tema-op]").forEach(x=>x.setAttribute("aria-pressed",x===b))}});
-    m.addEventListener("change",e=>{if(e.target.id==="cfgholo"){ls("vg-holo",e.target.checked?"1":"0");figuras.forEach(mostrar)}});
-    document.addEventListener("keydown",e=>{if(e.key==="Escape")m.hidden=true})}
-  m.innerHTML=`<div class="celcaixa cfgcaixa"><button class="celfechar" aria-label="Fechar">✕</button><h3 id="cfgtit">Aparência</h3><p>Escolha o visual do app. A troca é na hora e fica guardada neste aparelho.</p>
-  <div class="cfgtemas" role="group" aria-label="Tema">${Object.entries(TEMAS).map(([k,t])=>`<button data-tema-op="${k}" aria-pressed="${k===(TEMAS[ls("vg-tema")]?ls("vg-tema"):tema)}"><i aria-hidden="true" style="background:${t.am[0]}"><u style="background:${t.am[1]}"></u><u style="background:${t.am[2]}"></u></i><span><b>${esc(t.n)}</b><small>${esc(t.d)}</small></span></button>`).join("")}</div>
-  <label class="cfgchk"><input type="checkbox" id="cfgholo" ${holoLigado()?"checked":""}><span><b>Mostrar a nave de verdade</b><small>Baixa a imagem de cada nave uma vez do FleetYards.net, um site de fãs, e guarda no PC. Desligado, o app usa a ilustração do tema.</small></span></label></div>`;
-  m.hidden=false;m.querySelector("[aria-pressed=true]").focus()}
+// ---------- Aparência, na aba Configurações
+const aparencia=()=>`<div class="cfgtemas" role="group" aria-label="Tema">${Object.entries(TEMAS).map(([k,t])=>`<button data-tema-op="${k}" aria-pressed="${k===(TEMAS[ls("vg-tema")]?ls("vg-tema"):tema)}"><i aria-hidden="true" style="background:${t.am[0]}"><u style="background:${t.am[1]}"></u><u style="background:${t.am[2]}"></u></i><span><b>${esc(t.n)}</b><small>${esc(t.d)}</small></span></button>`).join("")}</div>
+  <label class="cfgl"><span><b>Mostrar a nave de verdade</b><small>Baixa a imagem de cada nave uma vez do FleetYards.net, um site de fãs, e guarda no PC. Desligado, o app usa a ilustração do tema.</small></span><input type="checkbox" role="switch" id="cfgholo" ${holoLigado()?"checked":""}></label>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tema-op]");if(!b)return;ls("vg-tema",b.dataset.temaOp);aplicar(b.dataset.temaOp);
+  document.querySelectorAll("[data-tema-op]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+document.addEventListener("change",e=>{if(e.target.id==="cfgholo"){ls("vg-holo",e.target.checked?"1":"0");figuras.forEach(mostrar)}});
 
 // a troca feita no guia chega no painel ao vivo (outro documento) por aqui
 window.addEventListener("storage",e=>{if(e.key==="vg-tema"&&e.newValue)aplicar(e.newValue);if(e.key==="vg-holo")figuras.forEach(mostrar)});
-document.addEventListener("DOMContentLoaded",()=>{corDaBarra();montarPalco();const b=document.getElementById("cfgbtn");if(b)b.addEventListener("click",janela)});
-window.VG={palco:noPalco,guia:noGuia,figura:criar};
+document.addEventListener("DOMContentLoaded",()=>{corDaBarra();montarPalco()});
+window.VG={palco:noPalco,guia:noGuia,figura:criar,aparencia};
 })();

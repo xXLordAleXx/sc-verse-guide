@@ -10,7 +10,8 @@ const TABS=[
  {id:"combate",n:"Combate",c:"#ef6b6b"},
  {id:"transporte",n:"Transporte",c:"#5fcf8f"},
  {id:"missoes",n:"Missões",c:"#6fa8f0"},
- {id:"blueprints",n:"Blueprints",c:"#3d8bff"}];
+ {id:"blueprints",n:"Blueprints",c:"#3d8bff"},
+ {id:"configuracoes",n:"Configurações",c:"#5ad1d6"}];
 const REF="STAR-WG2Y-KGMD";
 
 // ---------- token da Ponte (link ?t=...) guardado para os próximos acessos
@@ -669,6 +670,50 @@ function vozTela(v){
   if(id==="aovivo"){if(atual==="aovivo")return;vozAba=aba||""} // já no Ao vivo: o próprio painel troca de aba
   if(id!==atual)location.hash=id}
 
+// ---------- configurações: tudo que se liga e desliga, num lugar só (valores em /api/config; tema e som do refino ficam no aparelho)
+let CFG=null;
+const cfgVal=k=>k==="sons"?!CFG.mudo:k==="refino"?ls("vg-ref-som")!=="0":k.split(".").reduce((o,p)=>o[p],CFG);
+const cfgL=(k,n,d)=>`<label class="cfgl${k==="sons"?" todos":""}"><span><b>${n}</b>${d?`<small>${d}</small>`:""}</span><input type="checkbox" role="switch" data-cfg="${k}"></label>`;
+const CFG_SONS=["vida.som","vida.voz","quantum.som","quantum.voz","voz.som","refino"];
+function configuracoes(){
+  const ap=`<section class="panel"><h3>Aparência</h3><p>Vale só para este aparelho.</p>${window.VG?VG.aparencia():""}</section>`;
+  const topo=`<h1 style="font-size:clamp(32px,4.5vw,50px)">Configurações</h1>`;
+  if(!CFG)return topo+`<div class="cfggr">${ap}<section class="panel"><h3>Sons e avisos</h3><p>${LIVE.servidor===false||!T?"Abra o app pelo PC, ou pelo link do celular, para mudar os sons e os avisos.":"Carregando…"}</p></section></div>`;
+  return topo+`<div class="cfggr">
+  <section class="panel"><h3>Sons</h3>${cfgL("sons","Todos os sons","Desligado, nada toca no PC nem nos celulares e tablets. Os textos continuam.")}
+   <div class="cfgas">Vida caindo</div>${cfgL("vida.som","Bipe")}${cfgL("vida.voz","Voz")}
+   <div class="cfgas">Hora de sair do quantum</div>${cfgL("quantum.som","Bipes")}${cfgL("quantum.voz","Voz")}
+   <div class="cfgas">Comandos de voz</div>${cfgL("voz.som","Bipe na resposta")}
+   <div class="cfgas">Refino pronto</div>${cfgL("refino","Som e vibração","Vale só para este aparelho.")}
+   <p id="cfgvoz" hidden>O Windows deste PC não tem voz em português, então só os bipes tocam. Para instalar, no Windows: Configurações > Hora e idioma > Fala.</p></section>
+  <section class="panel"><h3>Texto na tela do jogo</h3><p>Aparece por cima do jogo no PC. Precisa do jogo em "Janela sem bordas".</p>
+   ${cfgL("vida.tela","Vida caindo")}${cfgL("quantum.tela","Hora de sair do quantum")}${cfgL("voz.sobrepor","Resposta dos comandos de voz")}${cfgL("scanner.sobrepor","Nome do minério, ao lado da mira")}
+   <label class="cfgl"><span><b>Tempo do nome do minério na tela</b></span><select data-cfgseg>${[2,3,4,5,7,10].map(n=>`<option value="${n}">${n} s</option>`).join("")}</select></label>
+   <div class="refbox" style="margin-top:12px"><button class="go" data-cfgteste="vida">Testar vida caindo</button><button class="go" data-cfgteste="scanner">Testar nome do minério</button></div></section>
+  <section class="panel"><h3>Leitura do Scanner</h3><p>O que o Scanner lê quando está ligado. Para ligar o Scanner, a voz ou o aviso do quantum, use a tela de cada um no Ao vivo.</p>
+   ${cfgL("scanner.minerio","Número da mineração")}${cfgL("scanner.nomes","Nomes de jogadores")}${cfgL("scanner.so_jogo","Só com o jogo na frente")}${cfgL("scanner.leve","Modo leve","Pesa menos no PC: faz uma leitura por vez.")}</section>
+  ${ap}</div>`}
+function cfgPintar(){if(!CFG)return;
+  document.querySelectorAll("[data-cfg]").forEach(x=>{x.checked=!!cfgVal(x.dataset.cfg);x.disabled=CFG.mudo&&CFG_SONS.includes(x.dataset.cfg)});
+  const s=document.querySelector("[data-cfgseg]");if(s&&s!==document.activeElement)s.value=CFG.scanner.sobrepor_s;
+  const v=document.getElementById("cfgvoz");if(v)v.hidden=CFG.quantum.tem_voz!==false}
+async function cfgPedir(c){
+  const r=await fetch("api/config",{method:c?"POST":"GET",cache:"no-store",headers:{"X-Token":T,"Content-Type":"application/json"},body:c&&JSON.stringify(c)});
+  if(!r.ok)throw 0;return r.json()}
+let cfgN=0; // uma leitura antiga não pode desfazer o toque que veio depois dela
+async function cfgLer(){cfgPintar();const n=cfgN;
+  try{const j=await cfgPedir();if(n!==cfgN)return;const novo=!CFG;CFG=j;if(atual==="configuracoes"){if(novo)render();else cfgPintar()}}catch(e){}}
+async function cfgMudar(c){const n=++cfgN;
+  try{const j=await cfgPedir(c);if(n===cfgN)CFG=j}catch(e){}
+  cfgPintar()} // sem resposta do app: a chave volta para onde estava
+document.addEventListener("change",e=>{const x=e.target;
+  if(x.matches("[data-cfgseg]")){x.blur();cfgMudar({scanner:{sobrepor_s:+x.value}});return}
+  const k=x.dataset.cfg;if(!k)return;
+  if(k==="refino"){ls("vg-ref-som",x.checked?"1":"0");return}
+  if(k==="sons"){cfgMudar({mudo:!x.checked});return}
+  const[g,o]=k.split(".");cfgMudar({[g]:{[o]:x.checked}})});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cfgteste]");if(b)cfgMudar({[b.dataset.cfgteste]:{testar:true}})});
+
 // ---------- ao vivo (painel da Ponte SC)
 function aovivo(){
   const aba=vozAba;vozAba="";
@@ -693,10 +738,11 @@ function render(){
   {const nav=document.getElementById("tabs"),sel=nav.querySelector("[aria-current]");if(sel&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=sel.offsetLeft-nav.offsetLeft-(nav.clientWidth-sel.offsetWidth)/2}
   if(id!==atual)document.getElementById("scene").innerHTML=scene(id,t.c);
   atual=id;
-  const V={inicio:home,aovivo,naves,mineracao:mining,salvage,combate,transporte,fps,missoes,blueprints};
+  const V={inicio:home,aovivo,naves,mineracao:mining,salvage,combate,transporte,fps,missoes,blueprints,configuracoes};
   document.getElementById("view").innerHTML=V[id]?V[id]():soon(id);
   if(window.VG)VG.guia(id,naveDaAba(id));
-  if(id==="blueprints")bpMeu()}
+  if(id==="blueprints")bpMeu();
+  if(id==="configuracoes")cfgLer()}
 
 // ---------- telemetria: indicador no topo e nave detectada
 let CEL=null;
@@ -744,6 +790,7 @@ async function sondar(){
         if(uAntes!==LIVE.uec&&atual==="transporte"&&trSub==="trade"&&!trF.manual){const el=document.querySelector('[data-trf="saldo"]');if(el&&document.activeElement!==el)render()}
         detectar(e.conectado?cls:"")}
       if(prev!==true&&atual==="aovivo")render();
+      if(atual==="configuracoes")cfgLer();
       if(prev!==true&&atual==="blueprints")bpMeu().then(()=>render())}
   }catch(e){const prev=LIVE.servidor;LIVE.servidor=false;if(prev!==false&&atual==="aovivo")render()}
   pill()}

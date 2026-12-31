@@ -681,11 +681,14 @@ function configuracoes(){
   if(!CFG)return topo+`<div class="cfggr">${ap}<section class="panel"><h3>Sons e avisos</h3><p>${LIVE.servidor===false||!T?"Abra o app pelo PC, ou pelo link do celular, para mudar os sons e os avisos.":"Carregando…"}</p></section></div>`;
   return topo+`<div class="cfggr">
   <section class="panel"><h3>Sons</h3>${cfgL("sons","Todos os sons","Desligado, nada toca no PC nem nos celulares e tablets. Os textos continuam.")}
+   <div class="cfgas">Voz dos avisos</div>
+   <label class="cfgl"><span><b>Quem fala</b><small>Vozes sintéticas. Ao trocar, uma amostra toca no PC.</small></span><select data-cfgfala>${CFG.falas.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join("")}</select></label>
+   <div class="refbox" style="margin-top:4px"><button class="go" data-cfgouvir>Ouvir no PC</button></div>
    <div class="cfgas">Vida caindo</div>${cfgL("vida.som","Bipe")}${cfgL("vida.voz","Voz")}
    <div class="cfgas">Hora de sair do quantum</div>${cfgL("quantum.som","Bipes")}${cfgL("quantum.voz","Voz")}
    <div class="cfgas">Comandos de voz</div>${cfgL("voz.som","Bipe na resposta")}
    <div class="cfgas">Refino pronto</div>${cfgL("refino","Som e vibração","Vale só para este aparelho.")}
-   <p id="cfgvoz" hidden>O Windows deste PC não tem voz em português, então só os bipes tocam. Para instalar, no Windows: Configurações > Hora e idioma > Fala.</p></section>
+   <p id="cfgvoz" hidden>O Windows deste PC não tem voz em português, então só os bipes tocam. Escolha outra voz acima, em "Quem fala".</p></section>
   <section class="panel"><h3>Texto na tela do jogo</h3><p>Aparece por cima do jogo no PC. Precisa do jogo em "Janela sem bordas".</p>
    ${cfgL("vida.tela","Vida caindo")}${cfgL("quantum.tela","Hora de sair do quantum")}${cfgL("voz.sobrepor","Resposta dos comandos de voz")}${cfgL("scanner.sobrepor","Nome do minério, ao lado da mira")}
    <label class="cfgl"><span><b>Tempo do nome do minério na tela</b></span><select data-cfgseg>${[2,3,4,5,7,10].map(n=>`<option value="${n}">${n} s</option>`).join("")}</select></label>
@@ -696,6 +699,7 @@ function configuracoes(){
 function cfgPintar(){if(!CFG)return;
   document.querySelectorAll("[data-cfg]").forEach(x=>{x.checked=!!cfgVal(x.dataset.cfg);x.disabled=CFG.mudo&&CFG_SONS.includes(x.dataset.cfg)});
   const s=document.querySelector("[data-cfgseg]");if(s&&s!==document.activeElement)s.value=CFG.scanner.sobrepor_s;
+  const f=document.querySelector("[data-cfgfala]");if(f){if(f!==document.activeElement)f.value=CFG.fala;f.disabled=CFG.mudo;document.querySelector("[data-cfgouvir]").disabled=CFG.mudo}
   const v=document.getElementById("cfgvoz");if(v)v.hidden=CFG.quantum.tem_voz!==false}
 async function cfgPedir(c){
   const r=await fetch("api/config",{method:c?"POST":"GET",cache:"no-store",headers:{"X-Token":T,"Content-Type":"application/json"},body:c&&JSON.stringify(c)});
@@ -708,11 +712,13 @@ async function cfgMudar(c){const n=++cfgN;
   cfgPintar()} // sem resposta do app: a chave volta para onde estava
 document.addEventListener("change",e=>{const x=e.target;
   if(x.matches("[data-cfgseg]")){x.blur();cfgMudar({scanner:{sobrepor_s:+x.value}});return}
+  if(x.matches("[data-cfgfala]")){x.blur();cfgMudar({fala:x.value});return}
   const k=x.dataset.cfg;if(!k)return;
   if(k==="refino"){ls("vg-ref-som",x.checked?"1":"0");return}
   if(k==="sons"){cfgMudar({mudo:!x.checked});return}
   const[g,o]=k.split(".");cfgMudar({[g]:{[o]:x.checked}})});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-cfgteste]");if(b)cfgMudar({[b.dataset.cfgteste]:{testar:true}})});
+document.addEventListener("click",e=>{if(e.target.closest("[data-cfgouvir]"))cfgMudar({ouvir_fala:true});
+  const b=e.target.closest("[data-cfgteste]");if(b)cfgMudar({[b.dataset.cfgteste]:{testar:true}})});
 
 // ---------- ao vivo (painel da Ponte SC)
 function aovivo(){

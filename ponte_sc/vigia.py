@@ -27,10 +27,10 @@ SEGURA_S = 6.0          # o alerta fica este tempo depois da última queda
 REPETE_S = 15.0         # não repete a voz antes disso, a não ser que piore
 GRAVIDADE = {"": 0, "gotejo": 1, "pancada": 2, "baixa": 3, "caido": 4}
 TEXTO = {"gotejo": ("Vida baixando", "Pode ser sangramento: use um medpen"),
-         "pancada": ("Dano crítico", "Proteja-se e trate o ferimento"),
+         "pancada": ("Dano crítico detectado", "Proteja-se e trate o ferimento"),
          "baixa": ("Vida muito baixa", "Cure-se agora ou peça socorro"),
          "caido": ("Você caiu", "Peça socorro à party ou por um beacon médico")}
-FALA = {"gotejo": "Atenção. Sua vida está baixando.", "pancada": "Dano crítico! Proteja-se.",
+FALA = {"gotejo": "Atenção. Sua vida está baixando.", "pancada": "Dano crítico detectado.",
         "baixa": "Vida muito baixa. Cure-se agora.", "caido": "Você caiu. Peça socorro."}
 
 
@@ -172,15 +172,16 @@ class Vigia:
     def _preparar(self) -> None:
         self._geracao += 1
         minha, com_voz, com_som = self._geracao, self.cfg["voz"], self.cfg["som"]
+        qual = voz.escolhida()
 
         def montar():
             sons = {}
             try:
                 bipe = voz.bipe(660, 0.14) + voz.bipe(990, 0.18) if com_som else None
                 for k, t in FALA.items():
-                    partes = (bipe, voz.fala(t) if com_voz else None)
+                    partes = (bipe, voz.fala(t, qual) if com_voz else None)
                     if any(partes):
-                        sons[k] = voz.salvar(f"vida-{k}-{int(com_voz)}{int(com_som)}", *partes)
+                        sons[k] = voz.salvar(f"vida-{k}-{qual}-{int(com_voz)}{int(com_som)}", *partes)
             except OSError:
                 pass
             if minha == self._geracao:

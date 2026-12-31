@@ -12,12 +12,12 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 WEB = RAIZ / "ponte_sc" / "web"
 
-# ação -> ícone do Tabler. Sufixos (_on, _off, _up...) herdam o ícone da base e ganham um selo.
+# ação -> ícone do Tabler (ou de PROPRIOS). Sufixos (_on, _off, _up...) herdam o ícone da base e ganham um selo.
 ICONES = """
 v_flightready rocket
-v_toggle_landing_system plane-arrival
-v_deploy_landing_system arrow-bar-to-down
-v_retract_landing_system arrow-bar-to-up
+v_toggle_landing_system trem
+v_deploy_landing_system trem-baixar
+v_retract_landing_system trem-recolher
 v_vtol helicopter
 v_master_mode_cycle arrows-exchange
 v_master_mode_set_nav navigation
@@ -264,6 +264,16 @@ emote_cs_no ban
 SELOS = [("_on", "ON"), ("_off", "OFF"), ("_toggle", ""), ("_increase", "+"), ("_increment", "+1"), ("_up", "+"),
          ("_decrease", "−"), ("_decrement", "−1"), ("_down", "−"), ("_max", "MÁX"), ("_min", "MÍN")]
 
+# desenhos nossos (o Tabler não tem trem de pouso): barriga da nave, perna com escora e duas rodas
+def trem(x):
+    return (f'<path d="M{x-7} 3h14M{x} 3v14M{x+5} 3l-5 6M{x-3} 17h6"/>'
+            f'<rect x="{x-6.5}" y="13" width="3.5" height="8" rx="1.5"/><rect x="{x+3}" y="13" width="3.5" height="8" rx="1.5"/>')
+
+
+PROPRIOS = {"trem": trem(12),
+            "trem-baixar": trem(8) + '<path d="M20 7v10M17.5 14.5l2.5 2.5l2.5 -2.5"/>',
+            "trem-recolher": trem(8) + '<path d="M20 17v-10M17.5 9.5l2.5 -2.5l2.5 2.5"/>'}
+
 # usados na barra do topo da aba
 BARRA = ["wand", "rocket", "walk", "apps", "typography", "keyboard-off", "layout-list", "icons"]
 
@@ -317,13 +327,17 @@ def main():
         sys.exit("sem ícone: " + ", ".join(falta))
     svg = {}
     for i in sorted({v[0] for v in de.values()} | set(BARRA)):
+        if i in PROPRIOS:
+            svg[i] = PROPRIOS[i]
+            continue
         t = (pacote / "icons" / "outline" / f"{i}.svg").read_text(encoding="utf-8")
         t = re.sub(r"<!--.*?-->", "", t, flags=re.S)
         svg[i] = re.sub(r"\s*\n\s*", "", re.search(r"<svg[^>]*>(.*)</svg>", t, re.S)[1]).replace(" />", "/>")
     j = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
     (WEB / "acoes-icones.js").write_text(
         "/* Gerado por docs/icones-acoes/montar.py; não edite à mão.\n"
-        "   Desenhos: Tabler Icons 3.65.0, licença MIT, Copyright (c) 2020-2026 Paweł Kuna.\n"
+        "   Desenhos: Tabler Icons 3.65.0, licença MIT, Copyright (c) 2020-2026 Paweł Kuna\n"
+        "   (menos os de trem de pouso, feitos para o app).\n"
         + "".join("   " + ln + "\n" if ln else "\n" for ln in
                   (pacote / "LICENSE").read_text(encoding="utf-8").split("Kuna", 1)[1].strip().splitlines())
         + "   ação: [desenho, selo, 1 = segurar] */\n"

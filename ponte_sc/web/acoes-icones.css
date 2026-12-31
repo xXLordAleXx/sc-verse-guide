@@ -1,4 +1,4 @@
-/* Aba Ações em ícones (padrão no celular; opcional no tablet e no PC). Segurar o dedo mostra o nome e a explicação (#dica). */
+/* Aba Ações em ícones (padrão no celular e no tablet; opcional no PC). Segurar o dedo mostra o nome e a explicação (#dica). */
 #listaacoes .ic,#listaacoes .sl,#listaacoes .sg{display:none}
 #listaacoes.icones .ic{display:block;width:26px;height:26px;margin:0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #listaacoes.icones button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}

@@ -1202,11 +1202,11 @@ function nomeLegivel(a){
   return t ? t[0].toUpperCase()+t.slice(1) : a;
 }
 let mostrarDesc = (()=>{try{return localStorage.getItem('vg-acoes-desc')!=='0'}catch(e){return true}})();
-// botões em ícones: padrão no celular; no tablet e no PC a pessoa escolhe (vale para o aparelho)
-const nomeAcao = {}, ehCelular = matchMedia('(max-width:600px),(max-height:500px) and (pointer:coarse)');
+// botões em ícones: padrão no celular e no tablet; em qualquer um a pessoa pode trocar (vale para o aparelho)
+const nomeAcao = {}, telaToque = matchMedia('(max-width:600px),(pointer:coarse)');
 const guardado = k => { try{return localStorage.getItem(k)}catch(e){return null} };
 let modoIcones = guardado('vg-acoes-icones'), comNomes = guardado('vg-acoes-nomes')==='1';
-const emIcones = () => modoIcones===null ? ehCelular.matches : modoIcones==='1';
+const emIcones = () => modoIcones===null ? telaToque.matches : modoIcones==='1';
 const desenho = i => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONE_SVG[i]}</svg>`;
 const rotulo = (i, t) => `${desenho(i)}<span class="nm">${t}</span>`;
 function aplicarModo(){
@@ -1216,7 +1216,7 @@ function aplicarModo(){
   n.setAttribute('aria-pressed', comNomes);
   const u = $('ultacao'); if (u.dataset.dica) u.textContent = ic ? 'Toque para mandar o comando. Segure o dedo para ver o que o botão faz.' : 'Toque num botão: a resposta do jogo aparece aqui.';
 }
-ehCelular.addEventListener('change', aplicarModo);
+telaToque.addEventListener('change', aplicarModo);
 async function carregarAcoes(){
   const d = await lerAcoes(); if (!d){ $('listaacoes').textContent='Link sem token válido. Use o link exibido no terminal.'; return; }
   const teclas = d.teclas || {}, temTeclas = Object.keys(teclas).length > 0;

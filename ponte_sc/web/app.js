@@ -126,6 +126,7 @@ function fitRows(r,link){const f=link?lk:esc;return `<ul class="kit">${r.map(x=>
 function detectNote(lista,id){const d=LIVE.detectada;return d&&lista.some(x=>x.id===id&&x.classe&&x.classe.some(c=>LIVE.classe.includes(c)))?`<span class="detect">● Nave detectada no jogo: ${esc(LIVE.nave)}</span>`:""}
 // uma nave pode servir em mais de uma categoria (funcoes): cada uma mostra só o fit dela
 const nvCats=x=>[x.cat,...Object.keys(x.funcoes||{}).filter(c=>c!==x.cat)];
+const nvVeic=x=>!!(D.naves.categorias.find(c=>c.id===x)||{}).v; // categoria de veículo terrestre ou moto: sem fit
 const nvCatDe=x=>nvCats(x).includes(nvCat)?nvCat:x.cat;
 const nvIrCat=c=>{nvCat=c||"";ls("vg-nvcat",nvCat)};
 // abre a aba Naves já na nave certa: a última usada naquele assunto ou a primeira que serve
@@ -225,25 +226,25 @@ const semAcento=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toL
 function navesLista(){
   const N=D.naves,sh=N.naves.find(x=>x.id===nvShip)||N.naves[0],q=semAcento(nvBusca);
   const L=q?N.naves.filter(x=>q.split(" ").every(p=>semAcento(x.n+" "+x.f).includes(p))):N.naves.filter(x=>nvCats(x).includes(nvCatDe(sh))),c=N.categorias.find(x=>x.id===nvCatDe(sh));
-  return `<p class="meta" role="status">${q?(L.length?`${L.length} ${L.length===1?"nave encontrada":"naves encontradas"}`:"Nenhuma nave com esse nome. Tente só uma parte dele."):`${esc(c.n)}: ${esc(c.d)}`}</p>
-  <div class="tier picker" role="group" aria-label="Naves">${L.map(x=>`<button data-nvship="${x.id}" aria-pressed="${x.id===sh.id}">${esc(x.n)}</button>`).join("")}</div>`}
+  return `<p class="meta" role="status">${q?(L.length?`${L.length} ${L.length===1?"encontrado":"encontrados"}`:"Nada com esse nome. Tente só uma parte dele."):`${esc(c.n)}: ${esc(c.d)}`}</p>
+  <div class="tier picker" role="group" aria-label="${!q&&nvVeic(c.id)?"Veículos":"Naves"}">${L.map(x=>`<button data-nvship="${x.id}" aria-pressed="${x.id===sh.id}">${esc(x.n)}</button>`).join("")}</div>`}
 function naves(){
   const N=D.naves,sh=N.naves.find(x=>x.id===nvShip)||N.naves[0];
   const pr=LJ&&sh.loja&&LJ.naves[sh.loja],menor=l=>l&&l.length?Math.min(...l.map(x=>x[0])):null,compra=pr&&menor(pr.c),alug=pr&&menor(pr.a);
   const ficha=[...sh.ficha,...(compra?[["Compra a partir de",fmt(compra)+" aUEC"]]:[]),...(alug?[["Aluguel de 1 dia a partir de",fmt(alug)+" aUEC"]]:[])];
-  return `<div class="livehead"><h1>Naves</h1><p>São ${N.naves.length} naves. Escolha pelo que você quer fazer, ou busque pelo nome, e veja a história, o melhor uso e os fits.</p></div>
-  <div class="mf nvbusca"><input type="search" data-nvbusca="1" value="${esc(nvBusca)}" placeholder="Buscar nave ou fabricante" aria-label="Buscar nave ou fabricante"></div>
-  <div class="catgrid nvcats" role="group" aria-label="Categoria">${N.categorias.map(c=>{const n=N.naves.filter(x=>nvCats(x).includes(c.id)).length;return n?`<button class="catbtn" data-nvcat="${c.id}" aria-pressed="${c.id===nvCatDe(sh)}"><b>${esc(c.n)}</b><small>${n} naves</small></button>`:""}).join("")}</div>
+  return `<div class="livehead"><h1>Naves</h1><p>São ${N.naves.filter(x=>!nvCats(x).some(nvVeic)).length} naves e ${N.naves.filter(x=>nvCats(x).some(nvVeic)).length} veículos terrestres e motos. Escolha pelo que você quer fazer, ou busque pelo nome, e veja para que cada um serve. As naves têm também história e fits.</p></div>
+  <div class="mf nvbusca"><input type="search" data-nvbusca="1" value="${esc(nvBusca)}" placeholder="Buscar nave, veículo ou fabricante" aria-label="Buscar nave, veículo ou fabricante"></div>
+  <div class="catgrid nvcats" role="group" aria-label="Categoria">${N.categorias.map(c=>{const n=N.naves.filter(x=>nvCats(x).includes(c.id)).length;return n?`<button class="catbtn" data-nvcat="${c.id}" aria-pressed="${c.id===nvCatDe(sh)}"><b>${esc(c.n)}</b><small>${n} ${c.v?"veículos":"naves"}</small></button>`:""}).join("")}</div>
   <div id="nvlista">${navesLista()}</div>
-  ${LIVE.nave&&nvDet===sh.id?`<span class="detect">● Nave detectada no jogo: ${esc(LIVE.nave)}</span>`:""}
+  ${LIVE.nave&&nvDet===sh.id?`<span class="detect">● ${sh.serve?"Veículo detectado":"Nave detectada"} no jogo: ${esc(LIVE.nave)}</span>`:""}
   <article id="nvdet">
   <div class="panel nvtopo${sh.img?" comfoto":""}"><div class="nvtit"><small>${esc(sh.f)}</small><h2>${esc(sh.n)}</h2><p>${esc(sh.frase)}</p>${sh.loja?ljBotao(sh.loja):""}</div>
    ${sh.img?`<img src="${esc(sh.img)}" alt="${esc(sh.n)}" loading="lazy">`:""}
    <dl class="nvficha">${ficha.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</dl></div>
-  <div class="nvduas"><section><h2>No que ela se encaixa</h2><div class="panel"><ul class="nvusos">${[...sh.usos].sort((a,b)=>b[1]-a[1]).map(u=>`<li class="u${u[1]}"><b>${esc(u[0])}</b><span class="nvnota"><i aria-hidden="true">${[1,2,3].map(k=>`<em class="${k<=u[1]?"on":""}"></em>`).join("")}</i>${esc(N.notas[u[1]])}</span><p>${esc(u[2])}</p></li>`).join("")}</ul>
+  ${sh.serve?`<section><h2>Para que serve</h2><div class="panel"><ul class="nvserve">${sh.serve.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="nvfonte">Fonte: ${sh.fontes.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(" · ")}</p></div></section></article>`:`<div class="nvduas"><section><h2>No que ela se encaixa</h2><div class="panel"><ul class="nvusos">${[...sh.usos].sort((a,b)=>b[1]-a[1]).map(u=>`<li class="u${u[1]}"><b>${esc(u[0])}</b><span class="nvnota"><i aria-hidden="true">${[1,2,3].map(k=>`<em class="${k<=u[1]?"on":""}"></em>`).join("")}</i>${esc(N.notas[u[1]])}</span><p>${esc(u[2])}</p></li>`).join("")}</ul>
    <p class="nvsim"><b>Ideal para:</b> ${esc(sh.ideal)}</p><p class="nvnao"><b>Escolha outra se:</b> ${esc(sh.evite)}</p></div></section>
   <section><h2>História</h2><div class="panel nvhist">${sh.historia.map(p=>`<p>${esc(p)}</p>`).join("")}<p class="nvfonte">Fonte: ${sh.fontes.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(" · ")}</p></div></section></div>
-  <section id="nvfits"><h2>Fits sugeridos</h2>${nvCats(sh).length>1?`<div class="seg nvfun" role="group" aria-label="Função">${nvCats(sh).map(c=>`<button data-nvfun="${c}" aria-pressed="${c===nvCatDe(sh)}">${esc((N.categorias.find(x=>x.id===c)||{}).n)}</button>`).join("")}</div>`:""}${navesFits(sh)}</section></article>
+  <section id="nvfits"><h2>${nvVeic(nvCatDe(sh))?"Função":"Fits sugeridos"}</h2>${nvCats(sh).length>1?`<div class="seg nvfun" role="group" aria-label="Função">${nvCats(sh).map(c=>`<button data-nvfun="${c}" aria-pressed="${c===nvCatDe(sh)}">${esc((N.categorias.find(x=>x.id===c)||{}).n)}</button>`).join("")}</div>`:""}${nvVeic(nvCatDe(sh))?`<div class="panel"><p style="margin:0">O fit de mineração está na categoria <button class="lj" data-nvfun="${sh.cat}">${esc((N.categorias.find(x=>x.id===sh.cat)||{}).n)}</button>.</p></div>`:navesFits(sh)}</section></article>`}
   <p class="note">Patch ${esc(N.patch)} · revisado em ${esc(N.revisado)}. As notas de uso são avaliação do SC Verse Guide. ${esc(N.fonte)}</p>`}
 
 // ---------- transporte (mapa de carga)
@@ -767,7 +768,7 @@ function pill(){
   tx.textContent=!T?"abra pelo link com ?t=":!LIVE.token_ok?"senha local inválida":LIVE.conectado?(LIVE.nave?"ao vivo · "+LIVE.nave:"ao vivo · a pé"):"jogo desconectado"}
 function detectar(classe){
   const c=String(classe||"").toLowerCase();if(c===LIVE.classe)return;
-  LIVE.classe=c;LIVE.nave=c?c.split("_").slice(1).join(" ").replace(/\b\w/g,m=>m.toUpperCase()):"";
+  LIVE.classe=c;LIVE.nave=c?LIVE.nomeJogo||c.split("_").slice(1).join(" ").replace(/\b\w/g,m=>m.toUpperCase()):"";
   if(!c){LIVE.detectada=null;return}
   // a chave mais longa vence (freelancer_max antes de freelancer)
   const acha=L=>{let r=null,t=0;L.forEach(x=>(x.classe||[]).forEach(k=>{if(c.includes(k)&&k.length>t){r=x;t=k.length}}));return r};
@@ -785,7 +786,7 @@ async function sondar(){
     else{
       const prev=LIVE.servidor;LIVE.servidor=true;LIVE.token_ok=r.ok;
       if(r.ok){const e=await r.json();LIVE.conectado=!!e.conectado;LIVE.voz=!!e.voz_ativa;vozTela(e.tela_voz);LIVE.local=(((e.log||{}).local)||{}).nome||(((e.log||{}).local)||{}).id||"";
-        const cls=(((e.quadro||{}).vehicle||{}).state||{}).class_name||"";
+        const cls=(e.veiculo||{}).classe||"";LIVE.nomeJogo=(e.veiculo||{}).terrestre?e.veiculo.nome:"";
         const u=Number((((e.quadro||{}).actor||{}).state||{}).uec_balance);const uAntes=LIVE.uec;LIVE.uec=e.conectado&&u>0?u:null;
         if(uAntes!==LIVE.uec&&atual==="transporte"&&trSub==="trade"&&!trF.manual){const el=document.querySelector('[data-trf="saldo"]');if(el&&document.activeElement!==el)render()}
         detectar(e.conectado?cls:"")}
@@ -808,7 +809,8 @@ document.addEventListener("click",e=>{
   if(b.dataset.trdjogo){trF.manual=false;ls("vg-saldo-man","0");render();return}
   if(b.dataset.nvcat){const n=D.naves.naves.find(x=>x.cat===b.dataset.nvcat);nvIrCat(b.dataset.nvcat);if(n){nvShip=n.id;nvModo="";ls("vg-nv",nvShip)}nvBusca="";render();return}
   if(b.dataset.nvfun){nvIrCat(b.dataset.nvfun);render();return}
-  if(b.dataset.nvship){if(nvBusca)nvIrCat("");nvShip=b.dataset.nvship;nvModo="";nvBusca="";ls("vg-nv",nvShip);
+  if(b.dataset.nvship){const at=D.naves.naves.find(x=>x.id===nvShip);nvIrCat(nvBusca||!at?"":nvCatDe(at)); // continua na categoria que está na tela
+    nvShip=b.dataset.nvship;nvModo="";nvBusca="";ls("vg-nv",nvShip);
     const q=(D.naves.naves.find(x=>x.id===nvShip)||{}).ref||{};
     if(q.mineracao){ship=q.mineracao[0];ls("vg-ship",ship)}if(q.salvage){svShip=q.salvage[0];ls("vg-sv",svShip)}if(q.combate){cbShip=q.combate[0];ls("vg-cb",cbShip)}
     render();const d=document.getElementById("nvdet"); // no celular a ficha fica abaixo da tela: leva até ela

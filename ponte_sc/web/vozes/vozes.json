@@ -1,0 +1,38 @@
+{
+ "vozes": [
+  {
+   "id": "natural-feminina",
+   "nome": "Natural feminina"
+  },
+  {
+   "id": "natural-grave",
+   "nome": "Natural grave"
+  },
+  {
+   "id": "computador-de-nave",
+   "nome": "Computador de nave"
+  },
+  {
+   "id": "piloto-no-radio",
+   "nome": "Piloto no rádio"
+  },
+  {
+   "id": "comandante-mascarado",
+   "nome": "Comandante mascarado"
+  },
+  {
+   "id": "holograma",
+   "nome": "Holograma"
+  }
+ ],
+ "frases": {
+  "prepare": "Prepare para sair do quantum",
+  "saia": "Saia agora!",
+  "rota": "Rota diferente da escolhida. Sem aviso neste salto.",
+  "etapa": "Primeiro salto feito. Agora mire no próximo destino e salte de novo.",
+  "gotejo": "Atenção. Sua vida está baixando.",
+  "critico": "Dano crítico detectado.",
+  "baixa": "Vida muito baixa. Cure-se agora.",
+  "caido": "Você caiu. Peça socorro."
+ }
+}

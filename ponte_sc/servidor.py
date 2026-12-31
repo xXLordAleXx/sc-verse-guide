@@ -23,7 +23,7 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   POST /api/scanner    {"ativo", "minerio", "nomes", "leve", "so_jogo", "sobrepor", "sobrepor_s", "testar_aviso"}
   GET  /api/refino     pedidos de refino anotados (POST {"novo"|"editar"|"coletado"|"remover"|"limpar_coletados"})
   GET  /api/saida-quantum  aviso de saída do quantum: opções e contagem (POST muda as opções; {"testar": true})
-  GET/POST /api/config   opções da aba Configurações: {"mudo", "vida", "quantum", "voz", "scanner"}
+  GET/POST /api/config   opções da aba Configurações: {"mudo", "fala", "ouvir_fala", "vida", "quantum", "voz", "scanner"}
   POST /api/alerta-vida  {"voz", "som", "tela", "testar"}  aviso de vida caindo rápido (o estado vai em /api/estado)
   POST /api/ferimentos  {"curado": "braco_e" | "tudo"}  tira um ferimento do desenho do corpo
   GET  /api/minerios   histórico de minérios lidos (com o lugar); POST {"remover": t} | {"limpar": true}
@@ -208,7 +208,7 @@ class Painel:
     def config(self) -> dict:
         """As opções de ligar e desligar da aba Configurações, por assunto."""
         v, s, sc = self.comandos_voz, self.saida, scanner()
-        return {"mudo": voz.mudo(), "vida": dict(self.vigia.cfg),
+        return {"mudo": voz.mudo(), "fala": voz.escolhida(), "falas": voz.OPCOES, "vida": dict(self.vigia.cfg),
                 "quantum": {**{k: s.cfg[k] for k in ("voz", "som", "tela")}, "tem_voz": s.tem_voz},
                 "voz": {"som": v.som, "sobrepor": v.sobrepor},
                 "scanner": {k: getattr(sc, k) for k in ("minerio", "nomes", "leve", "so_jogo", "sobrepor", "sobrepor_s")}}
@@ -219,6 +219,12 @@ class Painel:
             return {k: g[k] for k in chaves if k in g}
         if "mudo" in c:
             voz.silenciar(bool(c["mudo"]))
+        if "fala" in c:
+            voz.escolher(str(c["fala"]))
+            self.vigia._preparar()
+            self.saida._preparar()
+        if "fala" in c or c.get("ouvir_fala"):
+            voz.ouvir()
         if g := so("vida", "voz", "som", "tela", "testar"):
             self.vigia.configurar(g)
         if g := so("quantum", "voz", "som", "tela"):

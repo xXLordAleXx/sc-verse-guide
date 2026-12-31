@@ -1,22 +1,32 @@
-"""Sons e falas do app no PC: bipes gerados aqui e frases na voz em português do Windows.
+"""Sons e falas do app no PC: bipes gerados aqui e frases gravadas em web/vozes (ou na voz do Windows).
 
-As frases viram arquivos .wav uma única vez (pasta de dados), então na hora do aviso o som
-sai sem atraso. Sem voz pt-BR instalada no Windows, ficam só os bipes.
+As vozes do app já vêm gravadas: vozes.json lista cada voz e o texto de cada frase. Mudou ou criou uma
+frase? Grave de novo; enquanto a gravação falta, ela sai na voz do Windows. A do Windows vira arquivo
+.wav uma única vez (pasta de dados), então na hora do aviso o som sai sem atraso.
 """
 from __future__ import annotations
 
 import array
 import base64
 import hashlib
+import json
 import math
 import subprocess
 import sys
+import threading
 import wave
 from pathlib import Path
 
 from .caminhos import ler_config, pasta_dados, salvar_config
 
 TAXA = 22050   # Hz, 16 bits, mono (o mesmo formato pedido à voz do Windows)
+
+VOZES = Path(__file__).parent / "web" / "vozes"
+_LISTA = json.loads((VOZES / "vozes.json").read_text(encoding="utf-8"))
+_CHAVE = {texto: chave for chave, texto in _LISTA["frases"].items()}
+WINDOWS = "windows"
+OPCOES = [*_LISTA["vozes"], {"id": WINDOWS, "nome": "Voz do Windows"}]
+PADRAO = OPCOES[0]["id"]
 
 _PS = r"""
 $ErrorActionPreference = 'Stop'
@@ -54,8 +64,32 @@ def _ler(arq: Path) -> array.array:
     return a[ini:]
 
 
-def fala(texto: str) -> array.array | None:
-    """Som da frase, ou None quando o Windows não tem voz em português."""
+def escolhida() -> str:
+    """Voz escolhida em Configurações."""
+    v = ler_config().get("voz_fala")
+    return v if any(v == o["id"] for o in OPCOES) else PADRAO
+
+
+def escolher(qual: str) -> None:
+    if not any(qual == o["id"] for o in OPCOES):
+        raise ValueError("voz")
+    cfg = ler_config()
+    cfg["voz_fala"] = qual
+    salvar_config(cfg)
+
+
+def fala(texto: str, qual: str = "") -> array.array | None:
+    """Som da frase na voz pedida, ou None quando só resta a voz do Windows e ela não fala português."""
+    qual = qual or escolhida()
+    if qual != WINDOWS and texto in _CHAVE:
+        try:
+            return _ler(VOZES / qual / f"{_CHAVE[texto]}.wav")
+        except (OSError, ValueError, EOFError, wave.Error):
+            pass
+    return _fala_windows(texto)
+
+
+def _fala_windows(texto: str) -> array.array | None:
     arq = _pasta() / f"voz-{hashlib.sha1(texto.encode()).hexdigest()[:12]}.wav"
     if not arq.is_file():
         if sys.platform != "win32":
@@ -125,3 +159,22 @@ def tocar(arq: Path) -> None:
         winsound.PlaySound(str(arq), winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
     except (RuntimeError, OSError):
         pass
+
+
+_ouvir_n = 0
+
+
+def ouvir() -> None:
+    """Amostra da voz escolhida, no PC (em segundo plano: a do Windows demora na primeira vez)."""
+    global _ouvir_n
+    _ouvir_n += 1
+    minha, qual = _ouvir_n, escolhida()
+
+    def montar():
+        partes = [fala(_LISTA["frases"][k], qual) for k in ("prepare", "critico")]
+        try:
+            if all(partes) and minha == _ouvir_n:
+                tocar(salvar(f"amostra-{qual}", partes[0], array.array("h", bytes(TAXA)), partes[1]))
+        except OSError:                    # a mesma amostra ainda está tocando
+            pass
+    threading.Thread(target=montar, name="amostra-voz", daemon=True).start()

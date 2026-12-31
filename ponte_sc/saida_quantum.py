@@ -122,6 +122,7 @@ class SaidaQuantum:
 
     def _preparar(self) -> None:
         """Monta os sons em segundo plano (a voz do Windows leva alguns segundos na primeira vez)."""
+        qual = voz.escolhida()
         with self._trava:
             self._geracao += 1
             minha, com_voz, com_som = self._geracao, self.cfg["voz"], self.cfg["som"]
@@ -130,7 +131,7 @@ class SaidaQuantum:
             frases = {"prepare": "Prepare para sair do quantum", "saia": "Saia agora!",
                       "rota": "Rota diferente da escolhida. Sem aviso neste salto.",
                       "etapa": "Primeiro salto feito. Agora mire no próximo destino e salte de novo."}
-            falas = {k: voz.fala(t) for k, t in frases.items()} if com_voz else {}
+            falas = {k: voz.fala(t, qual) for k, t in frases.items()} if com_voz else {}
             curto = voz.bipe(880, 0.12) if com_som else None
             longo = voz.bipe(1320, 0.35) if com_som else None
             partes = {"prepare": (curto, falas.get("prepare")), "tique": (curto,),
@@ -140,7 +141,7 @@ class SaidaQuantum:
             try:
                 for k, ps in partes.items():
                     if any(ps):
-                        sons[k] = voz.salvar(f"quantum-{k}-{int(com_voz)}{int(com_som)}", *ps)
+                        sons[k] = voz.salvar(f"quantum-{k}-{qual}-{int(com_voz)}{int(com_som)}", *ps)
             except OSError:
                 pass
             with self._trava:

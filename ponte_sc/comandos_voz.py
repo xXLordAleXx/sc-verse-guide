@@ -26,6 +26,7 @@ import zipfile
 from array import array
 from pathlib import Path
 
+from . import voz
 from .caminhos import ler_config, pasta_dados, salvar_config
 
 DADOS = json.loads((Path(__file__).parent / "web" / "dados" / "comandos-voz.json").read_text(encoding="utf-8"))
@@ -520,7 +521,7 @@ class ComandosVoz:
     def _avisar(self, titulo: str, detalhe: str, tom: int) -> None:
         if self.sobrepor:
             self._aviso_tela(titulo, detalhe)
-        if self.som and sys.platform == "win32":
+        if self.som and not voz.mudo() and sys.platform == "win32":
             def bipe():
                 try:
                     import winsound

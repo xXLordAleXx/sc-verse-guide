@@ -10,7 +10,7 @@ let ligada=false,falta=false; // falta: visual já aplicado, esperando um toque 
 const quadro=()=>D.querySelector(".liveframe");
 function abrirMenu(on){B.classList.toggle("tcaberto",on);menu.textContent=on?"✕ Fechar":"☰ Menu";menu.setAttribute("aria-expanded",on)}
 function visual(on){ligada=on;B.classList.toggle("tc",on);abrirMenu(false);
-  botao.textContent=on?"✕ Sair da tela cheia":"⛶ Tela cheia";
+  botao.innerHTML=on?"✕<span> Sair da tela cheia</span>":"⛶<span> Tela cheia</span>";botao.setAttribute("aria-label",on?"Sair da tela cheia":"Tela cheia");
   const q=quadro();if(q)q.contentWindow.postMessage({vg:"compacta",on},location.origin)}
 async function pedir(){falta=false;
   // iPhone não tem essa função: fica só com o visual limpo
@@ -23,7 +23,6 @@ menu.addEventListener("click",()=>abrirMenu(!B.classList.contains("tcaberto")));
 $("tcfundo").addEventListener("click",()=>abrirMenu(false));
 addEventListener("hashchange",()=>abrirMenu(false));
 $("tabs").addEventListener("click",e=>{if(e.target.closest("a"))abrirMenu(false)});
-$("cfgbtn").addEventListener("click",()=>abrirMenu(false));
 D.addEventListener("keydown",e=>{if(e.key==="Escape")abrirMenu(false)});
 D.addEventListener("click",e=>{if(falta&&!e.target.closest("#tcbtn"))pedir()},true);
 // toque dentro do painel ao vivo, que é outro documento

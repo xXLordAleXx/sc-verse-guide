@@ -1,4 +1,4 @@
-/* Peças dos temas que têm a mesma estrutura nos três: figura da nave, palco do Ao vivo e janela Aparência. */
+/* Peças dos temas que têm a mesma estrutura nos três: figura da nave, palco do Ao vivo e aba Configurações. */
 .logo b{margin-left:.24em}
 nav#abas button{box-shadow:none!important;text-shadow:none!important}
 .vgfig{position:relative;margin:0 0 14px;display:grid;gap:4px}
@@ -36,17 +36,31 @@ nav#abas button{box-shadow:none!important;text-shadow:none!important}
 @media(min-width:1000px){#painel.ape>#corpo{grid-column:span 6;order:-2;align-self:stretch}}
 @media(max-width:999px){#painel.ape>#corpo{order:-2}}
 @media(max-width:700px){.vgpalco{order:-1}.vgpalco .vgimg{min-height:170px}.vgpalco .vgimg>*{max-height:210px}}
-.cfgcaixa{max-width:460px;max-height:92vh;overflow:auto}
 .cfgtemas{display:grid;gap:8px;margin:14px 0}
 .cfgtemas button{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:10px 12px;min-height:64px;background:transparent;border:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer;border-radius:inherit}
 .cfgtemas button:hover{border-color:var(--mute)}
 .cfgtemas button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .cfgtemas i{flex:none;display:flex;align-items:flex-end;gap:4px;width:64px;height:42px;padding:6px;border:1px solid rgb(255 255 255 / .22)}
 .cfgtemas u{display:block;flex:1;height:60%}.cfgtemas u:first-child{height:100%}
-.cfgtemas small,.cfgchk small{display:block;color:var(--mute);font-size:13px}
-.cfgchk{display:flex;gap:12px;align-items:flex-start;padding-top:14px;border-top:1px solid var(--line);cursor:pointer}
-.cfgchk input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc)}
-#cfgbtn{white-space:nowrap}
+.cfgtemas small{display:block;color:var(--mute);font-size:13px}
+/* aba Configurações */
+.cfggr{columns:2 380px;column-gap:16px;margin-top:22px}
+.cfggr .panel{break-inside:avoid;margin:0 0 16px}
+.cfggr .panel>h3{font-size:20px}
+.cfggr .panel>p{color:var(--mute);font-size:14px;margin:6px 0 10px}
+.cfgl{display:flex;gap:14px;align-items:center;min-height:48px;padding:8px 0;border-top:1px solid var(--line)}
+label.cfgl{cursor:pointer}
+.cfgl>span{flex:1}
+.cfgl small{display:block;color:var(--mute);font-size:13px}
+.cfgl.todos b{font-size:18px}
+.cfgas{margin:16px 0 4px;font-size:15px;font-weight:600;color:var(--acc)}
+.cfgl input[type=checkbox]{appearance:none;flex:none;position:relative;width:48px;height:28px;margin:0;border:1px solid var(--mute);border-radius:14px;background:transparent;cursor:pointer;transition:background .15s}
+.cfgl input[type=checkbox]::before{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--mute);transition:left .15s}
+.cfgl input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
+.cfgl input[type=checkbox]:checked::before{left:24px;background:var(--sobre,var(--bg))}
+.cfgl:has(input:disabled){opacity:.45;cursor:default}
+.cfgl select{min-height:40px;padding:4px 10px;font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){.cfgl input[type=checkbox],.cfgl input[type=checkbox]::before{transition:none}}
 /* painel ao vivo aberto sozinho (celular, segunda tela): fundo e cabeçalho do tema */
 body:has(#painel):not(.embed){background:var(--bg)}
 body:has(#painel):not(.embed)>header{background:var(--bg)}

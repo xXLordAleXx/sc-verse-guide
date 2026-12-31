@@ -14,7 +14,7 @@ import sys
 import wave
 from pathlib import Path
 
-from .caminhos import pasta_dados
+from .caminhos import ler_config, pasta_dados, salvar_config
 
 TAXA = 22050   # Hz, 16 bits, mono (o mesmo formato pedido à voz do Windows)
 
@@ -91,9 +91,34 @@ def salvar(nome: str, *partes) -> Path:
     return arq
 
 
+_mudo: bool | None = None
+
+
+def mudo() -> bool:
+    """Todos os sons do app desligados (Configurações)? Vale para bipes, falas e o som do refino nos aparelhos."""
+    global _mudo
+    if _mudo is None:
+        _mudo = bool(ler_config().get("sons_mudos", False))
+    return _mudo
+
+
+def silenciar(ligar: bool) -> None:
+    global _mudo
+    _mudo = bool(ligar)
+    cfg = ler_config()
+    cfg["sons_mudos"] = _mudo
+    salvar_config(cfg)
+    if _mudo and sys.platform == "win32":
+        try:
+            import winsound
+            winsound.PlaySound(None, 0)            # corta o que estiver tocando
+        except (RuntimeError, OSError):
+            pass
+
+
 def tocar(arq: Path) -> None:
     """Toca sem esperar terminar; um som novo corta o anterior."""
-    if sys.platform != "win32":
+    if mudo() or sys.platform != "win32":
         return
     try:
         import winsound

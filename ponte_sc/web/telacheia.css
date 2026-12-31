@@ -1,9 +1,23 @@
 /* Tela cheia do app inteiro (telacheia.js) e menos sobra em volta no tablet. Carregado depois dos temas. */
-/* ---- tablet, sem tela cheia: cabeçalho mais baixo e o Ao vivo usando a tela toda */
+/* ---- tablet, sem tela cheia: cabeçalho mais baixo */
 @media (pointer:coarse) and (min-width:601px){
  .bar{padding-top:4px;padding-bottom:4px}
  .tabs{padding-top:0}
  .wrap{padding-top:14px}
+}
+/* ---- celular: logo, conexão e tela cheia numa linha; o Ao vivo não repete título nem patch */
+@media (max-width:600px){
+ .bar{padding-top:6px;padding-bottom:4px;gap:6px 10px}
+ .live{flex:0 1 auto;min-width:0;max-width:calc(100% - 210px);padding:3px 10px}
+ #livetxt{overflow:hidden;text-overflow:ellipsis}
+ .logo{font-size:17px!important;white-space:nowrap}
+ #tcbtn{margin-left:auto;min-width:44px;min-height:40px;padding:4px 10px}
+ body:not(.tc) #tcbtn span,.patch em{display:none}
+ .patch{margin-left:0}
+ [data-aba=aovivo] body:not(.tc) .patch{display:none}
+}
+/* ---- tablet e celular: o Ao vivo usa a tela toda */
+@media (pointer:coarse),(max-width:600px){
  .wrap:has(.liveframe){max-width:none;padding:6px 8px}
  .wrap:has(.liveframe) .livehead{display:none}
  .liveframe{margin:0;min-height:320px;height:calc(100vh - var(--topo,100px) - 12px);height:calc(100dvh - var(--topo,100px) - 12px)}

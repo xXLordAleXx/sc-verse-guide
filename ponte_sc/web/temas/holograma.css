@@ -43,6 +43,7 @@ body:has(#painel)::after{display:none}
 #nave,.dial .c b,.sig b{text-shadow:none!important}
 #nave{color:var(--tx)!important;font-weight:500!important;letter-spacing:.02em!important;font-size:20px!important}
 nav#abas button{clip-path:none;text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;padding:9px 16px;background:transparent!important;border-color:transparent!important;font-family:var(--f)}
+nav#abas button.refok:not(.sel){color:var(--ok)}
 nav#abas button.sel{background:var(--holo)!important;color:var(--sobre)!important;box-shadow:none}
 .holo{clip-path:none!important;background:none!important;border:0!important;box-shadow:none!important;padding:4px 8px 12px!important}
 .holo::before,.holo::after{display:none}

@@ -23,6 +23,7 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   POST /api/scanner    {"ativo", "minerio", "nomes", "leve", "so_jogo", "sobrepor", "sobrepor_s", "testar_aviso"}
   GET  /api/refino     pedidos de refino anotados (POST {"novo"|"editar"|"coletado"|"remover"|"limpar_coletados"})
   GET  /api/saida-quantum  aviso de saída do quantum: opções e contagem (POST muda as opções; {"testar": true})
+  GET/POST /api/config   opções da aba Configurações: {"mudo", "vida", "quantum", "voz", "scanner"}
   POST /api/alerta-vida  {"voz", "som", "tela", "testar"}  aviso de vida caindo rápido (o estado vai em /api/estado)
   POST /api/ferimentos  {"curado": "braco_e" | "tudo"}  tira um ferimento do desenho do corpo
   GET  /api/minerios   histórico de minérios lidos (com o lugar); POST {"remover": t} | {"limpar": true}
@@ -53,7 +54,7 @@ from .noticias import noticias
 from .atualizacao import atualizacao
 from . import jogadores
 from .comandos_voz import ComandosVoz
-from . import holograma
+from . import holograma, voz
 from .ocr import leitor, leitor_nomes, scanner, testar_sobreposicao
 from .saida_quantum import SaidaQuantum
 from .vigia import Vigia
@@ -187,6 +188,7 @@ class Painel:
         return {
             "sessao": self._estatisticas(q or {}, self.tele.conectado),
             "vida": self.vigia.estado(),
+            "mudo": voz.mudo(),
             "voz_ativa": self.comandos_voz.ativo,
             "tela_voz": self.comandos_voz.tela_pedida(),
             "eventos_t": [[round(t), e] for t, e in self.tele.eventos[-10:]],
@@ -202,6 +204,31 @@ class Painel:
             "quadro": q,
             "log": self.gamelog.estado() if self.gamelog else None,
         }
+
+    def config(self) -> dict:
+        """As opções de ligar e desligar da aba Configurações, por assunto."""
+        v, s, sc = self.comandos_voz, self.saida, scanner()
+        return {"mudo": voz.mudo(), "vida": dict(self.vigia.cfg),
+                "quantum": {**{k: s.cfg[k] for k in ("voz", "som", "tela")}, "tem_voz": s.tem_voz},
+                "voz": {"som": v.som, "sobrepor": v.sobrepor},
+                "scanner": {k: getattr(sc, k) for k in ("minerio", "nomes", "leve", "so_jogo", "sobrepor", "sobrepor_s")}}
+
+    def configurar(self, c: dict) -> None:
+        def so(grupo: str, *chaves) -> dict:
+            g = c.get(grupo) or {}
+            return {k: g[k] for k in chaves if k in g}
+        if "mudo" in c:
+            voz.silenciar(bool(c["mudo"]))
+        if g := so("vida", "voz", "som", "tela", "testar"):
+            self.vigia.configurar(g)
+        if g := so("quantum", "voz", "som", "tela"):
+            self.saida.configurar(g)
+        if g := so("voz", "som", "sobrepor"):
+            self.comandos_voz.configurar(g)
+        if g := so("scanner", "minerio", "nomes", "leve", "so_jogo", "sobrepor", "sobrepor_s"):
+            scanner().configurar(**g)
+        if (c.get("scanner") or {}).get("testar"):
+            testar_sobreposicao()
 
     def acionar(self, nome: str, segurar_ms: int | None, confirmar: bool) -> tuple[int, dict]:
         aceitas = {a.get("action_name") for a in self.acoes()}
@@ -362,6 +389,8 @@ def _handler(painel: Painel):
                 return self._json(200, refino.lista())
             if u.path == "/api/saida-quantum":
                 return self._json(200, painel.saida.estado())
+            if u.path == "/api/config":
+                return self._json(200, painel.config())
             if u.path == "/api/minerios":
                 from . import achados
                 return self._json(200, {"lista": achados.lista()})
@@ -443,6 +472,13 @@ def _handler(painel: Painel):
                 except (ValueError, TypeError, AttributeError, KeyError) as e:
                     return self._json(400, {"erro": f"pedido inválido: {e}"})
                 return self._json(200, painel.saida.estado())
+            if u.path == "/api/config":
+                try:
+                    n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                    painel.configurar(json.loads(self.rfile.read(n) or b"{}"))
+                except (ValueError, TypeError, AttributeError, KeyError) as e:
+                    return self._json(400, {"erro": f"pedido inválido: {e}"})
+                return self._json(200, painel.config())
             if u.path in ("/api/alerta-vida", "/api/ferimentos"):
                 try:
                     n = min(int(self.headers.get("Content-Length") or 0), 4096)

@@ -1,0 +1,31 @@
+/* Aba Ações em ícones (padrão no celular; opcional no tablet e no PC). Segurar o dedo mostra o nome e a explicação (#dica). */
+#listaacoes .ic,#listaacoes .sl,#listaacoes .sg{display:none}
+#listaacoes.icones .ic{display:block;width:26px;height:26px;margin:0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#listaacoes.icones button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#listaacoes.icones button:disabled{pointer-events:none}
+body.modo-acoes #listaacoes.icones .bts,body.modo-acoes #listaacoes.icones:not(.semdesc) .bts{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}
+body.modo-acoes #listaacoes.icones .bts button{position:relative;min-width:0;min-height:56px;padding:6px 3px;font-size:11px;line-height:1.15}
+#listaacoes.icones .bts button:not(.semicone,.armado) .nm,#listaacoes.icones .bts button small{display:none}
+#listaacoes.icones .bts button .nm{display:block;overflow-wrap:anywhere;font-weight:500}
+#listaacoes.icones .bts button.armado{font-size:10px}
+/* selo: o que muda entre botões do mesmo desenho (ON, OFF, +, −, número); três pontos = toque longo no jogo */
+#listaacoes.icones .sl{display:block;position:absolute;right:4px;bottom:3px;font-size:10px;font-weight:700;letter-spacing:.02em;line-height:1;opacity:.95}
+#listaacoes.icones .sg{display:block;position:absolute;left:5px;top:2px;font-size:11px;font-weight:700;line-height:1}
+#listaacoes.icones .bts button:has(.sl) .ic{margin-top:-7px}
+/* com nomes embaixo */
+body.modo-acoes #listaacoes.icones.nomes .bts,body.modo-acoes #listaacoes.icones.nomes:not(.semdesc) .bts{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+#listaacoes.icones.nomes .bts button:not(.armado) .nm{display:block;margin-top:4px}
+#listaacoes.icones.nomes .bts button:has(.sl) .ic{margin-top:0}
+#listaacoes.icones.nomes .sl{bottom:auto;top:4px}
+/* barra do topo numa linha só */
+#listaacoes.icones .ctxbar{gap:6px;margin-bottom:6px}
+#listaacoes.icones .ctxbar button{flex:1 1 40px;max-width:64px;min-height:44px;padding:6px 4px}
+#listaacoes.icones .ctxbar button .nm,#listaacoes.icones .ctxbar #verdesc,#listaacoes.icones .ctxbar #telacheia{display:none}
+#listaacoes.icones .ctxbar .ic{width:22px;height:22px}
+#listaacoes.icones .ctxbar button[aria-pressed=true]{color:var(--holo);border-color:var(--holo)}
+#listaacoes.icones .ctxbar #ctxinfo{order:9;flex:1 1 100%}
+#listaacoes:not(.icones) .ctxbar #vernomes{display:none}
+#dica{position:fixed;z-index:40;width:max-content;max-width:min(280px,calc(100vw - 16px));padding:10px 14px;background:var(--bg);color:var(--ink,#e8f6ff);border:1px solid var(--holo);box-shadow:0 6px 24px rgba(0,0,0,.7);font-size:14px;line-height:1.35;pointer-events:none}
+#dica[hidden]{display:none}
+#dica b{display:block;font-size:15px}
+#dica small{display:block;margin-top:4px;font-size:12px;color:var(--holo)}

@@ -7,6 +7,7 @@
 <title>SC Verse Guide · Ao vivo</title>
 <link rel="stylesheet" href="ao-vivo-botoes.css">
 <link rel="stylesheet" href="mfd.css">
+<link rel="stylesheet" href="acoes-icones.css">
 <style>
   /* Visual holográfico inspirado em interfaces de pulso de ficção científica (sem arte do jogo) */
   :root{--bg:#03101a;--holo:#5fe3ff;--holo2:#38b6d6;--fraco:rgb(var(--h) / .55);--linha:rgb(var(--h) / .28);--pn:rgba(28,120,160,.10);--tx:#d9f6ff;--mu:#7fb3c4;
@@ -320,6 +321,7 @@
   .sqplaca.ja{border-color:var(--ok);background:rgb(var(--okc) / .12)}.sqplaca.ja b{color:var(--ok)}
 </style>
 <script src="temas.js"></script>
+<script src="acoes-icones.js"></script>
 </head>
 <body>
 <header>
@@ -524,7 +526,7 @@ function anel(rot, f, txt, inverso){
     <circle cx="36" cy="36" r="30" fill="none" stroke="${cor}" stroke-width="5" stroke-dasharray="${c*v} ${c}" transform="rotate(-90 36 36)" style="filter:drop-shadow(0 0 3px ${cor})"/></svg>
     <b class="num">${txt ?? (f===null?'–':fmt(v*100))}</b><small>${rot}</small></div>`;
 }
-function ultimo(a,t){ const e=$('ultacao'); if(e) e.textContent='Última ação: '+a+' → '+t; }
+function ultimo(a,t){ const e=$('ultacao'); if(e) delete e.dataset.dica, e.textContent='Última ação: '+(nomeAcao[a]||a)+' → '+t; }
 function toast(t){ const m=$('msg'); m.textContent=t; m.classList.add('vis'); clearTimeout(toast._t); toast._t=setTimeout(()=>m.classList.remove('vis'),1800); }
 function dur(s){ s=Math.max(0,Math.round(s||0)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h? `${h} h ${String(m).padStart(2,'0')} min` : `${m} min`; }
 function hhmm(ts){ if(!ts) return null; const d = typeof ts==='number' ? new Date(ts*1000) : new Date(ts); return isNaN(d)? ts : d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
@@ -1200,12 +1202,28 @@ function nomeLegivel(a){
   return t ? t[0].toUpperCase()+t.slice(1) : a;
 }
 let mostrarDesc = (()=>{try{return localStorage.getItem('vg-acoes-desc')!=='0'}catch(e){return true}})();
+// botões em ícones: padrão no celular; no tablet e no PC a pessoa escolhe (vale para o aparelho)
+const nomeAcao = {}, ehCelular = matchMedia('(max-width:600px),(max-height:500px) and (pointer:coarse)');
+const guardado = k => { try{return localStorage.getItem(k)}catch(e){return null} };
+let modoIcones = guardado('vg-acoes-icones'), comNomes = guardado('vg-acoes-nomes')==='1';
+const emIcones = () => modoIcones===null ? ehCelular.matches : modoIcones==='1';
+const desenho = i => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONE_SVG[i]}</svg>`;
+const rotulo = (i, t) => `${desenho(i)}<span class="nm">${t}</span>`;
+function aplicarModo(){
+  const l = $('listaacoes'), ic = emIcones(); l.classList.toggle('icones', ic); l.classList.toggle('nomes', comNomes);
+  const b = $('vericones'), n = $('vernomes'); if (!b) return;
+  b.innerHTML = ic ? rotulo('layout-list','Botões com texto') : rotulo('icons','Botões em ícones'); b.title = ic ? 'Botões com texto' : 'Botões em ícones';
+  n.setAttribute('aria-pressed', comNomes);
+  const u = $('ultacao'); if (u.dataset.dica) u.textContent = ic ? 'Toque para mandar o comando. Segure o dedo para ver o que o botão faz.' : 'Toque num botão: a resposta do jogo aparece aqui.';
+}
+ehCelular.addEventListener('change', aplicarModo);
 async function carregarAcoes(){
   const d = await lerAcoes(); if (!d){ $('listaacoes').textContent='Link sem token válido. Use o link exibido no terminal.'; return; }
   const teclas = d.teclas || {}, temTeclas = Object.keys(teclas).length > 0;
   const perig = new Set(d.catalogo.perigosas);
   const conhecidas = new Set(), desc = d.catalogo.descricoes || {};
-  const botao = (a, rot, txt, off, dica) => `<button data-a="${esc(a)}" class="${perig.has(a)?'perigo':''}" ${off?'disabled':''} title="${esc(off?dica:txt||rot)}">${esc(rot)}${txt?`<small class="ds">${esc(txt)}</small>`:''}<small class="tk">${esc(teclas[a]||(off&&dica===SEM_TECLA?'sem tecla':''))}</small></button>`;
+  const botao = (a, rot, txt, off, dica) => { const [i, selo, longo] = ICONE_ACAO[a]||[]; nomeAcao[a] = rot;
+    return `<button data-a="${esc(a)}" class="${perig.has(a)?'perigo':''}${i?'':' semicone'}" ${off?'disabled':''} title="${esc(off?dica:txt||rot)}" aria-label="${esc(rot+(txt?'. '+txt:''))}">${i?desenho(i):''}<span class="nm">${esc(rot)}</span>${selo?`<span class="sl">${selo}</span>`:''}${longo?'<span class="sg">…</span>':''}${txt?`<small class="ds">${esc(txt)}</small>`:''}<small class="tk">${esc(teclas[a]||(off&&dica===SEM_TECLA?'sem tecla':''))}</small></button>`; };
   const grupo = (nome, bts) => bts ? `<div class="grupo" data-ctx="${/a pé|emote/i.test(nome)?'pe':/câmera|sem explicação/i.test(nome)?'todos':'nave'}"><h3>${esc(nome)}</h3><div class="bts">${bts}</div></div>` : '';
   let html = '';
   for (const g of d.catalogo.grupos){
@@ -1226,10 +1244,10 @@ async function carregarAcoes(){
       + (d.erro_teclas ? `<p class="nota">Só li as teclas que você personalizou; as teclas padrão do jogo falharam (${esc(d.erro_teclas)}).</p>` : '')
       : `<p class="vazio">Não consegui ler as teclas do jogo${d.erro_teclas?' ('+esc(d.erro_teclas)+')':''}. Abra o jogo uma vez e reabra o app.</p>`) + html;
   const barra = `<div class="ctxbar" role="group" aria-label="Quais comandos mostrar">
-      ${[['auto','Automático'],['nave','Nave'],['pe','A pé'],['todos','Todos']].map(([k,r])=>`<button data-ctx="${k}" class="${ctxEscolha===k?'sel':''}">${r}</button>`).join('')}
-      <span id="ctxinfo"></span><button id="verdesc" aria-pressed="${mostrarDesc}">${mostrarDesc?'Esconder explicações':'Mostrar explicações'}</button><button id="semtecla">${mostrarSem?'Esconder sem tecla':'Mostrar sem tecla'}</button><button id="telacheia" title="Tela cheia">⛶ Tela cheia</button></div>`;
-  $('listaacoes').innerHTML = barra + '<p id="ultacao" class="ultacao">Toque num botão: a resposta do jogo aparece aqui.</p>' + html; $('listaacoes').classList.remove('vazio'); $('listaacoes').classList.toggle('semdesc', !mostrarDesc);
-  aplicarCtx(); pintarAcoes(ultimoQ);
+      ${[['auto','Automático','wand','Mostra os comandos conforme você está na nave ou a pé'],['nave','Nave','rocket','Só os comandos da nave'],['pe','A pé','walk','Só os comandos a pé'],['todos','Todos','apps','Todos os comandos']].map(([k,r,i,t])=>`<button data-ctx="${k}" class="${ctxEscolha===k?'sel':''}" title="${t}" aria-label="${r}">${rotulo(i,r)}</button>`).join('')}
+      <span id="ctxinfo"></span><button id="verdesc" aria-pressed="${mostrarDesc}">${mostrarDesc?'Esconder explicações':'Mostrar explicações'}</button><button id="vernomes" aria-label="Nomes embaixo dos ícones" title="Nomes embaixo dos ícones">${rotulo('typography','Nomes')}</button><button id="semtecla" aria-pressed="${mostrarSem}" title="Comandos sem tecla ou que esta versão do jogo não tem">${rotulo('keyboard-off',mostrarSem?'Esconder sem tecla':'Mostrar sem tecla')}</button><button id="vericones"></button><button id="telacheia" title="Tela cheia">⛶ Tela cheia</button></div>`;
+  $('listaacoes').innerHTML = barra + '<p id="ultacao" class="ultacao" data-dica="1"></p>' + html; $('listaacoes').classList.remove('vazio'); $('listaacoes').classList.toggle('semdesc', !mostrarDesc);
+  aplicarModo(); aplicarCtx(); pintarAcoes(ultimoQ);
 }
 // ---------- estado atual nos botões (o que a telemetria informa)
 function estadoAcoes(q){
@@ -1314,11 +1332,41 @@ async function telaCheia(){
   marcarCheia(true);   // iPhone/iPad: ocupa a tela toda dentro do app
 }
 document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && cheia && !document.body.classList.contains('pseudo-cheia')){ marcarCheia(false); MFD.saiuDaTela(); } });
+// segurar o dedo num ícone: mostra nome, explicação, estado e tecla, sem mandar o comando
+(() => {
+  const l = $('listaacoes'), d = document.createElement('div'); d.id='dica'; d.hidden=true; d.setAttribute('role','tooltip'); document.body.appendChild(d);
+  let espera, some, x0=0, y0=0, segurou=false;
+  // botão desligado não recebe toque: procura pela posição do dedo
+  const sob = ev => ev.target.closest('button') || [...l.querySelectorAll('button:disabled:not(.oculto)')].find(b => { const r=b.getBoundingClientRect(); return ev.clientX>=r.left && ev.clientX<=r.right && ev.clientY>=r.top && ev.clientY<=r.bottom; });
+  const mostrar = b => {
+    const t = s => b.querySelector(s)?.textContent.trim() || '', nome = nomeAcao[b.dataset.a] || b.getAttribute('aria-label') || t('.nm');
+    const texto = b.dataset.a ? t('.ds') : b.title!==nome ? b.title : '', pe = [t('.st') && 'Agora: '+t('.st'), b.disabled ? b.title : t('.tk') && 'Tecla: '+t('.tk'), b.classList.contains('perigo') && 'Pede dois toques'].filter(Boolean).join(' · ');
+    d.innerHTML = `<b>${esc(nome)}</b>${esc(texto)}${pe?`<small>${esc(pe)}</small>`:''}`; d.hidden=false;
+    const r = b.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
+    d.style.left = Math.max(8, Math.min(innerWidth-w-8, r.left+r.width/2-w/2))+'px';
+    d.style.top = (r.top-h-12 >= 8 ? r.top-h-12 : Math.min(innerHeight-h-8, r.bottom+12))+'px';
+  };
+  const parar = () => { clearTimeout(espera); clearTimeout(some); some=setTimeout(()=>{ d.hidden=true; }, 600); };
+  l.addEventListener('pointerdown', ev => {
+    clearTimeout(espera); segurou=false; d.hidden=true;
+    if (!emIcones() || ev.button) return;
+    const b = sob(ev); if (!b || b.classList.contains('armado')) return;
+    x0=ev.clientX; y0=ev.clientY;
+    espera = setTimeout(()=>{ segurou=true; clearTimeout(some); mostrar(b); try{navigator.vibrate?.(12)}catch(e){} }, 400);
+  });
+  addEventListener('pointermove', ev => { if (!segurou && Math.hypot(ev.clientX-x0, ev.clientY-y0)>10) clearTimeout(espera); });
+  addEventListener('pointerup', () => { parar(); if (segurou) setTimeout(()=>{ segurou=false; }, 300); });
+  addEventListener('pointercancel', parar);
+  l.addEventListener('contextmenu', ev => { if (emIcones() && ev.target.closest('button,.bts')) ev.preventDefault(); });
+  l.addEventListener('click', ev => { if (segurou){ segurou=false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
+})();
 $('listaacoes').addEventListener('click', ev => {
   const c = ev.target.closest('.ctxbar button[data-ctx]'); if (c){ ctxEscolha=c.dataset.ctx; try{localStorage.setItem('vg-ctx',ctxEscolha)}catch(e){} aplicarCtx(); return; }
   if (ev.target.closest('#telacheia')) telaCheia();
   const v = ev.target.closest('#verdesc'); if (v){ mostrarDesc=!mostrarDesc; try{localStorage.setItem('vg-acoes-desc',mostrarDesc?'1':'0')}catch(e){} v.textContent = mostrarDesc?'Esconder explicações':'Mostrar explicações'; v.setAttribute('aria-pressed',mostrarDesc); $('listaacoes').classList.toggle('semdesc',!mostrarDesc); }
-  const m = ev.target.closest('#semtecla'); if (m){ mostrarSem=!mostrarSem; m.textContent = mostrarSem?'Esconder sem tecla':'Mostrar sem tecla'; aplicarCtx(); }
+  const m = ev.target.closest('#semtecla'); if (m){ mostrarSem=!mostrarSem; m.querySelector('.nm').textContent = mostrarSem?'Esconder sem tecla':'Mostrar sem tecla'; m.setAttribute('aria-pressed',mostrarSem); aplicarCtx(); }
+  if (ev.target.closest('#vericones')){ modoIcones = emIcones()?'0':'1'; try{localStorage.setItem('vg-acoes-icones',modoIcones)}catch(e){} aplicarModo(); }
+  if (ev.target.closest('#vernomes')){ comNomes=!comNomes; try{localStorage.setItem('vg-acoes-nomes',comNomes?'1':'0')}catch(e){} aplicarModo(); }
 });
 const armados = {};
 $('listaacoes').addEventListener('click', async ev => {
@@ -1326,12 +1374,12 @@ $('listaacoes').addEventListener('click', async ev => {
   const a = b.dataset.a;
   let confirmar = false;
   if (b.classList.contains('perigo')){
-    if (!armados[a]){ armados[a]=true; b.classList.add('armado'); b.dataset.orig=b.innerHTML; b.textContent='TOQUE DE NOVO'; setTimeout(()=>{armados[a]=false;b.classList.remove('armado');b.innerHTML=b.dataset.orig;},3000); return; }
+    if (!armados[a]){ armados[a]=true; b.classList.add('armado'); b.dataset.orig=b.innerHTML; b.textContent='TOQUE DE NOVO'; if (emIcones()) toast(nomeAcao[a]+': toque de novo para confirmar'); setTimeout(()=>{armados[a]=false;b.classList.remove('armado');b.innerHTML=b.dataset.orig;},3000); return; }
     confirmar = true; armados[a]=false; b.classList.remove('armado'); b.innerHTML=b.dataset.orig;
   }
   const r = await enviarAcao(a, confirmar);
   b.classList.add(r.ok?'ok':'falha'); setTimeout(()=>b.classList.remove('ok','falha'),900);
-  toast(r.texto);
+  toast((emIcones() ? nomeAcao[a]+': ' : '')+r.texto);
 });
 // ---------- pedidos de refino (anotados pelo jogador; o aviso do Game.log marca como pronto)
 const REFINARIAS = {

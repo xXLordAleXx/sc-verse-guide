@@ -34,5 +34,33 @@
   "critico": "Dano crítico detectado.",
   "baixa": "Vida muito baixa. Cure-se agora.",
   "caido": "Você caiu. Peça socorro."
+ },
+ "minerios": {
+  "Quantainium": "Quantânio",
+  "Stileron": "Estíleron",
+  "Savrilium": "Savrílio",
+  "Ouratite": "Ouratita",
+  "Riccite": "Ricita",
+  "Lindinium": "Lindínio",
+  "Beryl": "Berilo",
+  "Taranite": "Taranita",
+  "Borase": "Borase",
+  "Gold": "Ouro",
+  "Bexalite": "Bexalita",
+  "Laranite": "Laranita",
+  "Aslarite": "Aslarita",
+  "Titanium": "Titânio",
+  "Tungsten": "Tungstênio",
+  "Agricium": "Agrício",
+  "Torite": "Torita",
+  "Hephaestanite": "Hefestanita",
+  "Tin": "Estanho",
+  "Quartz": "Quartzo",
+  "Corundum": "Corindo",
+  "Copper": "Cobre",
+  "Silicon": "Silício",
+  "Iron": "Ferro",
+  "Aluminium": "Alumínio",
+  "Ice": "Gelo"
  }
 }

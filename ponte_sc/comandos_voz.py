@@ -312,6 +312,7 @@ RESPOSTAS = {"OK": "feito", "DESCONHECIDA": "esta versão do jogo não oferece e
 
 class ComandosVoz:
     CHAVE = "comandos_voz"
+    lista = staticmethod(lista)
 
     def __init__(self, painel):
         self.painel = painel

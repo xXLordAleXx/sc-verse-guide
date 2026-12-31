@@ -54,7 +54,7 @@ from .comercio import comercio
 from .noticias import noticias
 from .atualizacao import atualizacao
 from . import jogadores
-from .comandos_voz import ComandosVoz, lista
+from .comandos_voz import ComandosVoz
 from . import holograma, voz
 from .ocr import leitor, leitor_nomes, scanner, testar_sobreposicao
 from .saida_quantum import SaidaQuantum
@@ -407,7 +407,7 @@ def _handler(painel: Painel):
             if u.path == "/api/voz":
                 return self._json(200, painel.comandos_voz.estado())
             if u.path == "/api/voz/comandos":
-                return self._json(200, {"grupos": lista()})
+                return self._json(200, {"grupos": painel.comandos_voz.lista()})
             if u.path == "/api/ocr":
                 return self._json(200, leitor().estado())
             if u.path == "/api/ocr-nomes":

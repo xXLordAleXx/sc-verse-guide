@@ -212,7 +212,7 @@ class Painel:
         return {"mudo": voz.mudo(), "fala": voz.escolhida(), "falas": voz.OPCOES, "vida": dict(self.vigia.cfg),
                 "quantum": {**{k: s.cfg[k] for k in ("voz", "som", "tela")}, "tem_voz": s.tem_voz},
                 "voz": {"som": v.som, "sobrepor": v.sobrepor},
-                "scanner": {k: getattr(sc, k) for k in ("minerio", "nomes", "leve", "so_jogo", "sobrepor", "sobrepor_s")}}
+                "scanner": {k: getattr(sc, k) for k in ("minerio", "nomes", "leve", "so_jogo", "sobrepor", "sobrepor_s", "falar")}}
 
     def configurar(self, c: dict) -> None:
         def so(grupo: str, *chaves) -> dict:
@@ -232,7 +232,7 @@ class Painel:
             self.saida.configurar(g)
         if g := so("voz", "som", "sobrepor"):
             self.comandos_voz.configurar(g)
-        if g := so("scanner", "minerio", "nomes", "leve", "so_jogo", "sobrepor", "sobrepor_s"):
+        if g := so("scanner", "minerio", "nomes", "leve", "so_jogo", "sobrepor", "sobrepor_s", "falar"):
             scanner().configurar(**g)
         if (c.get("scanner") or {}).get("testar"):
             testar_sobreposicao()
@@ -504,7 +504,7 @@ def _handler(painel: Painel):
                     n = min(int(self.headers.get("Content-Length") or 0), 4096)
                     c = json.loads(self.rfile.read(n) or b"{}")
                     scanner().configurar(**{k: c[k] for k in ("ativo", "minerio", "nomes", "leve", "so_jogo",
-                                                               "sobrepor", "sobrepor_s") if k in c})
+                                                               "sobrepor", "sobrepor_s", "falar") if k in c})
                     if c.get("testar_aviso"):
                         testar_sobreposicao()
                 except (ValueError, TypeError, AttributeError) as e:

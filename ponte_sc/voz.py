@@ -14,6 +14,7 @@ import math
 import subprocess
 import sys
 import threading
+import time
 import wave
 from pathlib import Path
 
@@ -23,7 +24,8 @@ TAXA = 22050   # Hz, 16 bits, mono (o mesmo formato pedido à voz do Windows)
 
 VOZES = Path(__file__).parent / "web" / "vozes"
 _LISTA = json.loads((VOZES / "vozes.json").read_text(encoding="utf-8"))
-_CHAVE = {texto: chave for chave, texto in _LISTA["frases"].items()}
+MINERIOS = _LISTA["minerios"]         # nome do minério nos dados -> como se fala
+_CHAVE = {**{t: k for k, t in _LISTA["frases"].items()}, **{t: f"minerio-{k}" for k, t in MINERIOS.items()}}
 WINDOWS = "windows"
 OPCOES = [*_LISTA["vozes"], {"id": WINDOWS, "nome": "Voz do Windows"}]
 PADRAO = OPCOES[0]["id"]
@@ -150,9 +152,26 @@ def silenciar(ligar: bool) -> None:
             pass
 
 
-def tocar(arq: Path) -> None:
-    """Toca sem esperar terminar; um som novo corta o anterior."""
-    if mudo() or sys.platform != "win32":
+_ate = 0.0
+
+
+def ocupado() -> bool:
+    """Um aviso (não um nome de minério) ainda está tocando?"""
+    return time.monotonic() < _ate
+
+
+def tocar(arq: Path, leve: bool = False) -> None:
+    """Toca sem esperar terminar; um som novo corta o anterior. Som leve não corta um aviso."""
+    global _ate
+    if mudo() or leve and ocupado():
+        return
+    if not leve:
+        try:
+            with wave.open(str(arq), "rb") as w:
+                _ate = time.monotonic() + w.getnframes() / w.getframerate()
+        except (OSError, EOFError, wave.Error):
+            pass
+    if sys.platform != "win32":
         return
     try:
         import winsound

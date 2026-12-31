@@ -1208,11 +1208,12 @@ const guardado = k => { try{return localStorage.getItem(k)}catch(e){return null}
 let modoIcones = guardado('vg-acoes-icones'), comNomes = guardado('vg-acoes-nomes')!=='0';
 const emIcones = () => modoIcones===null ? telaToque.matches : modoIcones==='1';
 const desenho = i => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONE_SVG[i]}</svg>`;
-const rotulo = (i, t) => `${desenho(i)}<span class="nm">${t}</span>`;
+// botão da barra: nome inteiro nos botões com texto, nome curto embaixo do ícone
+const rotulo = (i, t, curto) => `${desenho(i)}<span class="nm">${t}</span><span class="ct">${curto||t}</span>`;
 function aplicarModo(){
   const l = $('listaacoes'), ic = emIcones(); l.classList.toggle('icones', ic); l.classList.toggle('nomes', comNomes);
   const b = $('vericones'), n = $('vernomes'); if (!b) return;
-  b.innerHTML = ic ? rotulo('layout-list','Botões com texto') : rotulo('icons','Botões em ícones'); b.title = ic ? 'Botões com texto' : 'Botões em ícones';
+  b.innerHTML = ic ? rotulo('layout-list','Botões com texto','Texto') : rotulo('icons','Botões em ícones','Ícones'); b.title = ic ? 'Botões com texto' : 'Botões em ícones';
   n.setAttribute('aria-pressed', comNomes);
   const u = $('ultacao'); if (u.dataset.dica) u.textContent = ic ? 'Toque para mandar o comando. Segure o dedo para ver o que o botão faz.' : 'Toque num botão: a resposta do jogo aparece aqui.';
 }
@@ -1244,8 +1245,8 @@ async function carregarAcoes(){
       + (d.erro_teclas ? `<p class="nota">Só li as teclas que você personalizou; as teclas padrão do jogo falharam (${esc(d.erro_teclas)}).</p>` : '')
       : `<p class="vazio">Não consegui ler as teclas do jogo${d.erro_teclas?' ('+esc(d.erro_teclas)+')':''}. Abra o jogo uma vez e reabra o app.</p>`) + html;
   const barra = `<div class="ctxbar" role="group" aria-label="Quais comandos mostrar">
-      ${[['auto','Automático','wand','Mostra os comandos conforme você está na nave ou a pé'],['nave','Nave','rocket','Só os comandos da nave'],['pe','A pé','walk','Só os comandos a pé'],['todos','Todos','apps','Todos os comandos']].map(([k,r,i,t])=>`<button data-ctx="${k}" class="${ctxEscolha===k?'sel':''}" title="${t}" aria-label="${r}">${rotulo(i,r)}</button>`).join('')}
-      <span id="ctxinfo"></span><button id="verdesc" aria-pressed="${mostrarDesc}">${mostrarDesc?'Esconder explicações':'Mostrar explicações'}</button><button id="vernomes" aria-label="Nomes embaixo dos ícones" title="Nomes embaixo dos ícones">${rotulo('typography','Nomes')}</button><button id="semtecla" aria-pressed="${mostrarSem}" title="Comandos sem tecla ou que esta versão do jogo não tem">${rotulo('keyboard-off',mostrarSem?'Esconder sem tecla':'Mostrar sem tecla')}</button><button id="vericones"></button><button id="telacheia" title="Tela cheia">⛶ Tela cheia</button></div>`;
+      ${[['auto','Automático','wand','Mostra os comandos conforme você está na nave ou a pé'],['nave','Nave','rocket','Só os comandos da nave'],['pe','A pé','walk','Só os comandos a pé'],['todos','Todos','apps','Todos os comandos']].map(([k,r,i,t])=>`<button data-ctx="${k}" class="${ctxEscolha===k?'sel':''}" title="${t}" aria-label="${r}">${rotulo(i,r,k==='auto'?'Auto':'')}</button>`).join('')}
+      <span id="ctxinfo"></span><button id="verdesc" aria-pressed="${mostrarDesc}">${mostrarDesc?'Esconder explicações':'Mostrar explicações'}</button><button id="vernomes" aria-label="Nomes embaixo dos ícones" title="Nomes embaixo dos ícones">${rotulo('typography','Nomes')}</button><button id="semtecla" aria-pressed="${mostrarSem}" title="Comandos sem tecla ou que esta versão do jogo não tem">${rotulo('keyboard-off',mostrarSem?'Esconder sem tecla':'Mostrar sem tecla','S/ tecla')}</button><button id="vericones"></button><button id="telacheia" title="Tela cheia">⛶ Tela cheia</button></div>`;
   $('listaacoes').innerHTML = barra + '<p id="ultacao" class="ultacao" data-dica="1"></p>' + html; $('listaacoes').classList.remove('vazio'); $('listaacoes').classList.toggle('semdesc', !mostrarDesc);
   aplicarModo(); aplicarCtx(); pintarAcoes(ultimoQ);
 }

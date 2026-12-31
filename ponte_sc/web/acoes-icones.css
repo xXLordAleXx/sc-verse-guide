@@ -1,5 +1,5 @@
 /* Aba Ações em ícones (padrão no celular e no tablet; opcional no PC). Segurar o dedo mostra o nome e a explicação (#dica). */
-#listaacoes .ic,#listaacoes .sl,#listaacoes .sg{display:none}
+#listaacoes .ic,#listaacoes .ct,#listaacoes .sl,#listaacoes .sg{display:none}
 #listaacoes.icones .ic{display:block;width:26px;height:26px;margin:0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #listaacoes.icones button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #listaacoes.icones button:disabled{pointer-events:none}
@@ -22,6 +22,8 @@ body.modo-acoes #listaacoes.icones.nomes .bts,body.modo-acoes #listaacoes.icones
 #listaacoes.icones .ctxbar button{flex:1 1 40px;max-width:64px;min-height:44px;padding:6px 4px}
 #listaacoes.icones .ctxbar button .nm,#listaacoes.icones .ctxbar #verdesc,#listaacoes.icones .ctxbar #telacheia{display:none}
 #listaacoes.icones .ctxbar .ic{width:22px;height:22px}
+#listaacoes.icones.nomes .ctxbar .ct{display:block;margin-top:3px;font-size:11px;line-height:1.1;font-weight:500;letter-spacing:0;text-transform:none;white-space:nowrap}
+#listaacoes.icones.nomes .ctxbar button{padding:6px 1px}
 #listaacoes.icones .ctxbar button[aria-pressed=true]{color:var(--holo);border-color:var(--holo)}
 #listaacoes.icones .ctxbar #ctxinfo{order:9;flex:1 1 100%}
 #listaacoes:not(.icones) .ctxbar #vernomes{display:none}
@@ -34,4 +36,13 @@ body.modo-acoes #listaacoes.icones.nomes .bts,body.modo-acoes #listaacoes.icones
   body.modo-acoes #listaacoes.icones.nomes .bts,body.modo-acoes #listaacoes.icones.nomes:not(.semdesc) .bts{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
   body.modo-acoes #listaacoes.icones.nomes .bts button{min-height:72px;font-size:13px}
   #listaacoes.icones.nomes .bts .ic{width:30px;height:30px}
+  #listaacoes.icones.nomes .ctxbar button{max-width:96px;min-height:58px}
+  #listaacoes.icones.nomes .ctxbar .ct{font-size:13px}
+}
+@media (max-width:600px){
+  #listaacoes.icones .ctxbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  #listaacoes.icones .ctxbar button{min-width:0;max-width:none}
+  #listaacoes.icones .ctxbar #ctxinfo{grid-column:1/-1}
+  #listaacoes.icones.nomes .ctxbar .ct{font-size:min(11px,2.8vw)}
+  [data-tema=orbita] #listaacoes.icones.nomes .ctxbar .ct{font-size:min(10px,2.35vw);letter-spacing:-.02em}
 }

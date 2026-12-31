@@ -1,5 +1,5 @@
 {
- "_leia": "Comandos de voz por idioma. 'acao' = nome da ação do jogo; 'tela' = aba do app (aovivo:aba para as abas do Ao vivo). Toda palavra das frases precisa existir no vocabulário do modelo. Sem ações de combate nem perigosas (ejetar, autodestruição).",
+ "_leia": "Comandos de voz por idioma. 'acao' = nome da ação do jogo; 'tela' = aba do app (aovivo:aba para as abas do Ao vivo). Toda palavra das frases precisa existir no vocabulário do modelo. O nome de cada botão de acoes_ptbr.json entra sozinho; 'botoes' troca a frase de um botão (vazio = fora) e 'sons' diz como o modelo ouve siglas e palavras que não conhece. Ações perigosas só agem ditas duas vezes.",
  "idiomas": {
   "pt-BR": {
    "modelo": {
@@ -16,6 +16,37 @@
     "computador",
     "verse"
    ],
+   "leitura": {
+    "pular": "\\((segurar|passo|liga/desliga)\\)",
+    "sinais": {"+": "aumentar", "−": "diminuir"},
+    "trocas": {"comp.": "compensação de", "assist.": "assistência de", "máx": "máximo", "3ª": "terceira",
+     "1": "um", "2": "dois", "3": "três", "4": "quatro", "5": "cinco", "6": "seis", "7": "sete", "8": "oito", "9": "nove", "10": "dez"}
+   },
+   "botoes": {
+    "v_atc_request": "pedir pouso",
+    "v_flight_advanced_hud_toggle": "tela avançada", "v_flight_advanced_hud_on": "tela avançada ligar", "v_flight_advanced_hud_off": "tela avançada desligar",
+    "incapacitatedRespawn": "renascer caído",
+    "foip_pushtotalk": "", "foip_pushtotalk_proximity": "",
+    "toggleEquipHelmet": "tirar capacete",
+    "foip_recalibrate": "ajustar câmera do rosto"
+   },
+   "sons": {
+    "vtol": ["vetor", "vital", "metal", "vê tal", "tal"],
+    "nav": ["nave", "neve"],
+    "scm": ["esse cê eme", "esse eme", "esse sim", "é assim", "assim"],
+    "gimbal": ["embalo", "e mal"],
+    "pip": ["pipe"], "pips": ["pipes"],
+    "esp": ["és", "esse pê"],
+    "g": ["g", "de"],
+    "vr": ["vê erre"],
+    "hud": ["rede"],
+    "salvage": ["selvagem", "salva"],
+    "quantum": ["quantum", "quanto"],
+    "scan": ["scan", "campo"],
+    "desacoplado": ["desocupado", "desacoplar"],
+    "torreta": ["correta"], "torretas": ["corretas"],
+    "mobiglas": ["móbile"]
+   },
    "grupos": [
     {
      "nome": "Voo",
@@ -69,14 +100,19 @@
       {"acao": "v_close_all_doors", "nome": "Fechar as portas", "frases": ["fechar portas", "fechar as portas"]},
       {"acao": "v_lock_all_doors", "nome": "Trancar as portas", "frases": ["trancar portas", "trancar as portas"]},
       {"acao": "v_unlock_all_doors", "nome": "Destrancar as portas", "frases": ["destrancar portas"]},
+      {"acao": "v_emergency_exit", "nome": "Sair do assento na hora", "frases": ["saída de emergência"]},
+      {"acao": "v_lights", "nome": "Acender ou apagar as luzes", "frases": ["luzes da nave"]},
+      {"acao": "v_space_brake", "nome": "Freio", "frases": ["freio da nave"]},
       {"acao": "v_starmap", "nome": "Mapa estelar do jogo", "frases": ["mapa estelar"]}
      ]
     },
     {
-     "nome": "Personagem",
+     "nome": "Jogador (a pé)",
      "comandos": [
       {"acao": "mobiglas", "nome": "mobiGlas", "frases": ["abrir celular", "abrir o celular"]},
       {"acao": "toggle_flashlight", "nome": "Lanterna", "frases": ["usar a lanterna", "lanterna"]},
+      {"acao": "toggleEquipHelmet", "nome": "Pôr ou tirar o capacete", "frases": ["colocar capacete"]},
+      {"acao": "prone", "nome": "Deitar", "frases": ["deitar no chão"]},
       {"acao": "visor_wipe", "nome": "Limpar o visor", "frases": ["limpar visor"]}
      ]
     },

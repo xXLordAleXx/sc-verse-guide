@@ -4,6 +4,9 @@ Dois modos, cada um com seu liga/desliga:
   segurar  o microfone só abre enquanto a tecla escolhida está apertada; a frase vale ao soltar.
   palavra  o microfone fica aberto e só vale a frase que começa pela palavra de ativação ("verse ...").
 
+Os nomes dos botões da aba Ações também são comandos. Os perigosos (ejetar, autodestruição...) só agem
+quando ditos duas vezes, como os dois toques do botão.
+
 Regras que este arquivo respeita (Developer Terms da CIG, seção 4): todo comando parte da fala da
 pessoa; uma fala = uma ação, sem sequência, repetição nem gatilho pela telemetria.
 
@@ -17,6 +20,7 @@ from __future__ import annotations
 import hashlib
 import json
 import queue
+import re
 import shutil
 import sys
 import threading
@@ -24,17 +28,25 @@ import time
 import urllib.request
 import zipfile
 from array import array
+from functools import lru_cache
+from itertools import product
 from pathlib import Path
 
 from . import voz
 from .caminhos import ler_config, pasta_dados, salvar_config
 
 DADOS = json.loads((Path(__file__).parent / "web" / "dados" / "comandos-voz.json").read_text(encoding="utf-8"))
+BOTOES = json.loads((Path(__file__).parent / "web" / "acoes_ptbr.json").read_text(encoding="utf-8"))
+PERIGOSAS = set(BOTOES["perigosas"])
 IDIOMA = "pt-BR"
 TAXA = 16000
-CONF_COMANDO = 0.5         # confiança mínima de cada palavra do comando (0 a 1)
+CONF_COMANDO = 0.55        # confiança mínima de cada palavra do comando (0 a 1)
 CONF_PALAVRA = 0.8         # com o microfone sempre aberto exige mais: a palavra de ativação...
 CONF_DEPOIS = 0.7          # ...e o comando dito depois dela
+CONF_PERIGO = 0.8          # ejetar, autodestruição...: além de dita duas vezes, precisa sair clara
+CONF_PARTE = 0.7           # frase ouvida sem uma das palavras (ver completar)
+FOLGA_SOM = 0.25           # sigla ouvida "pelo som" divide a confiança entre as grafias parecidas: compensa
+ESPERA_REPETIR = 8.0       # segundos para dizer de novo o comando perigoso
 ESPERA_COMANDO = 5.0       # segundos para dizer o comando depois da palavra sozinha
 CAUDA = 0.35               # segundos ouvidos depois de soltar a tecla (não corta o fim da fala)
 MAX_SEGURAR = 10.0
@@ -58,9 +70,85 @@ DE_DITADO = ("ControlRight", "ShiftRight")
 NIVEL_MUDO = 2             # pico de volume (0 a 100) abaixo disto = o microfone não captou nada
 
 
+def frase_do_botao(nome: str, idioma: str = IDIOMA) -> str:
+    """O nome escrito no botão da aba Ações, do jeito que se fala ("Limite de velocidade +" -> "aumentar limite...").
+    "" = botão sem frase própria (versões "segurar", "passo" e "liga/desliga", que repetem outro botão)."""
+    leitura = DADOS["idiomas"][idioma]["leitura"]
+    if re.search(leitura["pular"], nome):
+        return ""
+    t = re.sub(r"\(.*?\)", " ", nome.lower()).strip()
+    for sinal, verbo in leitura["sinais"].items():
+        if t.endswith(sinal):
+            t = f"{verbo} {t[:-len(sinal)]}"
+    t = re.sub(r"[-/:]", " ", t.replace("p/", "para"))
+    return " ".join(leitura["trocas"].get(p, p) for p in t.split())
+
+
+@lru_cache(maxsize=4)
+def lista(idioma: str = IDIOMA) -> list[dict]:
+    """Grupos de comandos: os escritos à mão mais o nome de cada botão da aba Ações. É a lista que a tela mostra."""
+    dados = DADOS["idiomas"][idioma]
+    grupos = [{"nome": g["nome"], "comandos": [{**c, "frases": list(c["frases"])} for c in g["comandos"]]} for g in dados["grupos"]]
+    por_acao = {c["acao"]: c for g in grupos for c in g["comandos"] if "acao" in c}
+    usadas = {f for g in grupos for c in g["comandos"] for f in c["frases"]}
+    novos = []
+    for g in BOTOES["grupos"]:
+        novo = {"nome": g["nome"], "comandos": []}
+        for acao, nome in {**g["acoes"], **g.get("novas", {})}.items():
+            f = dados["botoes"].get(acao)
+            f = frase_do_botao(nome, idioma) if f is None else f
+            if f and f not in usadas:
+                usadas.add(f)
+                if acao in por_acao:
+                    por_acao[acao]["frases"].insert(0, f)
+                else:
+                    novo["comandos"].append({"acao": acao, "nome": nome, "frases": [f]})
+        igual = next((x for x in grupos if x["nome"] == novo["nome"]), None)
+        if igual:
+            igual["comandos"] += novo["comandos"]
+        elif novo["comandos"]:
+            novos.append(novo)
+    grupos[-1:-1] = novos                      # as telas do app ficam no fim
+    for g in grupos:
+        for c in g["comandos"]:
+            c["perigo"] = c.get("acao") in PERIGOSAS
+    return grupos
+
+
+@lru_cache(maxsize=4)
 def comandos(idioma: str = IDIOMA) -> dict[str, dict]:
-    """frase -> comando"""
-    return {f: c for g in DADOS["idiomas"][idioma]["grupos"] for c in g["comandos"] for f in c["frases"]}
+    """o que o reconhecedor ouve -> {comando, "frase": como aparece na lista, "dobro": dita duas vezes}.
+    Siglas e palavras que o modelo não conhece entram pelo som ("vtol" é ouvido como "vetor")."""
+    sons, r = DADOS["idiomas"][idioma]["sons"], {}
+    for g in lista(idioma):
+        for c in g["comandos"]:
+            for f in c["frases"]:
+                for ps in product(*(sons.get(p, [p]) for p in f.split())):
+                    ouvida = " ".join(ps)
+                    r.setdefault(ouvida, {**c, "frase": f, "dobro": False})
+                    if c["perigo"]:
+                        r.setdefault(f"{ouvida} {ouvida}", {**c, "frase": f, "dobro": True})
+    return r
+
+
+@lru_cache(maxsize=4)
+def _palavras_de_som(idioma: str = IDIOMA) -> frozenset[str]:
+    return frozenset(w for v in DADOS["idiomas"][idioma]["sons"].values() for f in v for w in f.split())
+
+
+def completar(texto: str, idioma: str = IDIOMA) -> str:
+    """O modelo às vezes perde uma palavra curta ("safe ligar" por "g safe ligar"). Se o que sobrou só cabe em um
+    comando, devolve a frase inteira; se cabe em mais de um, ou em um perigoso, devolve ""."""
+    ps, achadas = texto.split(), {}
+    for f, c in comandos(idioma).items():
+        fs = f.split()
+        resto = iter(fs)
+        if len(fs) > len(ps) and (len(ps) > 1 or len(fs[0]) < 3) and all(p in resto for p in ps):   # mesmas palavras, na mesma ordem
+            achadas.setdefault(c.get("acao") or c["tela"], []).append((len([w for w in fs if len(w) > 3 or len(fs) == 2]) - len(ps), f, c))
+    if len(achadas) != 1:
+        return ""
+    falta, frase, c = min(next(iter(achadas.values())), key=lambda x: x[0])
+    return "" if c["perigo"] or falta > 1 else frase
 
 
 # ------------------------------------------------------------------ modelo do idioma
@@ -176,7 +264,7 @@ class Ouvinte:
     @staticmethod
     def _texto(ps: list[dict]) -> tuple[str, float]:
         """(texto, confiança da pior palavra)"""
-        return " ".join(p["word"] for p in ps), min((p["conf"] for p in ps), default=0.0)
+        return " ".join(p["word"] for p in ps), min((min(1.0, p["conf"] + (FOLGA_SOM if p["word"] in _palavras_de_som() else 0)) for p in ps), default=0.0)
 
     # --- modo segurar: junta tudo e decide no fim
     def ouvir(self, pcm: bytes) -> None:
@@ -188,6 +276,8 @@ class Ouvinte:
         self._ditas += json.loads(self.rec.FinalResult()).get("result", [])
         texto, conf = self._texto(self._limpas(self._ditas))
         self.limpar()
+        if texto and texto not in self.frases and conf >= CONF_PARTE and (inteira := completar(texto)):
+            texto = inteira
         return texto, conf, texto in self.frases and conf >= CONF_COMANDO
 
     # --- modo palavra: decide a cada pausa na fala
@@ -251,6 +341,7 @@ class ComandosVoz:
         self._fila: queue.Queue = queue.Queue(maxsize=200)
         self._corrente = None
         self._vk = 0
+        self._armado = ("", 0.0)      # comando perigoso dito uma vez: (ação, até quando vale a repetição)
 
     @staticmethod
     def _checar() -> tuple[bool, str]:
@@ -334,7 +425,8 @@ class ComandosVoz:
                 "tecla_ditado": tecla in DE_DITADO,
                 "tecla_conflito": self._conflito(tecla), "microfone": self.microfone,
                 "microfones": self._microfones() if self.disponivel else [], "som": self.som, "sobrepor": self.sobrepor,
-                "ouvindo": self.ouvindo, "nivel": self.nivel, "erro": self.erro, "ultimo": self.ultimo}
+                "ouvindo": self.ouvindo, "nivel": self.nivel, "erro": self.erro, "ultimo": self.ultimo,
+                "repetir": time.time() < self._armado[1]}
 
     def tela_pedida(self) -> dict | None:
         """Vai em /api/estado: a página troca de aba quando o número muda (e o pedido é recente)."""
@@ -451,6 +543,7 @@ class ComandosVoz:
                 tipo, texto, conf = r
                 if tipo == "comando":
                     self._executar(texto, conf)
+                    por_palavra.armado_ate = self._armado[1]     # a repetição vale sem dizer a palavra de novo
                 elif tipo == "armado":
                     self._avisar("Pode falar…", "", 1200)
                 else:
@@ -489,14 +582,22 @@ class ComandosVoz:
     # ---------- resposta
     def _executar(self, frase: str, conf: float) -> None:
         cmd = comandos()[frase]
-        threading.Thread(target=self._fazer, args=(cmd, frase, conf), name="voz-acao", daemon=True).start()
+        armado, self._armado = self._armado, ("", 0.0)           # qualquer outro comando cancela o perigoso
+        if cmd["perigo"] and not (conf >= CONF_PERIGO and (cmd["dobro"] or (armado[0] == cmd["acao"] and time.time() < armado[1]))):
+            if conf >= CONF_PERIGO:
+                self._armado = (cmd["acao"], time.time() + ESPERA_REPETIR)
+                self._registrar(cmd["frase"], conf, False, f"Repita: {cmd['frase']}", "comando perigoso: só age se você disser de novo")
+            else:
+                self._registrar(cmd["frase"], conf, False, "Não entendi bem", f"ouvi: {cmd['frase']}. Comando perigoso precisa sair claro")
+            return
+        threading.Thread(target=self._fazer, args=(cmd, cmd["frase"], conf), name="voz-acao", daemon=True).start()
 
     def _fazer(self, cmd: dict, frase: str, conf: float) -> None:
         if "tela" in cmd:
             self.tela = {"tela": cmd["tela"], "n": (self.tela or {}).get("n", 0) + 1, "quando": time.time()}
             st, det = "OK", "aberto no app"
         else:
-            _, r = self.painel.acionar(cmd["acao"], None, False)
+            _, r = self.painel.acionar(cmd["acao"], None, cmd["perigo"])
             st = str(r.get("status") or "").replace("TRIGGER_GAME_ACTION_STATUS_", "")
             det = RESPOSTAS.get(st) or str(r.get("detalhe") or st)
         self._registrar(frase, conf, st == "OK", cmd["nome"], det)

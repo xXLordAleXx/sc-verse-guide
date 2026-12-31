@@ -30,6 +30,7 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   GET  /api/ocr        leitor de assinatura (estado); POST /api/ocr {"ativo", "regiao", "monitor"}
   GET  /api/ocr/tela.jpg | /api/ocr/previa.png   print da tela / do recorte lido
   POST /api/acao         {"acao": "...", "segurar_ms": 0, "confirmar": false}
+  GET  /api/voz/comandos lista do que dá para falar, por grupo
   GET  /api/voz          comandos de voz: opções, modelo e última frase (POST muda; {"baixar": true} baixa a voz)
   POST /api/telemetria   {"senha": "..."}  senha (passphrase) da telemetria do 5.0; "" volta à do user.cfg
 """
@@ -53,7 +54,7 @@ from .comercio import comercio
 from .noticias import noticias
 from .atualizacao import atualizacao
 from . import jogadores
-from .comandos_voz import ComandosVoz
+from .comandos_voz import ComandosVoz, lista
 from . import holograma, voz
 from .ocr import leitor, leitor_nomes, scanner, testar_sobreposicao
 from .saida_quantum import SaidaQuantum
@@ -405,6 +406,8 @@ def _handler(painel: Painel):
                                         "nomes": leitor_nomes().estado()})
             if u.path == "/api/voz":
                 return self._json(200, painel.comandos_voz.estado())
+            if u.path == "/api/voz/comandos":
+                return self._json(200, {"grupos": lista()})
             if u.path == "/api/ocr":
                 return self._json(200, leitor().estado())
             if u.path == "/api/ocr-nomes":

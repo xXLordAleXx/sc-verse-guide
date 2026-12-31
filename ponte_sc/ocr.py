@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 from .caminhos import ler_config, salvar_config
+from .fala_minerio import FalaMinerio
 
 WEB = Path(__file__).resolve().parent / "web"
 INTERVALO = 0.7               # segundos entre leituras
@@ -40,7 +41,7 @@ def _bases() -> list[tuple[int, int, int]]:
 
 
 def casar(v: int) -> list[dict]:
-    """O que a assinatura pode ser: [{"tipo": nave|roc|mao|salvage|destroco, "nome", "qtd"}]."""
+    """O que a assinatura pode ser: [{"tipo": nave|roc|mao|salvage|destroco, "id", "nome", "qtd"}]."""
     try:
         d = json.loads((WEB / "dados" / "assinaturas.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -54,8 +55,8 @@ def casar(v: int) -> list[dict]:
             if v % g["base"] == 0 and c["min"] <= v // g["base"] <= c["max"]:
                 nome = {"nave": " / ".join(pt.get(m, m) for m in g["minerios"][:2]), "salvage": "Salvage",
                         "roc": "Gema de ROC", "mao": "Gema de mão"}[t]
-                out.append({"tipo": t, "nome": nome, "qtd": v // g["base"]})
-    out += [{"tipo": "destroco", "nome": x["nome"], "qtd": 1} for x in d.get("destrocos", []) if x.get("v") == v]
+                out.append({"tipo": t, "id": g["minerios"][0] if t == "nave" else t, "nome": nome, "qtd": v // g["base"]})
+    out += [{"tipo": "destroco", "id": "destroco", "nome": x["nome"], "qtd": 1} for x in d.get("destrocos", []) if x.get("v") == v]
     return out
 
 
@@ -99,6 +100,7 @@ class LeitorAssinatura:
         self.valor: int | None = None
         self.quando = 0.0
         self.leituras = 0
+        self._fala = FalaMinerio()
         self._bases = _bases()
         self._trava = threading.Lock()
         self._motor = None
@@ -248,6 +250,7 @@ class LeitorAssinatura:
             if novo:
                 self._avisar(v)
                 self._guardar(v)
+            self._falar(v)
 
     def _guardar(self, v: int) -> None:
         """Histórico de minérios por lugar (aba Scanner › Minérios escaneados)."""
@@ -257,6 +260,11 @@ class LeitorAssinatura:
             achados.registrar(v, casar(v), onde)
         except Exception:
             pass
+
+    def _falar(self, v: int) -> None:
+        # só fala quando há uma possibilidade só; as gemas repetem os números do salvage, então ficam só na tela
+        if scanner().falar and len(c := casar(v)) == 1:
+            self._fala.visto(c[0]["id"])
 
     def _avisar(self, v: int) -> None:
         sc = scanner()
@@ -760,6 +768,7 @@ class Scanner:
         self.so_jogo = bool(c.get("so_jogo", True))
         self.sobrepor = bool(c.get("sobrepor", True))          # nome do minério ao lado da mira
         self.sobrepor_s = float(c.get("sobrepor_s", 4))
+        self.falar = bool(c.get("falar", True))                # voz com o nome do minério
         self.lembrar = bool(c.get("ligado", False))
         self.ativo = False
         self.pausado = ""
@@ -775,10 +784,10 @@ class Scanner:
         return LeitorAssinatura._checar()
 
     def configurar(self, ativo=None, minerio=None, nomes=None, leve=None, so_jogo=None,
-                   sobrepor=None, sobrepor_s=None) -> None:
+                   sobrepor=None, sobrepor_s=None, falar=None) -> None:
         with self._trava:
             for k, v in (("minerio", minerio), ("nomes", nomes), ("leve", leve), ("so_jogo", so_jogo),
-                         ("sobrepor", sobrepor)):
+                         ("sobrepor", sobrepor), ("falar", falar)):
                 if v is not None:
                     setattr(self, k, bool(v))
             if sobrepor_s is not None:
@@ -789,7 +798,7 @@ class Scanner:
             cfg = ler_config()
             cfg[self.CHAVE] = {"ligado": self.lembrar, "minerio": self.minerio, "nomes": self.nomes,
                                "leve": self.leve, "so_jogo": self.so_jogo, "sobrepor": self.sobrepor,
-                               "sobrepor_s": self.sobrepor_s}
+                               "sobrepor_s": self.sobrepor_s, "falar": self.falar}
             salvar_config(cfg)
             if self.ativo and not (self._thread and self._thread.is_alive()):
                 self._thread = threading.Thread(target=self._laco, name="scanner", daemon=True)
@@ -804,7 +813,7 @@ class Scanner:
         ok, falta = leitor().disponivel, leitor().falta
         return {"disponivel": ok, "falta": falta, "ativo": self.ativo, "minerio": self.minerio,
                 "nomes": self.nomes, "leve": self.leve, "so_jogo": self.so_jogo, "pausado": self.pausado,
-                "sobrepor": self.sobrepor, "sobrepor_s": self.sobrepor_s, "sobrepor_erro": _erro_sob(),
+                "sobrepor": self.sobrepor, "sobrepor_s": self.sobrepor_s, "falar": self.falar, "sobrepor_erro": _erro_sob(),
                 "voltas": self.voltas, "ms": self.ms}
 
     def _laco(self) -> None:
@@ -843,6 +852,8 @@ def testar_sobreposicao() -> None:
     from .sobreposicao import sobreposicao
     sc = scanner()
     sobreposicao().mostrar("Quantainium ×2", "teste do aviso · some em %g s" % sc.sobrepor_s, sc.sobrepor_s, leitor().monitor)
+    if sc.falar:
+        FalaMinerio.dizer("Quantainium")
 
 
 _SCANNER: Scanner | None = None

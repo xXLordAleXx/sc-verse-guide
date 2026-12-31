@@ -674,7 +674,7 @@ function vozTela(v){
 let CFG=null;
 const cfgVal=k=>k==="sons"?!CFG.mudo:k==="refino"?ls("vg-ref-som")!=="0":k.split(".").reduce((o,p)=>o[p],CFG);
 const cfgL=(k,n,d)=>`<label class="cfgl${k==="sons"?" todos":""}"><span><b>${n}</b>${d?`<small>${d}</small>`:""}</span><input type="checkbox" role="switch" data-cfg="${k}"></label>`;
-const CFG_SONS=["vida.som","vida.voz","quantum.som","quantum.voz","voz.som","refino"];
+const CFG_SONS=["vida.som","vida.voz","quantum.som","quantum.voz","voz.som","scanner.falar","refino"];
 function configuracoes(){
   const ap=`<section class="panel"><h3>Aparência</h3><p>Vale só para este aparelho.</p>${window.VG?VG.aparencia():""}</section>`;
   const topo=`<h1 style="font-size:clamp(32px,4.5vw,50px)">Configurações</h1>`;
@@ -687,6 +687,7 @@ function configuracoes(){
    <div class="refbox" style="margin-top:4px"><button class="go" data-cfgouvir>Ouvir no PC</button></div>
    <div class="cfgas">Vida caindo</div>${cfgL("vida.som","Bipe")}${cfgL("vida.voz","Voz")}
    <div class="cfgas">Hora de sair do quantum</div>${cfgL("quantum.som","Bipes")}${cfgL("quantum.voz","Voz")}
+   <div class="cfgas">Minério identificado</div>${cfgL("scanner.falar","Voz","Com o Scanner ligado, fala só o nome. Repete só depois de 2 minutos sem ver aquele minério.")}
    <div class="cfgas">Comandos de voz</div>${cfgL("voz.som","Bipe na resposta")}
    <div class="cfgas">Refino pronto</div>${cfgL("refino","Som e vibração","Vale só para este aparelho.")}
    <p id="cfgvoz" hidden>O Windows deste PC não tem voz em português, então só os bipes tocam. Escolha outra voz acima, em "Quem fala".</p></section>

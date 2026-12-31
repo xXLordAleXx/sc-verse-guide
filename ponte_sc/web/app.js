@@ -682,7 +682,8 @@ function configuracoes(){
   return topo+`<div class="cfggr">
   <section class="panel"><h3>Sons</h3>${cfgL("sons","Todos os sons","Desligado, nada toca no PC nem nos celulares e tablets. Os textos continuam.")}
    <div class="cfgas">Voz dos avisos</div>
-   <label class="cfgl"><span><b>Quem fala</b><small>Vozes sintéticas. Ao trocar, uma amostra toca no PC.</small></span><select data-cfgfala>${CFG.falas.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join("")}</select></label>
+   <label class="cfgl"><span><b>Quem fala</b></span><select data-cfgfala>${CFG.falas.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join("")}</select></label>
+   <p>Vozes geradas por computador. Ao trocar, uma amostra toca no PC.</p>
    <div class="refbox" style="margin-top:4px"><button class="go" data-cfgouvir>Ouvir no PC</button></div>
    <div class="cfgas">Vida caindo</div>${cfgL("vida.som","Bipe")}${cfgL("vida.voz","Voz")}
    <div class="cfgas">Hora de sair do quantum</div>${cfgL("quantum.som","Bipes")}${cfgL("quantum.voz","Voz")}

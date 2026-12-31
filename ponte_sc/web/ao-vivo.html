@@ -1205,7 +1205,7 @@ let mostrarDesc = (()=>{try{return localStorage.getItem('vg-acoes-desc')!=='0'}c
 // botões em ícones: padrão no celular e no tablet; em qualquer um a pessoa pode trocar (vale para o aparelho)
 const nomeAcao = {}, telaToque = matchMedia('(max-width:600px),(pointer:coarse)');
 const guardado = k => { try{return localStorage.getItem(k)}catch(e){return null} };
-let modoIcones = guardado('vg-acoes-icones'), comNomes = guardado('vg-acoes-nomes')==='1';
+let modoIcones = guardado('vg-acoes-icones'), comNomes = guardado('vg-acoes-nomes')!=='0';
 const emIcones = () => modoIcones===null ? telaToque.matches : modoIcones==='1';
 const desenho = i => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONE_SVG[i]}</svg>`;
 const rotulo = (i, t) => `${desenho(i)}<span class="nm">${t}</span>`;

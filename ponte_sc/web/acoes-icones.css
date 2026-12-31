@@ -29,3 +29,9 @@ body.modo-acoes #listaacoes.icones.nomes .bts,body.modo-acoes #listaacoes.icones
 #dica[hidden]{display:none}
 #dica b{display:block;font-size:15px}
 #dica small{display:block;margin-top:4px;font-size:12px;color:var(--holo)}
+/* tablet: sobra espaço, então nome e desenho maiores */
+@media (min-width:601px) and (min-height:501px){
+  body.modo-acoes #listaacoes.icones.nomes .bts,body.modo-acoes #listaacoes.icones.nomes:not(.semdesc) .bts{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  body.modo-acoes #listaacoes.icones.nomes .bts button{min-height:72px;font-size:13px}
+  #listaacoes.icones.nomes .bts .ic{width:30px;height:30px}
+}

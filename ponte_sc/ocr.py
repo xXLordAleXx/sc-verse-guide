@@ -87,11 +87,12 @@ def numeros(texto: str) -> list[int]:
         v = int(m.group(1) + re.sub(r"\D", "0", m.group(2)))
         if 1000 <= v <= 199999 and v not in out:
             out.append(v)
-    # o ícone de local da etiqueta às vezes vira um 9 colado no número: 93,200 = 3,200
+    # o ícone de local da etiqueta às vezes vira um 9 colado no número: 93,200 = 3,200. A leitura sem o 9 vem
+    # primeiro: uma assinatura real acima de 90 mil pediria mais de 20 gemas juntas
     for m in re.finditer(r"(?<![\w.,])9(\d{1,2})[.,](\d{3})(?!\d)", texto):
         v = int(m.group(1) + m.group(2))
         if v >= 1000 and v not in out:
-            out.append(v)
+            out.insert(0, v)
     return out
 
 

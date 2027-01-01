@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from ponte_sc import ocr
 
 assert ocr.numeros("9 3,200 | 90º") == [3200]
-assert 3200 in ocr.numeros("93,200") and 3200 in ocr.numeros("3, 2OO")
+assert ocr.numeros("92,000")[0] == 2000 and 3200 in ocr.numeros("3, 2OO")
 assert ocr.numeros("100.000000 s. | 4.7km | STRONG") == []
 
 L = ocr.LeitorAssinatura()

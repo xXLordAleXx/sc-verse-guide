@@ -11,10 +11,10 @@ const B = {trem:['Trem de pouso','v_toggle_landing_system'],vtol:['VTOL','v_vtol
   acop:['Acoplado','v_ifcs_vector_decoupling_toggle'],gsafe:['G-Safe','v_ifcs_toggle_gforce_safety'],esp:['ESP','v_ifcs_toggle_esp'],prox:['Assist. prox.','v_ifcs_proximity_assist_toggle'],
   reator:['Energia geral','v_power_toggle'],escudos:['Escudos','v_power_toggle_shields'],prop:['Propulsores','v_power_toggle_thrusters'],armas:['Armas','v_power_toggle_weapons'],
   gimbal:['Gimbal travado','v_weapon_gimbals_state_toggle'],alterna:['Tiro alternado','v_weapon_staggered_fire_toggle'],
-  scm:['Modo SCM','v_master_mode_set_scm','v_master_mode_cycle'],nav:['Modo NAV','v_master_mode_set_nav','v_master_mode_cycle'],
+  modo:['Modo NAV/SCM','v_master_mode_cycle'],nav:['Modo NAV','v_master_mode_set_nav','v_master_mode_cycle'],
   mvoo:['Modo voo','v_set_flight_mode'],marm:['Modo armas','v_set_guns_mode'],mscan:['Modo scan','v_set_scan_mode'],mq:['Modo quantum','v_set_quantum_mode'],
   ping:['Ping do radar','v_invoke_ping'],mapa:['Mapa estelar','v_starmap'],atc:['Pedir pouso','v_atc_request'],salto:['Quantum','v_toggle_qdrive_engagement']};
-const TEC = {voo:[['trem','vtol','luz','portas'],['acop','gsafe','esp','prox']],escudo:[['escudos','scm','nav',0],['gsafe','luz','ping',0]],energia:[['reator','escudos',0,0],['prop','armas',0,0]],
+const TEC = {voo:[['trem','vtol','luz','portas'],['acop','gsafe','esp','prox']],escudo:[['escudos','modo',0,0],['gsafe','luz','ping',0]],energia:[['reator','escudos',0,0],['prop','armas',0,0]],
   armas:[['armas','marm','mvoo',0],['gimbal','alterna','mscan','ping']],quantum:[['mq','salto','mapa',0],['mvoo','nav','atc',0]],alertas:[['reator','luz',0,0],['escudos','prop',0,0]]};
 const AV = [['pwr','Energia'],['wpn','Armas'],['thr','Propulsores'],['shld','Escudos'],['cool','Resfriamento'],['qdrv','Quantum'],['radr','Radar'],['prox','Proximidade'],['hit','Impacto'],['misl','Míssil']];
 const ler = (k,p) => { try{ return localStorage.getItem('vg-mfd-'+k) ?? p; }catch(e){ return p; } };
@@ -132,7 +132,7 @@ const D = {
   }
 };
 // ---------- telas e teclas
-const acaoDe = k => alvo(...B[k].slice(1));
+const acaoDe = k => alvo((est[B[k][1]]||{}).manda, ...B[k].slice(1));
 const largo = () => cx.clientWidth >= 900;
 function montar(){
   const n = largo() ? nTelas : 1, bt = (d,t,on) => `<button ${d} ${on===undefined?'':`class="${on?'on':''}" aria-pressed="${on}"`}><span class="cap">${t}</span></button>`;

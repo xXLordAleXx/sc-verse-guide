@@ -90,7 +90,9 @@ Abas do painel:
 - **Ações:** botões para tudo que a versão do jogo aceita. Ejetar, saída de emergência e autodestruição
   exigem **dois toques** em até 3 s.
 - **Voz:** comandos de voz (`ponte_sc/comandos_voz.py`). As frases ficam em `web/dados/comandos-voz.json`, por idioma; toda palavra
-  precisa existir no vocabulário do modelo, senão a frase é ignorada. Uma fala = uma ação, nunca repetição nem gatilho pela telemetria.
+  precisa existir no vocabulário do modelo, senão a frase é ignorada. O nome de cada botão de
+  `web/acoes_ptbr.json` entra sozinho como comando; `botoes` troca a frase de um botão ("" tira) e `sons` diz como o modelo ouve as siglas
+  ("vtol" vira "vetor"). Os `perigosas` só agem ditos duas vezes. Uma fala = uma ação, nunca repetição nem gatilho pela telemetria.
 - **Dados brutos:** o quadro completo em JSON, útil para descobrir campos novos após um patch.
 
 ## Ulanzi D200 / stream deck

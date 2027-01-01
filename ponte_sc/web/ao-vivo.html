@@ -254,7 +254,7 @@
   .ocrbox{position:absolute;border:2px solid var(--ok);background:rgb(var(--okc) / .12);pointer-events:none}
   .onprev{max-width:100%;border:1px solid var(--linha);background:#000;min-height:20px}
   .scopcoes{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0;color:var(--mu);font-size:13px}
-  .scopcoes label{display:flex;gap:6px;align-items:center;cursor:pointer}.scopcoes input{accent-color:var(--holo)}.scopcoes select{background:var(--fd);color:var(--tx);border:1px solid var(--linha);font:inherit}
+  .scopcoes label{display:flex;gap:6px;align-items:center;cursor:pointer}.scopcoes input{accent-color:var(--holo)}.scopcoes select,.scopcoes input[type=search]{background:var(--fd);color:var(--tx);border:1px solid var(--linha);font:inherit}
   .scgrade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:8px}
   .sccard{border:1px solid var(--linha);padding:12px;background:var(--fd)}
   .sccard h3{margin:0 0 8px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--holo)}
@@ -451,8 +451,10 @@
   <div id="vzbaixar" class="onestado" hidden></div>
   <div class="scgrade">
     <div class="sccard" id="vzcseg"><h3>Segurar a tecla e falar</h3><div class="onestado"><button data-vz="segurar">…</button></div>
-      <p class="mnota">O microfone só abre enquanto a tecla está apertada. Fale e solte.</p>
+      <p class="mnota">Aperte, espere o “Ouvindo…”, fale e solte. O microfone só abre com a tecla apertada.</p>
       <div class="onpre"><button data-vztecla="1" id="vztecla">Tecla: …</button></div><p class="mnota" id="vzconf"></p>
+      <div class="scopcoes"><label><input type="checkbox" id="vzpronto"> Microfone sempre pronto</label></div>
+      <p class="mnota">Para não cortar o começo da fala. O microfone fica aberto, mas o app só guarda o último meio segundo na memória e só entende com a tecla apertada.</p><p class="mnota" id="vzatraso"></p>
       <p class="mnota">Teste: segure a tecla e olhe a barra abaixo. Se não aparecer “Ouvindo…”, outro programa está usando essa tecla: troque por outra.</p></div>
     <div class="sccard" id="vzcpal"><h3>Falar uma palavra antes</h3><div class="onestado"><button data-vz="palavra_ligada">…</button></div>
       <p class="mnota">Mãos livres: o microfone fica aberto e só vale a frase que começa pela palavra. Ex.: <b id="vzex"></b></p>
@@ -464,8 +466,9 @@
   </div>
   <p class="mnota">O bipe e o texto da resposta se ligam em Configurações. <button class="onchip" data-ircfg="1">Abrir Configurações</button></p>
   <p class="mnota">A sua voz é entendida neste PC: o áudio não é gravado nem enviado. O app só conhece as frases da lista abaixo; o resto ele ignora.</p></section>
-  <section class="holo largo"><h2>O que você pode falar</h2><div id="vzlista" class="vzlista"></div>
-  <p class="mnota">Combate, ejetar e autodestruição ficam de fora de propósito.</p></section></main>
+  <section class="holo largo"><h2>O que você pode falar</h2>
+  <p class="mnota">Fale o nome do botão da aba Ações. Siglas como VTOL, NAV e SCM são ditas como se lê. Os comandos perigosos, como ejetar, só agem se você disser duas vezes.</p>
+  <div class="scopcoes"><label>Procurar <input id="vzbusca" type="search" placeholder="ex.: escudos" autocomplete="off"></label></div><p class="vazio" id="vznada" hidden>Nenhum comando com essa palavra.</p><div id="vzlista" class="vzlista"></div></section></main>
 <main id="minerios" class="oculto"><section class="holo largo"><h2>Minérios encontrados <small>por local · lidos pelo Scanner · cada rocha conta uma vez</small></h2>
   <div id="mhcard">
     <div class="onpre" id="mhreg"></div><div id="mhstat"></div>
@@ -1045,13 +1048,21 @@ async function vzPost(c){ try { const d = await jogApi('/api/voz', c); if (d.err
 async function vzAbrir(){
   vzGet();
   try {
-    if (!vzCmds) vzCmds = await (await fetch('dados/comandos-voz.json',{cache:'no-cache'})).json();
+    if (!vzCmds) vzCmds = await jogApi('/api/voz/comandos');
     const ac = new Set(((await jogApi('/api/acoes')).jogo||[]).map(a=>a.action_name));
-    $('vzlista').innerHTML = vzCmds.idiomas['pt-BR'].grupos.map(g=>`<div class="sccard"><h3>${esc(g.nome)}</h3>${g.comandos.map(c=>{
+    $('vzlista').innerHTML = vzCmds.grupos.map(g=>`<div class="sccard"><h3>${esc(g.nome)}</h3>${g.comandos.map(c=>{
       const off = c.acao && ac.size && !ac.has(c.acao);
-      return `<div class="vzcmd${off?' off':''}"><span>${c.frases.map(f=>`<q>${esc(f)}</q>`).join(' ou ')}</span><small>${esc(c.nome)}${off?' · o jogo não oferece nesta versão':''}</small></div>`; }).join('')}</div>`).join('');
+      return `<div class="vzcmd${off?' off':''}"><span>${c.frases.map(f=>`<q>${esc(f)}</q>`).join(' ou ')}</span><small>${esc(c.nome)}${off?' · o jogo não oferece nesta versão':''}${c.perigo?' · <b class="err">diga duas vezes</b>':''}</small></div>`; }).join('')}</div>`).join('');
+    vzFiltrar();
   } catch(e){ $('vzlista').textContent = 'Não consegui carregar a lista.'; }
 }
+function vzFiltrar(){
+  const sem = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), q = sem($('vzbusca').value.trim()); let n = 0;
+  document.querySelectorAll('#vzlista .sccard').forEach(g=>{ let tem = 0; g.querySelectorAll('.vzcmd').forEach(c=>{ const s = sem(c.textContent).includes(q); c.hidden = !s; tem += s; }); g.hidden = !tem; n += tem; });
+  $('vznada').hidden = n > 0;
+}
+$('vzbusca').addEventListener('input', vzFiltrar);
+$('vzpronto').addEventListener('change', e => vzPost({pronto: e.target.checked}));
 function vzPintar(){
   const v = VZ; if (!v || !v.modelo) return; const m = v.modelo, pode = v.disponivel && m.pronto;
   $('vzbaixar').hidden = pode;
@@ -1062,6 +1073,8 @@ function vzPintar(){
   document.querySelectorAll('[data-vz]').forEach(b=>{ const on = v[b.dataset.vz]; b.disabled = !pode; b.classList.toggle('sel', on && pode); b.textContent = on && pode ? '● Ligado · desligar' : 'Ligar'; });
   if (!vzPegando) $('vztecla').textContent = `Tecla: ${v.tecla_nome} · trocar`;
   $('vzconf').textContent = v.tecla_ditado ? 'Atenção: programas de ditado costumam usar essa tecla. Se a fala for parar no copiar e colar, troque a tecla.' : v.tecla_conflito ? `Atenção: o jogo também usa essa tecla (${v.tecla_conflito} ${v.tecla_conflito>1?'ações':'ação'} no seu perfil).` : '';
+  $('vzpronto').checked = v.pronto; $('vzpronto').disabled = !pode;
+  $('vzatraso').textContent = v.corta && !v.pronto ? `Seu microfone levou ${fmt(v.atraso,2)} s para abrir, e o começo da fala pode ter se perdido. Ligue “Microfone sempre pronto” ou espere o “Ouvindo…” para falar.` : '';
   $('vzex').textContent = `“${v.palavra}, trem de pouso”`;
   const op = (s, h) => { if (s.dataset.h !== h && s !== document.activeElement){ s.dataset.h = h; s.innerHTML = h; } };
   op(document.querySelector('[data-vzsel=palavra]'), v.palavras.map(p=>`<option ${p===v.palavra?'selected':''}>${esc(p)}</option>`).join(''));

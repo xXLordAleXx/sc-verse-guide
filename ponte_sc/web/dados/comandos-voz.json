@@ -100,6 +100,8 @@
       {"acao": "v_close_all_doors", "nome": "Fechar as portas", "frases": ["fechar portas", "fechar as portas"]},
       {"acao": "v_lock_all_doors", "nome": "Trancar as portas", "frases": ["trancar portas", "trancar as portas"]},
       {"acao": "v_unlock_all_doors", "nome": "Destrancar as portas", "frases": ["destrancar portas"]},
+      {"acao": "v_lock_all_ports", "nome": "Travar encaixes", "frases": ["travar encaixes"]},
+      {"acao": "v_unlock_all_ports", "nome": "Soltar encaixes", "frases": ["soltar encaixes"]},
       {"acao": "v_emergency_exit", "nome": "Sair do assento na hora", "frases": ["saída de emergência"]},
       {"acao": "v_lights", "nome": "Acender ou apagar as luzes", "frases": ["luzes da nave"]},
       {"acao": "v_space_brake", "nome": "Freio", "frases": ["freio da nave"]},

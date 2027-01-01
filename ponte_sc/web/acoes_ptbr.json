@@ -8,6 +8,7 @@
   "incapacitatedRespawn"
  ],
  "estados": {
+    "v_toggle_all_portlocks": {"on": ["link", "Encaixes travados"], "off": ["link-off", "Encaixes soltos"]},
     "v_master_mode_cycle": {"scm": ["swords", "Modo SCM"], "nav": ["navigation", "Modo NAV"]},
     "v_toggle_landing_system": {"on": ["trem-baixar", "Trem baixado"], "off": ["trem-recolher", "Trem recolhido"]},
     "v_toggle_all_doors": {"on": ["porta-aberta", "Portas abertas"], "off": ["door", "Portas fechadas"]},
@@ -644,7 +645,7 @@
   "v_light_amplification_off": "Volta à visão normal",
   "v_toggle_running_lights": "Acende ou apaga as luzes de fora da nave",
   "v_toggle_cabin_lights": "Acende ou apaga as luzes de dentro",
-  "v_toggle_all_portlocks": "Trava ou solta as armas e peças presas na nave. O jogo não informa se estão travadas",
+  "v_toggle_all_portlocks": "Trava ou solta as armas e peças presas na nave. Depois do toque, o app lê na tela se ficaram soltas",
   "v_lock_all_ports": "Ninguém consegue tirar armas e peças da nave",
   "v_unlock_all_ports": "Libera a troca de armas e peças da nave",
   "v_mfd_quick_action_repair_all": "Liga o autorreparo das peças destruídas, onde a nave tiver",

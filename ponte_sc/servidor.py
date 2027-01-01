@@ -55,6 +55,7 @@ from .noticias import noticias
 from .atualizacao import atualizacao
 from . import jogadores
 from .comandos_voz import ComandosVoz
+from .encaixes import ACOES as ACOES_ENCAIXES, Encaixes
 from . import holograma, veiculo, voz
 from .ocr import leitor, leitor_nomes, scanner, testar_sobreposicao
 from .saida_quantum import SaidaQuantum
@@ -105,6 +106,7 @@ class Painel:
         self._st_ev = 0.0
         self.comandos_voz = ComandosVoz(self)   # a pessoa fala uma frase da lista: uma ação por fala
         self.comandos_voz.iniciar()
+        self.encaixes = Encaixes(lambda: (((self.tele.ultimo()[0] or {}).get("vehicle") or {}).get("state") or {}).get("class_name") or "")
         self.saida = SaidaQuantum(tele)        # aviso de saída do quantum (só avisa, nunca aperta nada)
         self.saida.iniciar()
         self.vigia = Vigia(tele, gamelog)      # vida caindo rápido, destino do quantum e corpo novo
@@ -191,6 +193,7 @@ class Painel:
         return {
             "sessao": self._estatisticas(q or {}, self.tele.conectado),
             "vida": self.vigia.estado(),
+            "encaixes": self.encaixes.estado(),
             "mudo": voz.mudo(),
             "voz_ativa": self.comandos_voz.ativo,
             "tela_voz": self.comandos_voz.tela_pedida(),
@@ -261,6 +264,8 @@ class Painel:
         except Exception as e:  # nunca deixar o botão sem resposta
             r = {"status": "ERRO_INTERNO", "detalhe": f"{type(e).__name__}: {e}"[:300]}
         _registrar(nome, r)
+        if nome in ACOES_ENCAIXES and r.get("status") == "OK":
+            self.encaixes.acionado(nome)           # lê a tela uma vez para saber se travou ou soltou
         return 200, r
 
 

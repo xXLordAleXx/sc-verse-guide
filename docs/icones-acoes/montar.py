@@ -5,6 +5,7 @@ Ação nova: ponha uma linha em ICONES. Ação sem ícone aparece no app com o n
 O teste no fim impede dois botões do catálogo com o mesmo desenho e o mesmo selo.
 """
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -61,8 +62,8 @@ v_power power
 v_power_set power
 v_power_toggle_shields shield
 v_power_set_shields shield
-v_power_toggle_thrusters flame
-v_power_set_thrusters flame
+v_power_toggle_thrusters turbina
+v_power_set_thrusters turbina
 v_power_toggle_weapons crosshair
 v_power_set_weapons crosshair
 v_power_throttle battery-charging
@@ -270,7 +271,15 @@ def trem(x):
             f'<rect x="{x-6.5}" y="13" width="3.5" height="8" rx="1.5"/><rect x="{x+3}" y="13" width="3.5" height="8" rx="1.5"/>')
 
 
-PROPRIOS = {"porta-aberta": '<path d="M3 21h3M13 21h8M6 21v-16a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v16M6.6 3.6l6.4 3.4v15.5l-7 -1.5M10 13.5v.01"/>',
+def turbina(pas=7):
+    """Turbina vista de frente: carcaça, cubo e pás curvas."""
+    p = lambda r, a: f"{12 + r * math.cos(math.radians(a)):.1f} {12 + r * math.sin(math.radians(a)):.1f}"
+    d = "".join(f"M{p(2.5, a)}Q{p(6, a + 4)} {p(8.9, a + 34)}" for a in (360 * i / pas for i in range(pas)))
+    return f'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="{d}"/>'
+
+
+PROPRIOS = {"turbina": turbina(),
+            "porta-aberta": '<path d="M3 21h3M13 21h8M6 21v-16a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v16M6.6 3.6l6.4 3.4v15.5l-7 -1.5M10 13.5v.01"/>',
             "trem": trem(12),
             "trem-baixar": trem(8) + '<path d="M20 7v10M17.5 14.5l2.5 2.5l2.5 -2.5"/>',
             "trem-recolher": trem(8) + '<path d="M20 17v-10M17.5 9.5l2.5 -2.5l2.5 2.5"/>'}
@@ -338,7 +347,7 @@ def main():
     (WEB / "acoes-icones.js").write_text(
         "/* Gerado por docs/icones-acoes/montar.py; não edite à mão.\n"
         "   Desenhos: Tabler Icons 3.65.0, licença MIT, Copyright (c) 2020-2026 Paweł Kuna\n"
-        "   (menos os de trem de pouso e o da porta aberta, feitos para o app).\n"
+        "   (menos os de trem de pouso, o da porta aberta e o da turbina, feitos para o app).\n"
         + "".join("   " + ln + "\n" if ln else "\n" for ln in
                   (pacote / "LICENSE").read_text(encoding="utf-8").split("Kuna", 1)[1].strip().splitlines())
         + "   ação: [desenho, selo, 1 = segurar] */\n"

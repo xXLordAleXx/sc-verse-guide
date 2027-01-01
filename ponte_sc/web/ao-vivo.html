@@ -561,7 +561,7 @@ const EVENTOS = {ACTOR_SPAWN:'Apareceu no mundo',ACTOR_DEAD:'Morreu',ACTOR_ENTER
 (function(){ const f=$('fita'); let h=''; for (let k=0;k<3;k++) for (let d=0; d<360; d+=15){ const p=({0:'N',90:'L',180:'S',270:'O'})[d]; h+=`<span class="${p?'p':''}">${p||d}</span>`; } f.innerHTML=h; })();
 function rumo(deg){ const f=$('fita'), box=f.parentElement; if(deg===null){ f.style.transform=''; return; } const px = (360+deg)/15*30 + 15; f.style.transform=`translateX(${box.clientWidth/2 - px}px)`; }
 // ---------- render
-let acoesT = 0, ultimoQ = {}, assinatura = null, qtViu = false;
+let encaixes = null, acoesT = 0, ultimoQ = {}, assinatura = null, qtViu = false;
 function render(e){
   mudo = !!e.mudo;
   $('dot').classList.toggle('on', e.conectado);
@@ -572,7 +572,7 @@ function render(e){
   // os comandos aceitos só chegam com o jogo aberto: pergunta ao conectar e repete enquanto vier vazio
   if (e.conectado && !aceitas.size && Date.now()-acoesT > 15000){ acoesT = Date.now(); lerAcoes().then(()=>{ if (aceitas.size && $('listaacoes').querySelector('.grupo')) carregarAcoes(); }).catch(()=>{}); }
   vzTela(e.tela_voz);
-  const q = ultimoQ = e.quadro || {};
+  encaixes = e.encaixes; const q = ultimoQ = e.quadro || {};
   pintarAcoes(q);
   const vq = e.conectado && e.veiculo || null;  // nave ou veículo em uso, mesmo quando a telemetria não manda os dados dele
   const nc = e.conectado ? vq ? 'nave' : ctxDoQuadro(q) : null; if (nc !== ctxJogo){ ctxJogo = nc; aplicarCtx(); }
@@ -1290,6 +1290,8 @@ function estadoAcoes(q){
   const po=String(pt.open_state||''), pl=String(pt.lock_state||'');
   if (/OPENED|CLOSED/.test(po)){ const ab=/OPENED/.test(po); const t=ab?'abertas':'fechadas'; r.v_toggle_all_doors={on:ab,txt:t}; r.v_open_all_doors={on:ab,txt:t}; r.v_close_all_doors={on:!ab,txt:t}; }
   if (/LOCKED/.test(pl)){ const tv=!/UNLOCKED/.test(pl); const t=tv?'trancadas':'destrancadas'; r.v_lock_all_doors={on:tv,txt:t}; r.v_unlock_all_doors={on:!tv,txt:t}; r.v_toggle_all_doorlocks={on:tv,txt:t}; }
+  // encaixes: lido na tela depois do comando (o jogo não informa)
+  if (encaixes) r.v_toggle_all_portlocks = encaixes==='lendo' ? {t:true,txt:'conferindo…'} : {on:encaixes==='travado',txt:encaixes+'s'};
   return r;
 }
 function pintarAcoes(q){

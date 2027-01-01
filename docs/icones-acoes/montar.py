@@ -275,7 +275,7 @@ PROPRIOS = {"trem": trem(12),
             "trem-recolher": trem(8) + '<path d="M20 17v-10M17.5 9.5l2.5 -2.5l2.5 2.5"/>'}
 
 # usados na barra do topo da aba
-BARRA = ["wand", "rocket", "walk", "apps", "typography", "keyboard-off", "layout-list", "icons"]
+BARRA = ["wand", "rocket", "walk", "apps"]
 
 
 def base():

@@ -156,14 +156,8 @@
   .bts button small.tk{display:block;margin-top:3px;font-size:10px;letter-spacing:.08em;color:var(--holo);opacity:.85}
   /* modo Ações: botões grandes, cabe na tela do celular */
   body.modo-acoes main#acoes{padding:6px 10px 20px}
-  body.modo-acoes .bts{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-  body.modo-acoes .bts button{min-height:78px;font-size:16px;font-weight:600}
-  body.modo-acoes .bts button small.tk{font-size:12px}
-  .bts button small.ds{display:block;margin-top:4px;font-size:12px;line-height:1.3;font-weight:400;letter-spacing:0;color:inherit;opacity:.82;overflow-wrap:anywhere}
-  .semdesc .bts button small.ds{display:none}
-  body.modo-acoes #listaacoes:not(.semdesc) .bts{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
   body.modo-acoes .grupo h3{font-size:13px;margin:14px 0 8px}
-  @media (max-width:600px){body.modo-acoes .bts,body.modo-acoes #listaacoes:not(.semdesc) .bts{grid-template-columns:repeat(2,1fr)} body.modo-acoes header #onde, body.modo-acoes header #fps{display:none}}
+  @media (max-width:600px){body.modo-acoes header #onde, body.modo-acoes header #fps{display:none}}
   .bts button.ativo{background:rgb(var(--h) / .22);border-color:var(--holo);color:#fff;box-shadow:0 0 16px rgb(var(--h) / .45),inset 0 0 18px rgb(var(--h) / .2)}
   .bts button.inativo{background:#010508;color:var(--mu)}
   .bts button.transito{border-color:var(--wa);box-shadow:0 0 14px rgb(var(--wac) / .5);animation:pisca 1s ease-in-out infinite}
@@ -175,7 +169,6 @@
   nav button:active,.ctxbar button:active{background:rgb(var(--h) / .35)}
   .ctxbar button.sel{background:var(--holo);color:var(--sobre);border-color:var(--holo)}
   .ctxbar #ctxinfo{color:var(--ok);font-size:13px;flex:1;min-width:140px}
-  .ctxbar #verdesc{margin-left:auto}
   .nota{color:var(--mu);font-size:13px;margin:0 0 10px;border-left:2px solid var(--holo2);padding-left:10px}
   #msg{position:fixed;top:10px;z-index:30;left:50%;transform:translateX(-50%);background:#06202c;border:1px solid var(--holo2);padding:8px 14px;opacity:0;transition:opacity .2s;pointer-events:none}
   #msg.vis{opacity:1}
@@ -239,7 +232,7 @@
     body.embed:not(.compacta)>header:has(#pymini[hidden]),body.embed:not(.compacta)>header>:not(#pymini,#abas){display:none}
     body.embed #telacheia{display:none}
     #msg{top:auto;bottom:64px;width:max-content;max-width:90vw}
-    .ctxbar{gap:6px}.ctxbar button{flex:1 1 auto;padding:10px 8px;letter-spacing:0;text-transform:none}.ctxbar #ctxinfo{flex:1 1 100%;order:9}.ctxbar #verdesc{margin-left:0}}
+    .ctxbar{gap:6px}.ctxbar button{flex:1 1 auto;padding:10px 8px;letter-spacing:0;text-transform:none}.ctxbar #ctxinfo{flex:1 1 100%;order:9}}
   .jitem.suspeito{border-color:var(--er)}.jitem.confiavel{border-color:rgb(var(--okc) / .6)}
   .jnome{flex:1;min-width:0;display:flex;gap:10px;align-items:center;background:none;border:0;color:var(--tx);text-align:left;cursor:pointer;font:inherit;padding:0}
   .jnome img,.jav{width:34px;height:34px;object-fit:cover;flex:none;display:grid;place-items:center}
@@ -534,7 +527,7 @@ function anel(rot, f, txt, inverso){
     <circle cx="36" cy="36" r="30" fill="none" stroke="${cor}" stroke-width="5" stroke-dasharray="${c*v} ${c}" transform="rotate(-90 36 36)" style="filter:drop-shadow(0 0 3px ${cor})"/></svg>
     <b class="num">${txt ?? (f===null?'–':fmt(v*100))}</b><small>${rot}</small></div>`;
 }
-function ultimo(a,t){ const e=$('ultacao'); if(e) delete e.dataset.dica, e.textContent='Última ação: '+(nomeAcao[a]||a)+' → '+t; }
+function ultimo(a,t){ const e=$('ultacao'); if(e) e.textContent='Última ação: '+(nomeAcao[a]||a)+' → '+t; }
 function toast(t){ const m=$('msg'); m.textContent=t; m.classList.add('vis'); clearTimeout(toast._t); toast._t=setTimeout(()=>m.classList.remove('vis'),1800); }
 function dur(s){ s=Math.max(0,Math.round(s||0)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h? `${h} h ${String(m).padStart(2,'0')} min` : `${m} min`; }
 function hhmm(ts){ if(!ts) return null; const d = typeof ts==='number' ? new Date(ts*1000) : new Date(ts); return isNaN(d)? ts : d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
@@ -1199,23 +1192,9 @@ function nomeLegivel(a){
   const t = a.replace(/^(v|pc|pl|ui)_/,'').replace(/([a-z])([A-Z])/g,'$1_$2').toLowerCase().split('_').map(p=>p in PALAVRAS?PALAVRAS[p]:/^(mfd|hud|ifcs|esp|vtol|atc|ar|vr|hmd)$/.test(p)?p.toUpperCase():p).filter(Boolean).join(' ');
   return t ? t[0].toUpperCase()+t.slice(1) : a;
 }
-let mostrarDesc = (()=>{try{return localStorage.getItem('vg-acoes-desc')!=='0'}catch(e){return true}})();
-// botões em ícones: padrão no celular e no tablet; em qualquer um a pessoa pode trocar (vale para o aparelho)
-const nomeAcao = {}, telaToque = matchMedia('(max-width:600px),(pointer:coarse)');
-const guardado = k => { try{return localStorage.getItem(k)}catch(e){return null} };
-let modoIcones = guardado('vg-acoes-icones'), comNomes = guardado('vg-acoes-nomes')!=='0';
-const emIcones = () => modoIcones===null ? telaToque.matches : modoIcones==='1';
+// todo botão é ícone com o nome embaixo; a explicação aparece ao segurar o dedo (ou parar o mouse)
+const nomeAcao = {};
 const desenho = i => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONE_SVG[i]}</svg>`;
-// botão da barra: nome inteiro nos botões com texto, nome curto embaixo do ícone
-const rotulo = (i, t, curto) => `${desenho(i)}<span class="nm">${t}</span><span class="ct">${curto||t}</span>`;
-function aplicarModo(){
-  const l = $('listaacoes'), ic = emIcones(); l.classList.toggle('icones', ic); l.classList.toggle('nomes', comNomes);
-  const b = $('vericones'), n = $('vernomes'); if (!b) return;
-  b.innerHTML = ic ? rotulo('layout-list','Botões com texto','Texto') : rotulo('icons','Botões em ícones','Ícones'); b.title = ic ? 'Botões com texto' : 'Botões em ícones';
-  n.setAttribute('aria-pressed', comNomes);
-  const u = $('ultacao'); if (u.dataset.dica) u.textContent = ic ? 'Toque para mandar o comando. Segure o dedo para ver o que o botão faz.' : 'Toque num botão: a resposta do jogo aparece aqui.';
-}
-telaToque.addEventListener('change', aplicarModo);
 async function carregarAcoes(){
   const d = await lerAcoes(); if (!d){ $('listaacoes').textContent='Link sem token válido. Use o link exibido no terminal.'; return; }
   const teclas = d.teclas || {}, temTeclas = Object.keys(teclas).length > 0;
@@ -1243,10 +1222,10 @@ async function carregarAcoes(){
       + (d.erro_teclas ? `<p class="nota">Só li as teclas que você personalizou; as teclas padrão do jogo falharam (${esc(d.erro_teclas)}).</p>` : '')
       : `<p class="vazio">Não consegui ler as teclas do jogo${d.erro_teclas?' ('+esc(d.erro_teclas)+')':''}. Abra o jogo uma vez e reabra o app.</p>`) + html;
   const barra = `<div class="ctxbar" role="group" aria-label="Quais comandos mostrar">
-      ${[['auto','Automático','wand','Mostra os comandos conforme você está na nave ou a pé'],['nave','Nave','rocket','Só os comandos da nave'],['pe','A pé','walk','Só os comandos a pé'],['todos','Todos','apps','Todos os comandos']].map(([k,r,i,t])=>`<button data-ctx="${k}" class="${ctxEscolha===k?'sel':''}" title="${t}" aria-label="${r}">${rotulo(i,r,k==='auto'?'Auto':'')}</button>`).join('')}
-      <span id="ctxinfo"></span><button id="verdesc" aria-pressed="${mostrarDesc}">${mostrarDesc?'Esconder explicações':'Mostrar explicações'}</button><button id="vernomes" aria-label="Nomes embaixo dos ícones" title="Nomes embaixo dos ícones">${rotulo('typography','Nomes')}</button><button id="semtecla" aria-pressed="${mostrarSem}" title="Comandos sem tecla ou que esta versão do jogo não tem">${rotulo('keyboard-off',mostrarSem?'Esconder sem tecla':'Mostrar sem tecla','S/ tecla')}</button><button id="vericones"></button><button id="telacheia" title="Tela cheia">⛶ Tela cheia</button></div>`;
-  $('listaacoes').innerHTML = barra + '<p id="ultacao" class="ultacao" data-dica="1"></p>' + html; $('listaacoes').classList.remove('vazio'); $('listaacoes').classList.toggle('semdesc', !mostrarDesc);
-  aplicarModo(); aplicarCtx(); pintarAcoes(ultimoQ);
+      ${[['auto','Automático','wand','Mostra os comandos conforme você está na nave ou a pé'],['nave','Nave','rocket','Só os comandos da nave'],['pe','A pé','walk','Só os comandos a pé'],['todos','Todos','apps','Todos os comandos']].map(([k,r,i,t])=>`<button data-ctx="${k}" class="${ctxEscolha===k?'sel':''}" title="${t}" aria-label="${r}">${desenho(i)}<span class="nm">${k==='auto'?'Auto':r}</span></button>`).join('')}
+      <span id="ctxinfo"></span><button id="telacheia" title="Tela cheia">⛶ Tela cheia</button></div>`;
+  $('listaacoes').innerHTML = barra + '<p id="ultacao" class="ultacao">Toque para mandar o comando. Segure o dedo (ou pare o mouse) em cima para ver o que o botão faz.</p>' + html; $('listaacoes').classList.remove('vazio');
+  aplicarCtx(); pintarAcoes(ultimoQ);
 }
 // ---------- estado atual nos botões (o que a telemetria informa)
 function estadoAcoes(q){
@@ -1303,11 +1282,10 @@ function pintarAcoes(q){
 // ---------- comandos por situação (a pé / na nave), automático pela telemetria
 let ctxEscolha = (()=>{try{return localStorage.getItem('vg-ctx')||'auto'}catch(e){return 'auto'}})(), ctxJogo = null;
 function ctxDoQuadro(q){ const l=String(get(q,'actor.state.locomotion')||''); if(/SEATED/.test(l)||get(q,'vehicle.state.class_name')) return 'nave'; if(/ON_FOOT|EVA/.test(l)) return 'pe'; return null; }
-let mostrarSem = false;
 function aplicarCtx(){
   const ef = ctxEscolha==='auto' ? (ctxJogo||'todos') : ctxEscolha;
   document.querySelectorAll('#listaacoes .grupo[data-ctx]').forEach(g=>{
-    g.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('oculto', !mostrarSem && b.disabled));
+    g.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('oculto', b.disabled));
     const vazio = !g.querySelector('button[data-a]:not(.oculto)');
     g.classList.toggle('oculto', (ef!=='todos' && g.dataset.ctx!=='todos' && g.dataset.ctx!==ef) || vazio);
   });
@@ -1335,11 +1313,9 @@ document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElemen
 (() => {
   const l = $('listaacoes'), d = document.createElement('div'); d.id='dica'; d.hidden=true; d.setAttribute('role','tooltip'); document.body.appendChild(d);
   let espera, some, x0=0, y0=0, segurou=false;
-  // botão desligado não recebe toque: procura pela posição do dedo
-  const sob = ev => ev.target.closest('button') || [...l.querySelectorAll('button:disabled:not(.oculto)')].find(b => { const r=b.getBoundingClientRect(); return ev.clientX>=r.left && ev.clientX<=r.right && ev.clientY>=r.top && ev.clientY<=r.bottom; });
   const mostrar = b => {
     const t = s => b.querySelector(s)?.textContent.trim() || '', nome = nomeAcao[b.dataset.a] || b.getAttribute('aria-label') || t('.nm');
-    const texto = b.dataset.a ? t('.ds') : b.title!==nome ? b.title : '', pe = [t('.st') && 'Agora: '+t('.st'), b.disabled ? b.title : t('.tk') && 'Tecla: '+t('.tk'), b.classList.contains('perigo') && 'Pede dois toques'].filter(Boolean).join(' · ');
+    const texto = b.dataset.a ? t('.ds') : b.title!==nome ? b.title : '', pe = [t('.st') && 'Agora: '+t('.st'), t('.tk') && 'Tecla: '+t('.tk'), b.classList.contains('perigo') && 'Pede dois toques'].filter(Boolean).join(' · ');
     d.innerHTML = `<b>${esc(nome)}</b>${esc(texto)}${pe?`<small>${esc(pe)}</small>`:''}`; d.hidden=false;
     const r = b.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
     d.style.left = Math.max(8, Math.min(innerWidth-w-8, r.left+r.width/2-w/2))+'px';
@@ -1348,24 +1324,20 @@ document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElemen
   const parar = () => { clearTimeout(espera); clearTimeout(some); some=setTimeout(()=>{ d.hidden=true; }, 600); };
   l.addEventListener('pointerdown', ev => {
     clearTimeout(espera); segurou=false; d.hidden=true;
-    if (!emIcones() || ev.button) return;
-    const b = sob(ev); if (!b || b.classList.contains('armado')) return;
+    if (ev.button) return;
+    const b = ev.target.closest('button'); if (!b || b.classList.contains('armado')) return;
     x0=ev.clientX; y0=ev.clientY;
     espera = setTimeout(()=>{ segurou=true; clearTimeout(some); mostrar(b); try{navigator.vibrate?.(12)}catch(e){} }, 400);
   });
   addEventListener('pointermove', ev => { if (!segurou && Math.hypot(ev.clientX-x0, ev.clientY-y0)>10) clearTimeout(espera); });
   addEventListener('pointerup', () => { parar(); if (segurou) setTimeout(()=>{ segurou=false; }, 300); });
   addEventListener('pointercancel', parar);
-  l.addEventListener('contextmenu', ev => { if (emIcones() && ev.target.closest('button,.bts')) ev.preventDefault(); });
+  l.addEventListener('contextmenu', ev => { if (ev.target.closest('button')) ev.preventDefault(); });
   l.addEventListener('click', ev => { if (segurou){ segurou=false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
 })();
 $('listaacoes').addEventListener('click', ev => {
   const c = ev.target.closest('.ctxbar button[data-ctx]'); if (c){ ctxEscolha=c.dataset.ctx; try{localStorage.setItem('vg-ctx',ctxEscolha)}catch(e){} aplicarCtx(); return; }
   if (ev.target.closest('#telacheia')) telaCheia();
-  const v = ev.target.closest('#verdesc'); if (v){ mostrarDesc=!mostrarDesc; try{localStorage.setItem('vg-acoes-desc',mostrarDesc?'1':'0')}catch(e){} v.textContent = mostrarDesc?'Esconder explicações':'Mostrar explicações'; v.setAttribute('aria-pressed',mostrarDesc); $('listaacoes').classList.toggle('semdesc',!mostrarDesc); }
-  const m = ev.target.closest('#semtecla'); if (m){ mostrarSem=!mostrarSem; m.querySelector('.nm').textContent = mostrarSem?'Esconder sem tecla':'Mostrar sem tecla'; m.setAttribute('aria-pressed',mostrarSem); aplicarCtx(); }
-  if (ev.target.closest('#vericones')){ modoIcones = emIcones()?'0':'1'; try{localStorage.setItem('vg-acoes-icones',modoIcones)}catch(e){} aplicarModo(); }
-  if (ev.target.closest('#vernomes')){ comNomes=!comNomes; try{localStorage.setItem('vg-acoes-nomes',comNomes?'1':'0')}catch(e){} aplicarModo(); }
 });
 const armados = {};
 $('listaacoes').addEventListener('click', async ev => {
@@ -1373,12 +1345,12 @@ $('listaacoes').addEventListener('click', async ev => {
   const a = b.dataset.a;
   let confirmar = false;
   if (b.classList.contains('perigo')){
-    if (!armados[a]){ armados[a]=true; b.classList.add('armado'); b.dataset.orig=b.innerHTML; b.textContent='TOQUE DE NOVO'; if (emIcones()) toast(nomeAcao[a]+': toque de novo para confirmar'); setTimeout(()=>{armados[a]=false;b.classList.remove('armado');b.innerHTML=b.dataset.orig;},3000); return; }
+    if (!armados[a]){ armados[a]=true; b.classList.add('armado'); b.dataset.orig=b.innerHTML; b.textContent='TOQUE DE NOVO'; toast(nomeAcao[a]+': toque de novo para confirmar'); setTimeout(()=>{armados[a]=false;b.classList.remove('armado');b.innerHTML=b.dataset.orig;},3000); return; }
     confirmar = true; armados[a]=false; b.classList.remove('armado'); b.innerHTML=b.dataset.orig;
   }
   const r = await enviarAcao(a, confirmar);
   b.classList.add(r.ok?'ok':'falha'); setTimeout(()=>b.classList.remove('ok','falha'),900);
-  toast((emIcones() ? nomeAcao[a]+': ' : '')+r.texto);
+  toast(nomeAcao[a]+': '+r.texto);
 });
 // ---------- pedidos de refino (anotados pelo jogador; o aviso do Game.log marca como pronto)
 const REFINARIAS = {

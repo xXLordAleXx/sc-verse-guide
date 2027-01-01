@@ -1,7 +1,8 @@
 """Comandos de voz: a pessoa fala uma frase da lista e o app faz UMA ação (no jogo ou no próprio app).
 
 Dois modos, cada um com seu liga/desliga:
-  segurar  o microfone só abre enquanto a tecla escolhida está apertada; a frase vale ao soltar.
+  segurar  o microfone só abre enquanto a tecla escolhida está apertada; a frase vale ao soltar. Opção "pronto":
+           o microfone fica aberto, guardando só o último meio segundo na memória, para não cortar o começo.
   palavra  o microfone fica aberto e só vale a frase que começa pela palavra de ativação ("verse ...").
 
 Os nomes dos botões da aba Ações também são comandos. Os perigosos (ejetar, autodestruição...) só agem
@@ -20,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import queue
+import random
 import re
 import shutil
 import sys
@@ -28,6 +30,7 @@ import time
 import urllib.request
 import zipfile
 from array import array
+from collections import deque
 from functools import lru_cache
 from itertools import product
 from pathlib import Path
@@ -50,6 +53,8 @@ ESPERA_REPETIR = 8.0       # segundos para dizer de novo o comando perigoso
 ESPERA_COMANDO = 5.0       # segundos para dizer o comando depois da palavra sozinha
 CAUDA = 0.35               # segundos ouvidos depois de soltar a tecla (não corta o fim da fala)
 MAX_SEGURAR = 10.0
+ANTES = 0.5                # "microfone sempre pronto": segundos de som guardados de antes de apertar a tecla
+ATRASO_RUIM = 0.12         # microfone que demora mais que isto para abrir corta o começo da fala
 DESC = "[unk]"             # o que o Vosk devolve para som fora da lista
 
 # teclas que dá para escolher: KeyboardEvent.code -> (código do Windows, nome, nome no Star Citizen)
@@ -231,6 +236,11 @@ def _caminho_curto(p: Path) -> str:
 
 # ------------------------------------------------------------------ reconhecimento (sem microfone: dá para testar)
 
+_sorte = random.Random(3)
+# 0,3 s de chiado baixinho posto antes da fala: sem uma pausa no começo o Vosk perde a primeira palavra
+PAUSA = array("h", (int(_sorte.gauss(0, 60)) for _ in range(TAXA * 3 // 10))).tobytes()
+
+
 class Ouvinte:
     """Transforma áudio (PCM 16 bits mono) em frase da lista. Um para cada modo."""
 
@@ -244,11 +254,13 @@ class Ouvinte:
         self.rec = vosk.KaldiRecognizer(modelo, taxa, json.dumps(gram + [DESC], ensure_ascii=False))
         self.rec.SetWords(True)
         self._ditas: list[dict] = []
+        self._comecou = False
         self.armado_ate = 0.0
 
     def limpar(self) -> None:
         self.rec.Reset()
         self._ditas = []
+        self._comecou = False
         self.armado_ate = 0.0
 
     @staticmethod
@@ -268,6 +280,9 @@ class Ouvinte:
 
     # --- modo segurar: junta tudo e decide no fim
     def ouvir(self, pcm: bytes) -> None:
+        if not self._comecou:
+            self._comecou = True
+            self.rec.AcceptWaveform(PAUSA)
         if self.rec.AcceptWaveform(pcm):
             self._ditas += json.loads(self.rec.Result()).get("result", [])
 
@@ -327,6 +342,9 @@ class ComandosVoz:
         velha = "tecla_v" not in c and c.get("tecla") == "ControlRight"
         self.tecla = c.get("tecla") if c.get("tecla") in TECLAS and not velha else ""
         self.microfone = str(c.get("microfone") or "")       # "" = o padrão do Windows
+        self.pronto = bool(c.get("pronto", False))           # microfone aberto também com a tecla solta
+        self.atraso = 0.0             # segundos que o microfone levou para abrir na última fala
+        self._antes: deque = deque(maxlen=int(ANTES * 20))
         self.som = bool(c.get("som", True))
         self.sobrepor = bool(c.get("sobrepor", True))
         self.erro = ""
@@ -368,7 +386,7 @@ class ComandosVoz:
         if "palavra" in c and c["palavra"] not in idioma["palavras"]:
             raise ValueError("palavra desconhecida")
         with self._trava:
-            for k in ("segurar", "palavra_ligada", "som", "sobrepor"):
+            for k in ("segurar", "palavra_ligada", "pronto", "som", "sobrepor"):
                 if k in c:
                     setattr(self, k, bool(c[k]))
             for k in ("tecla", "palavra"):
@@ -378,7 +396,7 @@ class ComandosVoz:
                 self.microfone = str(c["microfone"] or "")[:200]
             cfg = ler_config()
             cfg[self.CHAVE] = {"tecla_v": 2, **{k: getattr(self, k) for k in
-                               ("segurar", "palavra_ligada", "palavra", "tecla", "microfone", "som", "sobrepor")}}
+                               ("segurar", "palavra_ligada", "pronto", "palavra", "tecla", "microfone", "som", "sobrepor")}}
             salvar_config(cfg)
         if c.get("baixar") and self.disponivel:
             self.modelo.baixar(self.iniciar)
@@ -427,6 +445,7 @@ class ComandosVoz:
                 "tecla_conflito": self._conflito(tecla), "microfone": self.microfone,
                 "microfones": self._microfones() if self.disponivel else [], "som": self.som, "sobrepor": self.sobrepor,
                 "ouvindo": self.ouvindo, "nivel": self.nivel, "erro": self.erro, "ultimo": self.ultimo,
+                "pronto": self.pronto, "atraso": round(self.atraso, 2), "corta": self.atraso > ATRASO_RUIM,
                 "repetir": time.time() < self._armado[1]}
 
     def tela_pedida(self) -> dict | None:
@@ -520,19 +539,26 @@ class ComandosVoz:
                     pass
             self._vk = TECLAS[self._tecla()][0]
         self._fechar_mic()
+        self._antes.clear()
         solta_antes = False                   # só vale apertar depois de ver a tecla solta
         while self.ativo and not self._mudou.is_set():
             if por_tecla is not None:
                 ap = self._apertada()
                 if ap and solta_antes:
-                    self._segurando(por_tecla, manter=por_palavra is not None)
+                    self._segurando(por_tecla, manter=por_palavra is not None or self.pronto)
                     if por_palavra is not None:
                         por_palavra.limpar()
                     solta_antes = False
                     continue
                 solta_antes = not ap
             if por_palavra is None:
-                time.sleep(0.02)
+                if self.pronto:
+                    self._abrir_mic()
+                    self.erro = ""
+                    if b := self._bloco():
+                        self._antes.append(b)
+                else:
+                    time.sleep(0.02)
                 continue
             self._abrir_mic()
             self.erro = ""
@@ -554,11 +580,13 @@ class ComandosVoz:
     def _segurando(self, ouv: Ouvinte, manter: bool) -> None:
         """Do aperto da tecla até soltar: abre o microfone, ouve e decide."""
         ouv.limpar()
+        inicio, ja_aberto = time.time(), self._corrente is not None
         self._abrir_mic()
         self.erro, self.pico = "", 0
-        self.ouvindo = "tecla"
-        if self.sobrepor:
-            self._aviso_tela("Ouvindo…", "solte a tecla quando terminar")
+        for b in self._antes:
+            ouv.ouvir(b)
+        self._antes.clear()
+        chegou = False
         fim, limite = 0.0, time.time() + MAX_SEGURAR
         while True:
             agora = time.time()
@@ -568,6 +596,11 @@ class ComandosVoz:
                 break
             b = self._bloco()
             if b:
+                if not chegou:                # só diz "Ouvindo" quando o som começa mesmo a chegar
+                    chegou, self.ouvindo = True, "tecla"
+                    self.atraso = 0.0 if ja_aberto else max(0.0, time.time() - inicio - 0.05)
+                    if self.sobrepor:
+                        self._aviso_tela("Ouvindo…", "solte a tecla quando terminar")
                 ouv.ouvir(b)
         if not manter:
             self._fechar_mic()                # fecha antes de agir: o microfone só fica aberto com a tecla

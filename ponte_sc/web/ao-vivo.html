@@ -458,8 +458,10 @@
   <div id="vzbaixar" class="onestado" hidden></div>
   <div class="scgrade">
     <div class="sccard" id="vzcseg"><h3>Segurar a tecla e falar</h3><div class="onestado"><button data-vz="segurar">…</button></div>
-      <p class="mnota">O microfone só abre enquanto a tecla está apertada. Fale e solte.</p>
+      <p class="mnota">Aperte, espere o “Ouvindo…”, fale e solte. O microfone só abre com a tecla apertada.</p>
       <div class="onpre"><button data-vztecla="1" id="vztecla">Tecla: …</button></div><p class="mnota" id="vzconf"></p>
+      <div class="scopcoes"><label><input type="checkbox" id="vzpronto"> Microfone sempre pronto</label></div>
+      <p class="mnota">Para não cortar o começo da fala. O microfone fica aberto, mas o app só guarda o último meio segundo na memória e só entende com a tecla apertada.</p><p class="mnota" id="vzatraso"></p>
       <p class="mnota">Teste: segure a tecla e olhe a barra abaixo. Se não aparecer “Ouvindo…”, outro programa está usando essa tecla: troque por outra.</p></div>
     <div class="sccard" id="vzcpal"><h3>Falar uma palavra antes</h3><div class="onestado"><button data-vz="palavra_ligada">…</button></div>
       <p class="mnota">Mãos livres: o microfone fica aberto e só vale a frase que começa pela palavra. Ex.: <b id="vzex"></b></p>
@@ -1067,6 +1069,7 @@ function vzFiltrar(){
   $('vznada').hidden = n > 0;
 }
 $('vzbusca').addEventListener('input', vzFiltrar);
+$('vzpronto').addEventListener('change', e => vzPost({pronto: e.target.checked}));
 function vzPintar(){
   const v = VZ; if (!v || !v.modelo) return; const m = v.modelo, pode = v.disponivel && m.pronto;
   $('vzbaixar').hidden = pode;
@@ -1077,6 +1080,8 @@ function vzPintar(){
   document.querySelectorAll('[data-vz]').forEach(b=>{ const on = v[b.dataset.vz]; b.disabled = !pode; b.classList.toggle('sel', on && pode); b.textContent = on && pode ? '● Ligado · desligar' : 'Ligar'; });
   if (!vzPegando) $('vztecla').textContent = `Tecla: ${v.tecla_nome} · trocar`;
   $('vzconf').textContent = v.tecla_ditado ? 'Atenção: programas de ditado costumam usar essa tecla. Se a fala for parar no copiar e colar, troque a tecla.' : v.tecla_conflito ? `Atenção: o jogo também usa essa tecla (${v.tecla_conflito} ${v.tecla_conflito>1?'ações':'ação'} no seu perfil).` : '';
+  $('vzpronto').checked = v.pronto; $('vzpronto').disabled = !pode;
+  $('vzatraso').textContent = v.corta && !v.pronto ? `Seu microfone levou ${fmt(v.atraso,2)} s para abrir, e o começo da fala pode ter se perdido. Ligue “Microfone sempre pronto” ou espere o “Ouvindo…” para falar.` : '';
   $('vzex').textContent = `“${v.palavra}, trem de pouso”`;
   const op = (s, h) => { if (s.dataset.h !== h && s !== document.activeElement){ s.dataset.h = h; s.innerHTML = h; } };
   op(document.querySelector('[data-vzsel=palavra]'), v.palavras.map(p=>`<option ${p===v.palavra?'selected':''}>${esc(p)}</option>`).join(''));

@@ -72,6 +72,10 @@ TECLAS = {"ControlRight": (0xA3, "Ctrl direito", "rctrl"), "ShiftRight": (0xA1, 
 # costumam tomar essas teclas, e aí o Windows nem mostra ao app que elas foram apertadas.
 SUGERIDAS = ("Insert", "ScrollLock", "End", "Home", "PageDown", "PageUp", "F9", "F10", "NumpadDecimal", "NumpadMultiply")
 DE_DITADO = ("ControlRight", "ShiftRight")
+SEM_SOM = 1.0              # microfone aberto que fica este tempo sem mandar nada travou: fecha e abre de novo
+ESPERA_MIC = 3.0           # recém-aberto pode demorar mais: fone Bluetooth leva uns 2 s para começar
+MUDO_AVISA = 8.0           # microfone aberto sem nenhum som por este tempo: a tela avisa
+TESTE_MIC = 4.0            # "testar microfones": segundos ouvindo todos ao mesmo tempo
 NIVEL_MUDO = 2             # pico de volume (0 a 100) abaixo disto = o microfone não captou nada
 
 
@@ -325,6 +329,22 @@ RESPOSTAS = {"OK": "feito", "DESCONHECIDA": "esta versão do jogo não oferece e
              "SEM_TECLADO": "só funciona no Windows"}
 
 
+def _nivel(b: bytes) -> int:
+    """Volume de um pedaço de áudio, de 0 a 100."""
+    return min(100, max(map(abs, array("h", b)[::8]), default=0) * 100 // 20000)
+
+
+_APARELHOS = threading.Lock()  # a tela lista os microfones enquanto a escuta pode estar relendo a lista
+
+
+def _reler_aparelhos() -> None:
+    """Relê a lista de aparelhos e qual é o padrão do Windows. Só com o microfone fechado."""
+    import sounddevice as sd
+    with _APARELHOS:
+        sd._terminate()
+        sd._initialize()
+
+
 class ComandosVoz:
     CHAVE = "comandos_voz"
     lista = staticmethod(lista)
@@ -359,6 +379,14 @@ class ComandosVoz:
         self._trava = threading.Lock()
         self._fila: queue.Queue = queue.Queue(maxsize=200)
         self._corrente = None
+        self._ouviu = 0.0             # quando chegou o último pedaço de som
+        self._limite = ESPERA_MIC     # segundos sem som até recomeçar; dobra a cada tentativa que não dá em nada
+        self._som_em = 0.0            # última vez que o volume passou do silêncio
+        self._avisou_mudo = False
+        self._zerado = 0.0            # segundos seguidos de som totalmente zerado (microfone desligado ou preso)
+        self.sumiu = False            # o microfone escolhido não está ligado: usando o padrão do Windows
+        self._testando = threading.Event()
+        self._uso = threading.Lock()  # quem está com o microfone: a escuta ou o teste
         self._vk = 0
         self._armado = ("", 0.0)      # comando perigoso dito uma vez: (ação, até quando vale a repetição)
 
@@ -426,11 +454,54 @@ class ComandosVoz:
                 n += nome in tecla.lower().split("+")
         return n
 
+    def testar(self) -> list[dict]:
+        """A pessoa fala e o app mede todos os microfones juntos: [{nome, nivel, erro}], o mais forte primeiro."""
+        if not self.disponivel or self._testando.is_set():
+            return []
+        self._testando.set()
+        self._mudou.set()                     # a escuta larga o microfone
+        try:
+            if not self._uso.acquire(timeout=MAX_SEGURAR + 2):
+                return []
+            try:
+                return self._medir()
+            finally:
+                self._uso.release()
+        finally:
+            self._testando.clear()
+
+    @staticmethod
+    def _medir() -> list[dict]:
+        import sounddevice as sd
+        _reler_aparelhos()
+        api, todos, abertos = sd.default.hostapi, {}, []
+        for i, d in enumerate(sd.query_devices()):
+            if d["max_input_channels"] < 1 or d["hostapi"] != api or d["name"] in todos:
+                continue
+            r = todos[d["name"]] = {"nome": d["name"], "nivel": 0, "erro": ""}
+
+            def chegou(dados, quadros, tempo, situacao, r=r):
+                r["nivel"] = max(r["nivel"], _nivel(bytes(dados)))
+            try:
+                c = sd.RawInputStream(samplerate=TAXA, blocksize=TAXA // 20, device=i, channels=1, dtype="int16", callback=chegou)
+                abertos.append(c)
+                c.start()
+            except Exception as e:
+                r["erro"] = f"{type(e).__name__}: {e}"[:160]
+        time.sleep(TESTE_MIC)
+        for c in abertos:
+            try:
+                c.close()
+            except Exception:
+                pass
+        return sorted(todos.values(), key=lambda r: -r["nivel"])
+
     def _microfones(self) -> list[str]:
         try:
             import sounddevice as sd
-            api = sd.default.hostapi
-            return [d["name"] for d in sd.query_devices() if d["max_input_channels"] > 0 and d["hostapi"] == api]
+            with _APARELHOS:
+                api = sd.default.hostapi
+                return [d["name"] for d in sd.query_devices() if d["max_input_channels"] > 0 and d["hostapi"] == api]
         except Exception:
             return []
 
@@ -446,7 +517,8 @@ class ComandosVoz:
                 "microfones": self._microfones() if self.disponivel else [], "som": self.som, "sobrepor": self.sobrepor,
                 "ouvindo": self.ouvindo, "nivel": self.nivel, "erro": self.erro, "ultimo": self.ultimo,
                 "pronto": self.pronto, "atraso": round(self.atraso, 2), "corta": self.atraso > ATRASO_RUIM,
-                "repetir": time.time() < self._armado[1]}
+                "repetir": time.time() < self._armado[1], "sumiu": self.sumiu,
+                "mudo": self._corrente is not None and time.time() - self._som_em > MUDO_AVISA}
 
     def tela_pedida(self) -> dict | None:
         """Vai em /api/estado: a página troca de aba quando o número muda (e o pedido é recente)."""
@@ -473,9 +545,23 @@ class ComandosVoz:
         if self.microfone:
             mic = next((i for i, d in enumerate(sd.query_devices()) if d["name"] == self.microfone
                         and d["max_input_channels"] > 0 and d["hostapi"] == sd.default.hostapi), None)
+        self.sumiu = bool(self.microfone) and mic is None
         c = sd.RawInputStream(samplerate=TAXA, blocksize=TAXA // 20, device=mic, channels=1, dtype="int16", callback=chegou)
-        c.start()
-        self._corrente = c
+        try:
+            c.start()
+        except Exception:
+            c.close()
+            raise
+        self._corrente, self._ouviu, self._zerado = c, time.time(), 0.0
+        self._limite, self._som_em = ESPERA_MIC, time.time()
+
+    def _reabrir_mic(self) -> None:
+        """O Windows às vezes deixa o microfone aberto e calado (outro programa pegou, fone trocou de modo): recomeça."""
+        som_em = self._som_em                 # o silêncio continua contando
+        self._fechar_mic()
+        _reler_aparelhos()
+        self._abrir_mic()
+        self._som_em = som_em
 
     def _fechar_mic(self) -> None:
         c, self._corrente, self.nivel, self.ouvindo = self._corrente, None, 0, ""
@@ -485,6 +571,14 @@ class ComandosVoz:
             except Exception:
                 pass
         self._esvaziar()
+
+    def _ver_mudo(self) -> None:
+        """Modo da palavra: sem tecla, a pessoa não teria como saber que o som não chega. Avisa uma vez."""
+        if not self._avisou_mudo and (self._zerado > MUDO_AVISA or self._limite > ESPERA_MIC):
+            self._avisou_mudo = True
+            self._registrar("", 0.0, False, "Microfone mudo", "não chega som: toque em Testar microfones, na aba Voz")
+        elif self._zerado == 0 and self._limite == SEM_SOM:
+            self._avisou_mudo = False
 
     def _esvaziar(self) -> None:
         while not self._fila.empty():
@@ -500,23 +594,33 @@ class ComandosVoz:
         except queue.Empty:
             if self._corrente is not None and not self._corrente.active:
                 raise OSError("o microfone parou")
+            if self._corrente is not None and time.time() - self._ouviu > self._limite:
+                espera = ESPERA_MIC if self._limite == SEM_SOM else min(30.0, self._limite * 2)
+                self._reabrir_mic()
+                self._limite = espera
             return None
-        self.nivel = min(100, max(map(abs, array("h", b)[::8]), default=0) * 100 // 20000)
+        self._ouviu, self._limite = time.time(), SEM_SOM
+        self._zerado = 0.0 if any(b) else self._zerado + len(b) / 2 / TAXA
+        self.nivel = _nivel(b)
+        if self.nivel >= NIVEL_MUDO:
+            self._som_em = self._ouviu
         self.pico = max(self.pico, self.nivel)
         return b
 
     def _rodar(self) -> None:
         while self.ativo:
+            if self._testando.is_set():
+                time.sleep(0.05)
+                continue
             try:
-                self._escutar()
+                with self._uso:
+                    self._escutar()
                 self.erro = ""
             except Exception as e:            # microfone tirado, ocupado, sem permissão...: tenta de novo
                 self._fechar_mic()
                 self.erro = f"Microfone: {type(e).__name__}: {e}"[:300]
                 try:                          # relê a lista de aparelhos (microfone recolocado)
-                    import sounddevice as sd
-                    sd._terminate()
-                    sd._initialize()
+                    _reler_aparelhos()
                 except Exception:
                     pass
                 self._mudou.wait(3)
@@ -565,6 +669,7 @@ class ComandosVoz:
             agora = time.time()
             self.ouvindo = "armado" if agora < por_palavra.armado_ate else "palavra"
             b = self._bloco()
+            self._ver_mudo()
             r = por_palavra.ouvir_palavra(b, agora) if b else None
             if r:
                 tipo, texto, conf = r
@@ -580,6 +685,8 @@ class ComandosVoz:
     def _segurando(self, ouv: Ouvinte, manter: bool) -> None:
         """Do aperto da tecla até soltar: abre o microfone, ouve e decide."""
         ouv.limpar()
+        if self._corrente is not None and (self._zerado > 2 or self._limite > ESPERA_MIC):
+            self._reabrir_mic()               # aberto, mas só silêncio total: tenta um microfone novo antes de ouvir
         inicio, ja_aberto = time.time(), self._corrente is not None
         self._abrir_mic()
         self.erro, self.pico = "", 0
@@ -609,7 +716,8 @@ class ComandosVoz:
         if valeu:
             self._executar(texto, conf)
         elif self.pico < NIVEL_MUDO:
-            self._registrar("", 0.0, False, "Microfone mudo", "vi a tecla, mas não chegou som: escolha outro microfone na aba Voz")
+            self._registrar("", 0.0, False, "Microfone mudo",
+                            "vi a tecla, mas não chegou som: toque em Testar microfones, na aba Voz")
         else:
             self._nao_entendi(texto, conf)
 

@@ -9,7 +9,7 @@ pasta = Path(sys.argv[1])
 L = ocr.LeitorAssinatura()
 print("disponivel", L.disponivel, L.falta)
 random.seed(7)
-fs = sorted(p for p in pasta.glob("*.png") if re.search(r"marker|label_far", p.name) and "gone" not in p.name)
+fs = sorted(p for p in pasta.glob("*.png") if re.search(r"marker|label_far", p.name) and "gone" not in p.name and re.search(r"_\d{4,6}", p.name))
 
 
 def fundo(w, h, claro):
@@ -33,6 +33,13 @@ def fundo(w, h, claro):
 
 
 def casos():
+    largo = Image.open(Path(__file__).with_name("marcador-4k-3200.jpg")).convert("RGB")
+    for n in range(6):       # o print real do jogo, com a área deslocada um pouco a cada vez
+        x, y = 461 + random.randint(-50, 50), random.randint(0, 50)
+        r = largo.crop((x, y, x + 614, y + 907))
+        for rot, e in (("4K", 1), ("1440p", 2 / 3), ("1080p", .5)):
+            yield f"REAL{n} {rot}", 3200, r.resize((int(614 * e), int(907 * e)), Image.LANCZOS)
+    yield "REAL largo 4K", 3200, largo
     for p in fs:
         v = int(re.search(r"_(\d{4,6})", p.name).group(1))
         r = Image.open(p).convert("RGB")
@@ -69,7 +76,8 @@ for k, prep in V.items():
         t = time.perf_counter(); s = asyncio.run(L._ler(prep(im))); ms[k] += time.perf_counter() - t
         txt[k, nome] = s
         if v in ocr.numeros(s): ok[k].add(nome)
-for k in V: print(f"{k:10} {len(ok[k]):3}/{len(todos)}  {1000*ms[k]/len(todos):.0f} ms")
+reais = {n for n, _, _ in todos if n.startswith('REAL')}
+for k in V: print(f"{len(ok[k] & reais):3}/{len(reais)} reais ", f"{k:10} {len(ok[k]):3}/{len(todos)}  {1000*ms[k]/len(todos):.0f} ms")
 import itertools
 for a, b in sorted(itertools.combinations(V, 2), key=lambda p: -len(ok[p[0]] | ok[p[1]]))[:8]: print(a, b, len(ok[a] | ok[b]))
 for nome, v, _ in todos:

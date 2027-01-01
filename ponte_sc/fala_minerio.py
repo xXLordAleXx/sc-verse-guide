@@ -13,7 +13,7 @@ from . import voz
 
 CALADO_S = 120.0        # o mesmo número fica calado até passar este tempo sem ser visto
 VOLTA_S = 10.0          # voltar a um número anterior do mesmo minério: só depois disto (leitura que oscila não fala)
-FIRME_S = 4.0           # a segunda leitura igual tem de vir dentro deste tempo
+FIRME_S = 10.0          # a segunda leitura igual tem de vir dentro deste tempo (o OCR nem sempre acerta quadros seguidos)
 FOLGA_S = 3.0           # entre um nome e outro
 
 

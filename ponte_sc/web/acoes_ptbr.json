@@ -7,6 +7,10 @@
   "force_respawn",
   "incapacitatedRespawn"
  ],
+ "escondidas": [
+   "v_weapon_pip_prec_line_on",
+   "v_weapon_pip_prec_line_off"
+ ],
  "grupos": [
   {
    "nome": "Voo",

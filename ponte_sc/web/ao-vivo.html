@@ -1202,7 +1202,8 @@ async function carregarAcoes(){
   const d = await lerAcoes(); if (!d){ $('listaacoes').textContent='Link sem token válido. Use o link exibido no terminal.'; return; }
   const teclas = d.teclas || {}, temTeclas = Object.keys(teclas).length > 0;
   const perig = new Set(d.catalogo.perigosas);
-  const conhecidas = new Set(), desc = d.catalogo.descricoes || {};
+  // escondidas: sem botão aqui, porque outro botão já liga e desliga (a voz ainda usa)
+  const conhecidas = new Set(d.catalogo.escondidas), desc = d.catalogo.descricoes || {};
   const botao = (a, rot, txt, off, dica) => { const [i, selo, longo] = ICONE_ACAO[a]||[]; nomeAcao[a] = rot;
     return `<button data-a="${esc(a)}" class="${perig.has(a)?'perigo':''}${i?'':' semicone'}" ${off?'disabled':''} title="${esc(off?dica:txt||rot)}" aria-label="${esc(rot+(txt?'. '+txt:''))}">${i?desenho(i):''}<span class="nm">${esc(rot)}</span>${selo?`<span class="sl">${selo}</span>`:''}${longo?'<span class="sg">…</span>':''}${txt?`<small class="ds">${esc(txt)}</small>`:''}<small class="tk">${esc(teclas[a]||(off&&dica===SEM_TECLA?'sem tecla':''))}</small></button>`; };
   const grupo = (nome, bts) => bts ? `<div class="grupo" data-ctx="${/a pé|emote/i.test(nome)?'pe':/câmera|sem explicação/i.test(nome)?'todos':'nave'}"><h3>${esc(nome)}</h3><div class="bts">${bts}</div></div>` : '';

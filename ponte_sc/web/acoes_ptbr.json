@@ -7,7 +7,15 @@
   "force_respawn",
   "incapacitatedRespawn"
  ],
- "pares": {
+ "estados": {
+    "v_toggle_all_doors": {"on": ["porta-aberta", "Portas abertas"], "off": ["door", "Portas fechadas"]},
+    "v_toggle_all_doorlocks": {"on": ["lock", "Portas trancadas"], "off": ["lock-open", "Portas destrancadas"]},
+    "v_transform_cycle": {"on": ["arrows-maximize", "Nave aberta"], "off": ["arrows-minimize", "Nave fechada"]}
+  },
+  "pares": {
+    "v_toggle_all_doors": ["v_open_all_doors", "v_close_all_doors"],
+    "v_toggle_all_doorlocks": ["v_lock_all_doors", "v_unlock_all_doors"],
+    "v_transform_cycle": ["v_transform_deploy", "v_transform_retract"],
     "v_ifcs_toggle_esp": [],
     "v_ifcs_throttle_swap_mode": [],
     "v_vtol_toggle": ["v_vtol_on", "v_vtol_off"],

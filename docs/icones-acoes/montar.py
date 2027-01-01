@@ -113,8 +113,8 @@ v_weapon_ui_scale zoom-scan
 v_weapon_convergence_distance_set_default arrow-merge
 v_lights bulb
 v_light_amplification moon-stars
-v_open_all_doors door
-v_close_all_doors door-off
+v_open_all_doors porta-aberta
+v_close_all_doors door
 v_toggle_all_doors door-enter
 v_lock_all_doors lock
 v_unlock_all_doors lock-open
@@ -270,7 +270,8 @@ def trem(x):
             f'<rect x="{x-6.5}" y="13" width="3.5" height="8" rx="1.5"/><rect x="{x+3}" y="13" width="3.5" height="8" rx="1.5"/>')
 
 
-PROPRIOS = {"trem": trem(12),
+PROPRIOS = {"porta-aberta": '<path d="M3 21h3M13 21h8M6 21v-16a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v16M6.6 3.6l6.4 3.4v15.5l-7 -1.5M10 13.5v.01"/>',
+            "trem": trem(12),
             "trem-baixar": trem(8) + '<path d="M20 7v10M17.5 14.5l2.5 2.5l2.5 -2.5"/>',
             "trem-recolher": trem(8) + '<path d="M20 17v-10M17.5 9.5l2.5 -2.5l2.5 2.5"/>'}
 
@@ -326,7 +327,7 @@ def main():
     if falta:
         sys.exit("sem ícone: " + ", ".join(falta))
     svg = {}
-    for i in sorted({v[0] for v in de.values()} | set(BARRA)):
+    for i in sorted({v[0] for v in de.values()} | set(BARRA) | {e[0] for d in cat["estados"].values() for e in d.values()}):
         if i in PROPRIOS:
             svg[i] = PROPRIOS[i]
             continue
@@ -337,7 +338,7 @@ def main():
     (WEB / "acoes-icones.js").write_text(
         "/* Gerado por docs/icones-acoes/montar.py; não edite à mão.\n"
         "   Desenhos: Tabler Icons 3.65.0, licença MIT, Copyright (c) 2020-2026 Paweł Kuna\n"
-        "   (menos os de trem de pouso, feitos para o app).\n"
+        "   (menos os de trem de pouso e o da porta aberta, feitos para o app).\n"
         + "".join("   " + ln + "\n" if ln else "\n" for ln in
                   (pacote / "LICENSE").read_text(encoding="utf-8").split("Kuna", 1)[1].strip().splitlines())
         + "   ação: [desenho, selo, 1 = segurar] */\n"

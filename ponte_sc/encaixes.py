@@ -11,12 +11,11 @@ from __future__ import annotations
 
 import asyncio
 import re
-import sys
 import threading
 import time
 from difflib import SequenceMatcher
 
-from .ocr import LeitorAssinatura, jogo_em_frente, leitor
+from .ocr import LeitorAssinatura, janela_em_frente, jogo_em_frente, leitor
 
 ACOES = {"v_toggle_all_portlocks", "v_lock_all_ports", "v_unlock_all_ports"}
 ESPERAS = (1.2, 1.0)                                   # segundos antes de cada leitura
@@ -34,27 +33,12 @@ def tem_aviso(texto: str) -> bool:
     return False
 
 
-def _janela() -> dict | None:
-    """Posição da janela em primeiro plano (o jogo), para ler o monitor certo."""
-    if sys.platform != "win32":
-        return None
-    try:
-        import ctypes
-        from ctypes import wintypes
-        u, r = ctypes.windll.user32, wintypes.RECT()
-        if u.GetWindowRect(u.GetForegroundWindow(), ctypes.byref(r)) and r.right - r.left > 300:
-            return {"left": r.left, "top": r.top, "width": r.right - r.left, "height": r.bottom - r.top}
-    except Exception:
-        pass
-    return None
-
-
 class Leitura(LeitorAssinatura):
     """Um print do meio do jogo, lido duas vezes: só o vermelho (o aviso) e em cinza."""
 
     def _caixa(self, sct) -> dict:
         mons, n = sct.monitors, leitor().monitor
-        m = _janela() or (mons[n] if n < len(mons) else mons[1])
+        m = janela_em_frente() or (mons[n] if n < len(mons) else mons[1])
         return {"left": m["left"] + int(m["width"] * MEIO["x"] / 100), "top": m["top"] + int(m["height"] * MEIO["y"] / 100),
                 "width": int(m["width"] * MEIO["w"] / 100), "height": int(m["height"] * MEIO["h"] / 100)}
 

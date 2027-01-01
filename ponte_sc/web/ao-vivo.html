@@ -570,7 +570,7 @@ function render(e){
   $('fps').textContent = e.conectado ? `${fmt(e.fps,1)} q/s` : (e.erro && !aviso ? 'jogo: '+e.erro : '');
   $('senhabox').hidden = !e.precisa_senha;
   // os comandos aceitos só chegam com o jogo aberto: pergunta ao conectar e repete enquanto vier vazio
-  if (e.conectado && !aceitas.size && Date.now()-acoesT > 15000){ acoesT = Date.now(); lerAcoes().catch(()=>{}); }
+  if (e.conectado && !aceitas.size && Date.now()-acoesT > 15000){ acoesT = Date.now(); lerAcoes().then(()=>{ if (aceitas.size && $('listaacoes').querySelector('.grupo')) carregarAcoes(); }).catch(()=>{}); }
   vzTela(e.tela_voz);
   const q = ultimoQ = e.quadro || {};
   pintarAcoes(q);
@@ -1240,7 +1240,7 @@ async function carregarAcoes(){
   // comando que saiu num patch novo e o app ainda não conhece: nome traduzido palavra por palavra
   html += grupo('Novos no jogo, ainda sem explicação', [...aceitas].filter(a=>!conhecidas.has(a)).map(a=>botao(a, nomeLegivel(a), 'Nome no jogo: '+a)).join(''));
   if (!aceitas.size) html = (temTeclas
-      ? '<p class="nota">Os botões apertam no PC as teclas do seu perfil do jogo. Deixe o Star Citizen em primeiro plano.</p>'
+      ? '<p class="nota">Os botões apertam no PC as teclas do seu perfil do jogo. Deixe o Star Citizen em primeiro plano. Comando sem tecla fica escondido: para usar todos sem configurar teclas, ligue no jogo <b>Game Telemetry Actions</b> (Opções &gt; Comms, FOIP, VR &amp; Head Tracking).</p>'
       + (d.erro_teclas ? `<p class="nota">Só li as teclas que você personalizou; as teclas padrão do jogo falharam (${esc(d.erro_teclas)}).</p>` : '')
       : `<p class="vazio">Não consegui ler as teclas do jogo${d.erro_teclas?' ('+esc(d.erro_teclas)+')':''}. Abra o jogo uma vez e reabra o app.</p>`) + html;
   const barra = `<div class="ctxbar" role="group" aria-label="Quais comandos mostrar">
@@ -1277,7 +1277,9 @@ function estadoAcoes(q){
   if ('weapons' in pw) e('_weapons', pw.weapons);
   // modos e ajustes
   const mm = String(get(vs,'master_mode.mode')||''), ativo = on => ({on, txt: on?'ativo':''});
-  if (mm && !/UNSPECIFIED/.test(mm)){ r.v_master_mode_set_scm=ativo(/SCM/.test(mm)); r.v_master_mode_set_nav=ativo(/NAVIGATION/.test(mm)); r.v_master_mode_set_stealth=ativo(/STEALTH/.test(mm)); }
+  if (mm && !/UNSPECIFIED/.test(mm)){ r.v_master_mode_set_scm=ativo(/SCM/.test(mm)); r.v_master_mode_set_nav=ativo(/NAVIGATION/.test(mm)); r.v_master_mode_set_stealth=ativo(/STEALTH/.test(mm));
+    // botão único NAV/SCM: mostra o modo atual e pede o outro pelo nome
+    r.v_master_mode_cycle = /SCM/.test(mm) ? {on:true,k:'scm',txt:'SCM',manda:'v_master_mode_set_nav'} : /NAVIGATION/.test(mm) ? {on:true,k:'nav',txt:'NAV',manda:'v_master_mode_set_scm'} : {on:null,txt:'',manda:'v_master_mode_set_scm'}; }
   const op = String(get(q,'actor.state.operator_mode')||'');
   if (op && !/UNSPECIFIED/.test(op)) for (const [a,m] of [['flight','FLIGHT'],['guns','COMBAT'],['scan','SCANNING'],['quantum','QUANTUM_NAVIGATION'],['mining','MINING'],['salvage','SALVAGE'],['refuel','REFUEL']]) r['v_set_'+a+'_mode']=r['v_toggle_'+a+'_mode']=ativo(op.endsWith('_MODE_'+m));
   const qs = String(get(vs,'quantum_travel.state')||'').replace('QUANTUM_TRAVEL_STATE_','');
@@ -1295,12 +1297,13 @@ function pintarAcoes(q){
   const st = estadoAcoes(q);
   document.querySelectorAll('#listaacoes button[data-a]:not([data-rep])').forEach(b=>{
     const e = st[b.dataset.a]; let s = b.querySelector('small.st');
-    b.classList.toggle('ativo', !!(e && e.on===true)); b.classList.toggle('transito', !!(e && e.t)); b.classList.toggle('inativo', !!(e && e.on===false));
+    b.classList.toggle('ativo', !!(e && e.on===true)); b.classList.toggle('transito', !!(e && e.t)); b.classList.toggle('inativo', !!(e && e.on===false && !estadosAcao[b.dataset.a]));
+    b.dataset.manda = e && disponivel(e.manda) ? e.manda : '';
     // canto do botão único: ON ou OFF só quando o jogo informa; sem leitura, fica vazio
     const l = b.querySelector('[data-liga]'); if (l) l.textContent = e && e.on===true ? 'ON' : e && e.on===false ? 'OFF' : '';
-    // portas, trancas e transformar: o desenho e o nome mudam com o estado; sem leitura, volta o desenho neutro
+    // trem de pouso, portas, trancas, transformar e NAV/SCM: o desenho e o nome mudam com o estado; sem leitura, volta o desenho neutro
     const d = estadosAcao[b.dataset.a], n = b.querySelector('.nm'), ic = b.querySelector('svg.ic');
-    if (d && n && ic){ const [i, nome] = e && e.on===true ? d.on : e && e.on===false ? d.off : [ICONE_ACAO[b.dataset.a][0], nomeAcao[b.dataset.a]];
+    if (d && n && ic){ const [i, nome] = e && d[e.k || (e.on===true ? 'on' : e.on===false ? 'off' : '')] || [ICONE_ACAO[b.dataset.a][0], nomeAcao[b.dataset.a]];
       if (n.textContent !== nome){ n.textContent = nome; ic.innerHTML = ICONE_SVG[i]; b.setAttribute('aria-label', nome+'. '+b.title); } }
     if (!e){ if (s) s.remove(); return; }
     if (!s){ s=document.createElement('small'); s.className='st'; b.appendChild(s); }
@@ -1376,7 +1379,7 @@ $('listaacoes').addEventListener('click', async ev => {
     if (!armados[a]){ armados[a]=true; b.classList.add('armado'); b.dataset.orig=b.innerHTML; b.textContent='TOQUE DE NOVO'; toast(nomeAcao[a]+': toque de novo para confirmar'); setTimeout(()=>{armados[a]=false;b.classList.remove('armado');b.innerHTML=b.dataset.orig;},3000); return; }
     confirmar = true; armados[a]=false; b.classList.remove('armado'); b.innerHTML=b.dataset.orig;
   }
-  const r = await enviarAcao(a, confirmar);
+  const r = await enviarAcao(b.dataset.manda || a, confirmar);
   b.classList.add(r.ok?'ok':'falha'); setTimeout(()=>b.classList.remove('ok','falha'),900);
   toast(nomeAcao[a]+': '+r.texto);
 });

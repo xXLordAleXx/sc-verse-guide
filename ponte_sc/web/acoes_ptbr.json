@@ -8,16 +8,21 @@
   "incapacitatedRespawn"
  ],
  "estados": {
+    "v_master_mode_cycle": {"scm": ["swords", "Modo SCM"], "nav": ["navigation", "Modo NAV"]},
+    "v_toggle_landing_system": {"on": ["trem-baixar", "Trem baixado"], "off": ["trem-recolher", "Trem recolhido"]},
     "v_toggle_all_doors": {"on": ["porta-aberta", "Portas abertas"], "off": ["door", "Portas fechadas"]},
     "v_toggle_all_doorlocks": {"on": ["lock", "Portas trancadas"], "off": ["lock-open", "Portas destrancadas"]},
     "v_transform_cycle": {"on": ["arrows-maximize", "Nave aberta"], "off": ["arrows-minimize", "Nave fechada"]}
   },
   "pares": {
+    "v_master_mode_cycle": ["v_master_mode_set_nav", "v_master_mode_set_scm", "v_master_mode_cycle_long"],
+    "v_strafe_trim_reset_short": ["v_strafe_trim_reset_long"],
+    "v_toggle_landing_system": ["v_deploy_landing_system", "v_retract_landing_system"],
     "v_toggle_all_doors": ["v_open_all_doors", "v_close_all_doors"],
     "v_toggle_all_doorlocks": ["v_lock_all_doors", "v_unlock_all_doors"],
     "v_transform_cycle": ["v_transform_deploy", "v_transform_retract"],
     "v_ifcs_toggle_esp": [],
-    "v_ifcs_throttle_swap_mode": [],
+    "v_ifcs_throttle_swap_mode": ["v_ifcs_throttle_set_sticky", "v_ifcs_throttle_set_normal"],
     "v_vtol_toggle": ["v_vtol_on", "v_vtol_off"],
     "v_ifcs_vector_decoupling_toggle": ["v_ifcs_vector_decoupling_on", "v_ifcs_vector_decoupling_off"],
     "v_ifcs_speed_limiter_toggle": ["v_ifcs_speed_limiter_on", "v_ifcs_speed_limiter_off"],

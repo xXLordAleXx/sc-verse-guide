@@ -1,15 +1,18 @@
+# Testa a leitura do minério com o OCR de verdade do Windows, quando ela muda.
 name: teste-ocr
-on: { push: { branches: [claude/project-thread-geyz1n] } }
-permissions: { contents: read }
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [ponte_sc/ocr.py, docs/teste-ocr/**, .github/workflows/teste-ocr.yml]
+permissions:
+  contents: read
 jobs:
   ocr:
     runs-on: windows-latest
-    env: { PYTHONUTF8: "1" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q -r requirements.txt
-      - run: git clone -q --depth 1 https://github.com/SC-Ravaxx/Bedrock D:/ref
-      - run: python docs/teste-ocr/testar.py D:/ref/tests
-      - run: python -c "from ponte_sc import ocr, encaixes; import mss; s=mss.mss(); print('janela', ocr.janela_em_frente()); l=ocr.leitor(); print('tela', l._tela(s), l._caixa(s), l._print().size, encaixes.Leitura()._caixa(s)); l.passo(); print('erro', repr(l.erro)); n=ocr.leitor_nomes(); n.passo(); print('nomes', repr(n.erro))"
+      - run: python docs/teste-ocr/testar.py
+        env: { PYTHONUTF8: "1" }

@@ -1207,9 +1207,9 @@ async function carregarAcoes(){
   const somem = new Set(unicos.flatMap(([, l]) => l)), junta = new Set(unicos.map(([u]) => u));
   const conhecidas = new Set(somem), desc = d.catalogo.descricoes || {};
   const botao = (a, rot, txt, off, dica) => { let [i, selo, longo] = ICONE_ACAO[a]||[];
-    if (junta.has(a)){ rot = rot.replace(' (liga/desliga)',''); if (selo==='↔') selo = ''; }
+    if (junta.has(a)){ rot = rot.replace(' (liga/desliga)',''); selo = ' '; }
     nomeAcao[a] = rot;
-    return `<button data-a="${esc(a)}" class="${perig.has(a)?'perigo':''}${i?'':' semicone'}" ${off?'disabled':''} title="${esc(off?dica:txt||rot)}" aria-label="${esc(rot+(txt?'. '+txt:''))}">${i?desenho(i):''}<span class="nm">${esc(rot)}</span>${selo?`<span class="sl">${selo}</span>`:''}${longo?'<span class="sg">…</span>':''}${txt?`<small class="ds">${esc(txt)}</small>`:''}<small class="tk">${esc(teclas[a]||(off&&dica===SEM_TECLA?'sem tecla':''))}</small></button>`; };
+    return `<button data-a="${esc(a)}" class="${perig.has(a)?'perigo':''}${i?'':' semicone'}" ${off?'disabled':''} title="${esc(off?dica:txt||rot)}" aria-label="${esc(rot+(txt?'. '+txt:''))}">${i?desenho(i):''}<span class="nm">${esc(rot)}</span>${selo?`<span class="sl"${junta.has(a)?' data-liga':''}>${selo}</span>`:''}${longo?'<span class="sg">…</span>':''}${txt?`<small class="ds">${esc(txt)}</small>`:''}<small class="tk">${esc(teclas[a]||(off&&dica===SEM_TECLA?'sem tecla':''))}</small></button>`; };
   const grupo = (nome, bts) => bts ? `<div class="grupo" data-ctx="${/a pé|emote/i.test(nome)?'pe':/câmera|sem explicação/i.test(nome)?'todos':'nave'}"><h3>${esc(nome)}</h3><div class="bts">${bts}</div></div>` : '';
   let html = '';
   for (const g of d.catalogo.grupos){
@@ -1283,6 +1283,8 @@ function pintarAcoes(q){
   document.querySelectorAll('#listaacoes button[data-a]:not([data-rep])').forEach(b=>{
     const e = st[b.dataset.a]; let s = b.querySelector('small.st');
     b.classList.toggle('ativo', !!(e && e.on===true)); b.classList.toggle('transito', !!(e && e.t)); b.classList.toggle('inativo', !!(e && e.on===false));
+    // canto do botão único: ON ou OFF só quando o jogo informa; sem leitura, fica vazio
+    const l = b.querySelector('[data-liga]'); if (l) l.textContent = e && e.on===true ? 'ON' : e && e.on===false ? 'OFF' : '';
     if (!e){ if (s) s.remove(); return; }
     if (!s){ s=document.createElement('small'); s.className='st'; b.appendChild(s); }
     s.textContent = e.txt || '';

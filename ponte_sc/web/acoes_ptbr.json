@@ -8,6 +8,8 @@
   "incapacitatedRespawn"
  ],
  "pares": {
+    "v_ifcs_toggle_esp": [],
+    "v_ifcs_throttle_swap_mode": [],
     "v_vtol_toggle": ["v_vtol_on", "v_vtol_off"],
     "v_ifcs_vector_decoupling_toggle": ["v_ifcs_vector_decoupling_on", "v_ifcs_vector_decoupling_off"],
     "v_ifcs_speed_limiter_toggle": ["v_ifcs_speed_limiter_on", "v_ifcs_speed_limiter_off"],

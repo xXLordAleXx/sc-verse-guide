@@ -15,6 +15,7 @@
     "v_transform_cycle": {"on": ["arrows-maximize", "Nave aberta"], "off": ["arrows-minimize", "Nave fechada"]}
   },
   "pares": {
+    "v_toggle_all_portlocks": ["v_lock_all_ports", "v_unlock_all_ports"],
     "v_master_mode_cycle": ["v_master_mode_set_nav", "v_master_mode_set_scm", "v_master_mode_cycle_long"],
     "v_strafe_trim_reset_short": ["v_strafe_trim_reset_long"],
     "v_toggle_landing_system": ["v_deploy_landing_system", "v_retract_landing_system"],
@@ -266,7 +267,7 @@
     "v_light_amplification_off": "Visão noturna desligar",
     "v_toggle_running_lights": "Luzes externas",
     "v_toggle_cabin_lights": "Luzes da cabine",
-    "v_toggle_all_portlocks": "Travar encaixes",
+    "v_toggle_all_portlocks": "Encaixes",
     "v_lock_all_ports": "Encaixes travar",
     "v_unlock_all_ports": "Encaixes soltar",
     "v_mfd_quick_action_repair_all": "Reparar tudo",
@@ -643,7 +644,7 @@
   "v_light_amplification_off": "Volta à visão normal",
   "v_toggle_running_lights": "Acende ou apaga as luzes de fora da nave",
   "v_toggle_cabin_lights": "Acende ou apaga as luzes de dentro",
-  "v_toggle_all_portlocks": "Trava ou solta armas e peças presas na nave, para ninguém tirar",
+  "v_toggle_all_portlocks": "Trava ou solta as armas e peças presas na nave. O jogo não informa se estão travadas",
   "v_lock_all_ports": "Ninguém consegue tirar armas e peças da nave",
   "v_unlock_all_ports": "Libera a troca de armas e peças da nave",
   "v_mfd_quick_action_repair_all": "Liga o autorreparo das peças destruídas, onde a nave tiver",

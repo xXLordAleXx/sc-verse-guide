@@ -81,21 +81,22 @@ async function mostrar(f){
   let el;if(c){el=document.createElement("canvas");el.width=c.width;el.height=c.height;el.getContext("2d").drawImage(c,0,0);el.setAttribute("role","img");el.setAttribute("aria-label","Imagem da nave "+(d.nome||""))}
   else{el=new Image();el.src=`temas/arte/${ARTE[tema]}.webp`;el.alt=""}
   cx.replaceChildren(el);
-  leg.textContent=c?(d.sub||"Imagem: FleetYards.net"):d.classe||d.nome?"Ilustração do tema, não é esta nave":""}
+  leg.textContent=c?(d.sub||"Imagem: FleetYards.net"):d.classe||d.nome?"Ilustração do tema, não é "+(d.terrestre?"este veículo":"esta nave"):""}
 function criar(d){const f=document.createElement("figure");f.className="vgfig";
   f.innerHTML=`<div class="vgimg"></div><figcaption><b></b><small></small></figcaption>`;f.vg={};figuras.add(f);trocar(f,d);return f}
 function trocar(f,d){const a=f.vg;if(f.vez&&a.classe===d.classe&&a.nome===d.nome)return;
   f.vg=d;f.querySelector("figcaption b").textContent=d.nome||d.vazio||"";mostrar(f)}
 
 // ---------- palco do Ao vivo: a nave que a telemetria informa
+const VAZIO="Entre em uma nave ou veículo";
 let palco=null,classeAtual=null,ultima=null;
 function montarPalco(){const p=document.getElementById("painel");if(!p||palco)return;
   const s=document.createElement("section");s.className="holo largo vgpalco";s.innerHTML=`<h2>Sua nave <small></small></h2>`;
-  palco=criar({classe:"",nome:"",vazio:"Entre em uma nave"});s.appendChild(palco);p.insertBefore(s,p.children[1]||null)}
-function noPalco(classe,nome,fab){if(!palco||classe===classeAtual)return;classeAtual=classe;
-  const sm=palco.parentNode.querySelector("h2 small");
-  if(classe){ultima={classe,nome:String(nome).replace(/(^|\s)\S/g,m=>m.toUpperCase())};trocar(palco,ultima);sm.textContent=fab||""}
-  else{sm.textContent=ultima?"a última que você usou":"";if(!ultima)trocar(palco,{classe:"",nome:"",vazio:"Entre em uma nave"})}
+  palco=criar({classe:"",nome:"",vazio:VAZIO});s.appendChild(palco);p.insertBefore(s,p.children[1]||null)}
+function noPalco(classe,nome,fab,terrestre){if(!palco||classe===classeAtual)return;classeAtual=classe;
+  const h=palco.parentNode.querySelector("h2"),sm=h.querySelector("small");if(classe)h.firstChild.data=terrestre?"Seu veículo ":"Sua nave ";
+  if(classe){ultima={classe,terrestre,nome:String(nome).replace(/(^|\s)\S/g,m=>m.toUpperCase())};trocar(palco,ultima);sm.textContent=fab||""}
+  else{sm.textContent=ultima?"a última que você usou":"";if(!ultima)trocar(palco,{classe:"",nome:"",vazio:VAZIO})}
   palco.classList.toggle("parada",!classe)}
 
 // ---------- guias: a nave escolhida na aba (chamado por app.js depois de desenhar a aba)

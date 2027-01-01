@@ -148,11 +148,11 @@ const lider = () => { const p = get(E,'log.party'); return p && p.ativa && p.lid
 function pintar(){
   if (!aberto) return;
   const v = nave(), at = v ? atacado(v) : '', an = v && v.annunciators || {}, grave = AV.some(([k]) => /MAJOR/.test(String(an[k]||'')));
-  const fs = get(E,'log.avisos.ferimentos')||{}, temFer = !!Object.keys(fs).length, fer = !v && E.conectado && (temFer || nivelVida!==null) ? fs : null, vd = E.vida && E.vida.tipo ? textoVida(E.vida) : '';
-  const quem = v ? (v.name && v.name !== v.class_name ? v.name : nomeNave(v.class_name)) : '';
+  const fs = get(E,'log.avisos.ferimentos')||{}, temFer = !!Object.keys(fs).length, veic = !v && E.conectado && E.veiculo || null, fer = !v && (!veic || temFer) && E.conectado && (temFer || nivelVida!==null) ? fs : null, vd = E.vida && E.vida.tipo ? textoVida(E.vida) : '';
+  const quem = v ? (v.name && v.name !== v.class_name ? v.name : nomeNave(v.class_name)) : veic ? veic.nome : '';
   cx.querySelectorAll('.mfd').forEach(m => {
     const p = pags[m.dataset.i];
-    pintarHtml(m.querySelector('svg'), v ? D[p](v) : fer ? corpoSvg(fer,'x="0" y="52" width="400" height="345"','m'+m.dataset.i) + T_(200,34,temFer?'Ferimentos':'Sem ferimentos','','middle','font-size:24px;font-weight:600') : !E.conectado ? vazio('Aguardando o jogo','abra o Star Citizen no PC') : vazio('Fora dos controles','sente-se no comando de uma nave'));
+    pintarHtml(m.querySelector('svg'), v ? D[p](v) : fer ? corpoSvg(fer,'x="0" y="52" width="400" height="345"','m'+m.dataset.i) + T_(200,34,temFer?'Ferimentos':'Sem ferimentos','','middle','font-size:24px;font-weight:600') : !E.conectado ? vazio('Aguardando o jogo','abra o Star Citizen no PC') : veic ? vazio(veic.nome,'o jogo não envia os números deste veículo') : vazio('Fora dos controles','sente-se no comando de uma nave'));
     if (fer) nivelCorpo(m);
     for (const x of m.querySelectorAll('.cen,.msgl,.topo')) x.style.opacity = brilho;
     m.querySelectorAll('.lado [data-b]').forEach(b => {

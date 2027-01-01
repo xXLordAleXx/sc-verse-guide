@@ -59,6 +59,10 @@ except ImportError:
         Party = None
 
 try:
+    from .veiculo import classe_do_nome
+except ImportError:                     # gamelog.py rodando sozinho
+    def classe_do_nome(nome): return ""
+try:
     from .avisos import Avisos
 except ImportError:
     try:
@@ -91,7 +95,8 @@ RE_NOTIF = re.compile(r'Added notification "([^"]*)"')
 RE_NOTIF_ABRE = re.compile(r'Added notification "([^"]*)$')      # aviso de duas linhas: título aqui...
 RE_NOTIF_FECHA = re.compile(r'^(.*?):?\s*" \[\d+\]')               # ...e o texto na linha seguinte
 RE_SAIDA = re.compile(r"cause=(\d+),?\s*reason=([^,]+?)(?:,\s*exitCode=(-?\d+))?\s*(?:\[|$)")
-RE_CANAL_NAVE = re.compile(r"joined channel '(.+?)\s*:\s*([A-Za-z0-9_-]{2,40})'")
+RE_CANAL_NAVE = re.compile(r"joined (?:the )?channel '(.+?)\s*:\s*([A-Za-z0-9_-]{2,40})'")
+RE_CANAL_SAIU = re.compile(r"left (?:the )?channel '(.+?)\s*:\s*([A-Za-z0-9_-]{2,40})'")
 RE_CRIME_CONTRA = re.compile(r"^([A-Za-z0-9_-]{2,40}) (?:has )?committed (.+?) against you", re.I)
 RE_COMPRA = re.compile(r"shopName\[([^\]]*)\].*?client_price\[([\d.]+)\].*?itemName\[([^\]]*)\].*?quantity\[(\d+)\]")
 
@@ -134,6 +139,7 @@ def _estado_vazio() -> dict:
                      "porta": None, "conectado_em": None, "trocas_servidor": 0},
         "local": {"id": None, "nome": None, "desde": None},
         "nave": {"atual": None, "id": None, "ultima": None},
+        "canais": [],         # naves e veículos em que a pessoa está a bordo, o mais recente no fim
         "quantum": {"em_viagem": False, "destino": None, "inicio": None,
                     "ultimo_destino": None, "ultimo_salto_s": None, "saltos": 0},
         "missoes": [],        # últimas encerradas
@@ -233,6 +239,19 @@ class GameLog:
         with self._trava:
             if self._avisos:
                 self._avisos.curar([parte] if parte else None)
+
+    # --- a bordo de quê: o jogo avisa ao entrar e ao sair do canal de cada nave ou veículo
+    def _canal(self, ts, texto) -> bool:
+        entrou = RE_CANAL_NAVE.search(texto)
+        m = entrou or RE_CANAL_SAIU.search(texto)
+        if not m:
+            return False
+        nome, dono = m.group(1).strip(), m.group(2)
+        l = [c for c in self._e["canais"] if (c["nome"], c["dono"]) != (nome, dono)]
+        if entrou:
+            l.append({"nome": nome, "dono": dono, "hora": ts})
+        self._e["canais"] = l[-10:]
+        return True
 
     # --- outros jogadores citados nos avisos do HUD (o jogo não lista quem está perto)
     def _jogadores(self, ts, texto):
@@ -355,6 +374,7 @@ class GameLog:
                 s["shard"] = shard
                 s["regiao"], s["regiao_nome"] = _regiao(shard)
             s["conectado_em"] = ts
+            e["canais"] = []
             return True
 
         if tag == "Change Server End":
@@ -385,6 +405,10 @@ class GameLog:
         if tag == "Vehicle Control Flow" and (v := RE_NAVE.search(resto)):
             nome = _nome_nave(v.group(1))
             if "releasing" in resto or "ClearDriver" in resto:
+                for c in e["canais"]:       # largou o volante, mesmo que siga perto do veículo
+                    k = classe_do_nome(c["nome"]).lower()
+                    if k and v.group(1).lower().startswith(k):
+                        c["largou"] = True
                 if e["nave"]["atual"]:
                     self._marcar(ts, "nave", self._ultimo_lugar(), nome)
                 e["nave"]["ultima"] = nome
@@ -425,11 +449,13 @@ class GameLog:
 
         if tag == "SHUDEvent_OnNotification" and (ab := RE_NOTIF_ABRE.search(resto)):
             self._aviso_aberto = (ts, ab.group(1))
-            return False
+            self._jogadores(ts, ab.group(1))
+            return self._canal(ts, ab.group(1))   # no 5.0 o aviso de canal vem em duas linhas
 
         if tag == "SHUDEvent_OnNotification" and (nt := RE_NOTIF.search(resto)):
             texto = nt.group(1).strip().rstrip(":").strip()
             self._jogadores(ts, texto)
+            self._canal(ts, texto)
             if _bp is not None and (bp := _bp.nome_do_aviso(texto)):
                 _bp.registrar(bp, ts, self.caminho.name)   # blueprint ganha (aviso "Received Blueprint")
             if _ref is not None:

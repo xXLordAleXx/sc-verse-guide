@@ -246,5 +246,9 @@
  "xian_nox": ["xnaa-nox", "Nox"],
  "xian_nox_kue": ["xnaa-nox-kue", "Nox Kue"],
  "xian_scout": ["xnaa-khartu-al", "Khartu-al"],
- "xnaa_santokyai": ["xnaa-san-tok-yai", "San'tok.yāi"]
+ "xnaa_santokyai": ["xnaa-san-tok-yai", "San'tok.yāi"],
+ "orig_x1": ["orig-x1", "X1"],
+ "orig_x1_force": ["orig-x1-force", "X1 Force"],
+ "orig_x1_velocity": ["orig-x1-velocity", "X1 Velocity"],
+ "grin_utv": ["grin-utv", "UTV"]
 }

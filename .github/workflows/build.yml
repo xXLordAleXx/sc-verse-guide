@@ -57,6 +57,7 @@ jobs:
             - **Leitura do minério melhor:** o Scanner acha o número em mais cores de HUD, segue a tela onde o jogo está e deixa o nome mais tempo na tela (o tempo muda em Configurações).
             - **Um botão só por função na aba Ações:** ligar e desligar no mesmo botão, com ON ou OFF no canto quando o jogo informa. Portas, trem de pouso, NAV/SCM e encaixes mostram o estado no nome e no desenho. Em todos os aparelhos, a aba fica só com ícone e nome.
             - **Comandos de voz pelos nomes dos botões** da aba Ações. Os perigosos, como ejetar, só agem se você disser a frase duas vezes. Se o começo da fala se perder, ligue "Microfone sempre pronto" em Ao vivo > Voz.
+            - **Microfone mudo nos comandos de voz:** se o som do microfone para, o app tenta abrir de novo sozinho e avisa na tela e com bipe. Em Ao vivo > Voz, "Testar microfones" mostra de qual deles chega som.
             - **Veículos terrestres e motos flutuantes:** aparecem no Ao vivo e têm categorias próprias na aba Naves.
             - **MFD:** botão ligado fica inteiro verde.
 

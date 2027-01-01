@@ -31,6 +31,7 @@ Rotas (as /api/ exigem ?t=<token> ou cabeçalho X-Token; os arquivos do app não
   GET  /api/ocr/tela.jpg | /api/ocr/previa.png   print da tela / do recorte lido
   POST /api/acao         {"acao": "...", "segurar_ms": 0, "confirmar": false}
   GET  /api/voz/comandos lista do que dá para falar, por grupo
+  POST /api/voz/testar   ouve todos os microfones por 4 s e diz o volume de cada um
   GET  /api/voz          comandos de voz: opções, modelo e última frase (POST muda; {"baixar": true} baixa a voz)
   POST /api/telemetria   {"senha": "..."}  senha (passphrase) da telemetria do 5.0; "" volta à do user.cfg
 """
@@ -519,6 +520,11 @@ def _handler(painel: Painel):
                     return self._json(400, {"erro": f"pedido inválido: {e}"})
                 return self._json(200, {"scanner": scanner().estado(), "minerio": leitor().estado(),
                                         "nomes": leitor_nomes().estado()})
+            if u.path == "/api/voz/testar":
+                try:
+                    return self._json(200, {"microfones": painel.comandos_voz.testar()})
+                except Exception as e:
+                    return self._json(500, {"erro": f"{type(e).__name__}: {e}"[:300]})
             if u.path == "/api/voz":
                 try:
                     n = min(int(self.headers.get("Content-Length") or 0), 4096)

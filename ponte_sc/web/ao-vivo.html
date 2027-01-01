@@ -1209,20 +1209,26 @@ function nomeLegivel(a){
   return t ? t[0].toUpperCase()+t.slice(1) : a;
 }
 // todo botão é ícone com o nome embaixo; a explicação aparece ao segurar o dedo (ou parar o mouse)
-const nomeAcao = {};
+const nomeAcao = {}; let estadosAcao = {};
 const desenho = i => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONE_SVG[i]}</svg>`;
 async function carregarAcoes(){
   const d = await lerAcoes(); if (!d){ $('listaacoes').textContent='Link sem token válido. Use o link exibido no terminal.'; return; }
   const teclas = d.teclas || {}, temTeclas = Object.keys(teclas).length > 0;
-  const perig = new Set(d.catalogo.perigosas);
-  const conhecidas = new Set(), desc = d.catalogo.descricoes || {};
-  const botao = (a, rot, txt, off, dica) => { const [i, selo, longo] = ICONE_ACAO[a]||[]; nomeAcao[a] = rot;
-    return `<button data-a="${esc(a)}" class="${perig.has(a)?'perigo':''}${i?'':' semicone'}" ${off?'disabled':''} title="${esc(off?dica:txt||rot)}" aria-label="${esc(rot+(txt?'. '+txt:''))}">${i?desenho(i):''}<span class="nm">${esc(rot)}</span>${selo?`<span class="sl">${selo}</span>`:''}${longo?'<span class="sg">…</span>':''}${txt?`<small class="ds">${esc(txt)}</small>`:''}<small class="tk">${esc(teclas[a]||(off&&dica===SEM_TECLA?'sem tecla':''))}</small></button>`; };
+  const perig = new Set(d.catalogo.perigosas); estadosAcao = d.catalogo.estados || {};
+  // pares: um botão só liga e desliga; os outros do par somem quando o jogo aceita esse (a voz ainda usa os nomes)
+  const unicos = Object.entries(d.catalogo.pares).filter(([u]) => aceitas.size ? aceitas.has(u) : !temTeclas || teclas[u]);
+  const somem = new Set(unicos.flatMap(([, l]) => l)), junta = new Set(unicos.map(([u]) => u));
+  const conhecidas = new Set(somem), desc = d.catalogo.descricoes || {};
+  const botao = (a, rot, txt, off, dica) => { let [i, selo, longo] = ICONE_ACAO[a]||[];
+    if (junta.has(a)){ rot = rot.replace(' (liga/desliga)',''); selo = estadosAcao[a] ? '' : ' '; }
+    nomeAcao[a] = rot;
+    return `<button data-a="${esc(a)}" class="${perig.has(a)?'perigo':''}${i?'':' semicone'}" ${off?'disabled':''} title="${esc(off?dica:txt||rot)}" aria-label="${esc(rot+(txt?'. '+txt:''))}">${i?desenho(i):''}<span class="nm">${esc(rot)}</span>${selo?`<span class="sl"${junta.has(a)?' data-liga':''}>${selo}</span>`:''}${longo?'<span class="sg">…</span>':''}${txt?`<small class="ds">${esc(txt)}</small>`:''}<small class="tk">${esc(teclas[a]||(off&&dica===SEM_TECLA?'sem tecla':''))}</small></button>`; };
   const grupo = (nome, bts) => bts ? `<div class="grupo" data-ctx="${/a pé|emote/i.test(nome)?'pe':/câmera|sem explicação/i.test(nome)?'todos':'nave'}"><h3>${esc(nome)}</h3><div class="bts">${bts}</div></div>` : '';
   let html = '';
   for (const g of d.catalogo.grupos){
     let bts = '';
     for (const [a, rot] of Object.entries(g.acoes)){
+      if (somem.has(a)) continue;
       conhecidas.add(a);
       const semTecla = temTeclas && !teclas[a] && !aceitas.size;
       bts += botao(a, rot, desc[a], (aceitas.size && !aceitas.has(a)) || semTecla, semTecla ? SEM_TECLA : 'não disponível nesta versão');
@@ -1273,7 +1279,7 @@ function estadoAcoes(q){
   const mm = String(get(vs,'master_mode.mode')||''), ativo = on => ({on, txt: on?'ativo':''});
   if (mm && !/UNSPECIFIED/.test(mm)){ r.v_master_mode_set_scm=ativo(/SCM/.test(mm)); r.v_master_mode_set_nav=ativo(/NAVIGATION/.test(mm)); r.v_master_mode_set_stealth=ativo(/STEALTH/.test(mm)); }
   const op = String(get(q,'actor.state.operator_mode')||'');
-  if (op && !/UNSPECIFIED/.test(op)) for (const [a,m] of [['flight','FLIGHT'],['guns','COMBAT'],['scan','SCANNING'],['quantum','QUANTUM_NAVIGATION'],['mining','MINING'],['salvage','SALVAGE'],['refuel','REFUEL']]) r['v_set_'+a+'_mode']=ativo(op.endsWith('_MODE_'+m));
+  if (op && !/UNSPECIFIED/.test(op)) for (const [a,m] of [['flight','FLIGHT'],['guns','COMBAT'],['scan','SCANNING'],['quantum','QUANTUM_NAVIGATION'],['mining','MINING'],['salvage','SALVAGE'],['refuel','REFUEL']]) r['v_set_'+a+'_mode']=r['v_toggle_'+a+'_mode']=ativo(op.endsWith('_MODE_'+m));
   const qs = String(get(vs,'quantum_travel.state')||'').replace('QUANTUM_TRAVEL_STATE_','');
   if (/ALIGNING|TRAVELING|COOLDOWN|IDLE|OFF/.test(qs)) r.v_toggle_qdrive_engagement={on:/ALIGNING|TRAVELING/.test(qs), txt:({ALIGNING:'alinhando',TRAVELING:'viajando',COOLDOWN:'esfriando',IDLE:'pronto',OFF:'desligado'})[qs]};
   for (const [k,a] of Object.entries(ACAO_IFCS)) if (!r[a] && at(k)!==undefined) r[a]=lig(at(k));
@@ -1290,6 +1296,12 @@ function pintarAcoes(q){
   document.querySelectorAll('#listaacoes button[data-a]:not([data-rep])').forEach(b=>{
     const e = st[b.dataset.a]; let s = b.querySelector('small.st');
     b.classList.toggle('ativo', !!(e && e.on===true)); b.classList.toggle('transito', !!(e && e.t)); b.classList.toggle('inativo', !!(e && e.on===false));
+    // canto do botão único: ON ou OFF só quando o jogo informa; sem leitura, fica vazio
+    const l = b.querySelector('[data-liga]'); if (l) l.textContent = e && e.on===true ? 'ON' : e && e.on===false ? 'OFF' : '';
+    // portas, trancas e transformar: o desenho e o nome mudam com o estado; sem leitura, volta o desenho neutro
+    const d = estadosAcao[b.dataset.a], n = b.querySelector('.nm'), ic = b.querySelector('svg.ic');
+    if (d && n && ic){ const [i, nome] = e && e.on===true ? d.on : e && e.on===false ? d.off : [ICONE_ACAO[b.dataset.a][0], nomeAcao[b.dataset.a]];
+      if (n.textContent !== nome){ n.textContent = nome; ic.innerHTML = ICONE_SVG[i]; b.setAttribute('aria-label', nome+'. '+b.title); } }
     if (!e){ if (s) s.remove(); return; }
     if (!s){ s=document.createElement('small'); s.className='st'; b.appendChild(s); }
     s.textContent = e.txt || '';

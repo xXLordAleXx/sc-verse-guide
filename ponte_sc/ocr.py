@@ -12,6 +12,7 @@ import asyncio
 import io
 import json
 import re
+import sys
 import threading
 import time
 from pathlib import Path
@@ -27,6 +28,9 @@ VALIDADE = 20                 # segundos que a última assinatura continua na te
 REGIAO_PADRAO = {"x": 42.0, "y": 10.0, "w": 16.0, "h": 42.0}
 _PADRAO_ANTIGO = {"x": 30.0, "y": 25.0, "w": 40.0, "h": 45.0}
 NUM = re.compile(r"(?<![\d.,])(\d{1,3}[.,\s]?\d{3})(?![\d])")
+# o mesmo número com erros comuns do OCR: espaço depois da vírgula e zero lido como letra (3, 2OO)
+NUM_TORTO = re.compile(r"(?<![\w.,])(\d{1,3}) ?[.,] ?([\dOoQ]{3})(?![\dOoQ])")
+MAX_PIXELS = 5_000_000        # teto da imagem ampliada, para áreas grandes não pesarem
 
 
 def _bases() -> list[tuple[int, int, int]]:
@@ -79,7 +83,32 @@ def numeros(texto: str) -> list[int]:
         v = int(re.sub(r"\D", "", m.group(1)))
         if 1000 <= v <= 199999 and v not in out:
             out.append(v)
+    for m in NUM_TORTO.finditer(texto):
+        v = int(m.group(1) + re.sub(r"\D", "0", m.group(2)))
+        if 1000 <= v <= 199999 and v not in out:
+            out.append(v)
+    # o ícone de local da etiqueta às vezes vira um 9 colado no número: 93,200 = 3,200
+    for m in re.finditer(r"(?<![\w.,])9(\d{1,2})[.,](\d{3})(?!\d)", texto):
+        v = int(m.group(1) + m.group(2))
+        if v >= 1000 and v not in out:
+            out.append(v)
     return out
+
+
+def janela_em_frente() -> dict | None:
+    """Parte útil da janela em primeiro plano (sem a barra de título), em pixels da tela."""
+    if sys.platform != "win32":
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+        u, r, p = ctypes.windll.user32, wintypes.RECT(), wintypes.POINT(0, 0)
+        h = u.GetForegroundWindow()
+        if u.GetClientRect(h, ctypes.byref(r)) and u.ClientToScreen(h, ctypes.byref(p)) and r.right > 300:
+            return {"left": p.x, "top": p.y, "width": r.right, "height": r.bottom}
+    except Exception:
+        pass
+    return None
 
 
 class LeitorAssinatura:
@@ -101,6 +130,7 @@ class LeitorAssinatura:
         self.quando = 0.0
         self.leituras = 0
         self._fala = FalaMinerio()
+        self._vez = False             # qual é a segunda tentativa desta leitura
         self._bases = _bases()
         self._trava = threading.Lock()
         self._motor = None
@@ -151,9 +181,13 @@ class LeitorAssinatura:
                 "leituras": self.leituras}
 
     # ---------- captura
-    def _caixa(self, sct) -> dict:
+    def _tela(self, sct) -> dict:
+        """Onde o jogo está: a janela dele, se está na frente; senão, o monitor escolhido nos ajustes."""
         mons = sct.monitors
-        m = mons[self.monitor] if self.monitor < len(mons) else mons[1]
+        return (jogo_em_frente() and janela_em_frente()) or (mons[self.monitor] if self.monitor < len(mons) else mons[1])
+
+    def _caixa(self, sct) -> dict:
+        m = self._tela(sct)
         r = self.regiao
         return {"left": m["left"] + int(m["width"] * r["x"] / 100), "top": m["top"] + int(m["height"] * r["y"] / 100),
                 "width": max(8, int(m["width"] * r["w"] / 100)), "height": max(8, int(m["height"] * r["h"] / 100))}
@@ -162,12 +196,7 @@ class LeitorAssinatura:
         import mss
         from PIL import Image
         with mss.mss() as sct:
-            if inteira:
-                mons = sct.monitors
-                caixa = mons[self.monitor] if self.monitor < len(mons) else mons[1]
-            else:
-                caixa = self._caixa(sct)
-            s = sct.grab(caixa)
+            s = sct.grab(self._tela(sct) if inteira else self._caixa(sct))
             return Image.frombytes("RGB", s.size, s.rgb)
 
     def imagem(self, inteira: bool) -> bytes:
@@ -229,8 +258,29 @@ class LeitorAssinatura:
         self.palavras = palavras  # [[(palavra, x, y, w, h)] por linha]
         return " | ".join(l.text for l in res.lines)
 
+    @staticmethod
+    def _realcar(img, jeito: str):
+        """O número é branco sobre uma etiqueta da cor do HUD, às vezes com céu claro atrás. Em cinza comum os
+        três ficam parecidos. "branco" usa o menor valor entre R, G e B: só o que é branco continua claro."""
+        from PIL import Image, ImageChops, ImageOps
+        if jeito.startswith("branco"):
+            r, g, b = img.convert("RGB").split()
+            c = ImageChops.darker(ImageChops.darker(r, g), b)
+        else:
+            c = ImageOps.grayscale(img)
+        esc = max(1.0, min(int(jeito[-1]), (MAX_PIXELS / (c.width * c.height)) ** .5))
+        return ImageOps.autocontrast(c.resize((int(c.width * esc), int(c.height * esc)), Image.BICUBIC))
+
+    def ler_imagem(self, img, leve: bool = False) -> str:
+        """Lê o branco; se não achar um número de minério, tenta mais um jeito, que muda a cada vez."""
+        txt = asyncio.run(self._ler(self._realcar(img, "branco2")))
+        if leve or self._escolher(numeros(txt)) is not None:
+            return txt
+        self._vez = not self._vez
+        return txt + " || " + asyncio.run(self._ler(self._realcar(img, "cinza3" if self._vez else "branco3")))
+
     def ler_uma(self) -> str:
-        return asyncio.run(self._ler(self._preparar(self._print())))
+        return self.ler_imagem(self._print(), scanner().leve)
 
     def _escolher(self, nums: list[int]) -> int | None:
         for v in nums:
@@ -752,7 +802,7 @@ class Scanner:
     nomes de jogadores. Um só thread, uma leitura de cada por volta. Lembra se estava ligado
     e volta ligado quando o app abre de novo.
 
-    Custo: cada volta = 1 OCR pequeno (mineração) + 2 OCR (nomes: cinza e ciano). O OCR do
+    Custo: cada volta = 1 ou 2 OCR pequenos (mineração; só 1 no modo leve) + 2 OCR (nomes: cinza e ciano). O OCR do
     Windows leva poucas dezenas de ms em recortes desse tamanho, então fica ~5-10% de um núcleo.
     Para pesar menos: 'leve' alterna (uma volta mineração, a outra nomes) e 'so_jogo' pausa
     tudo quando o jogo não está na frente."""

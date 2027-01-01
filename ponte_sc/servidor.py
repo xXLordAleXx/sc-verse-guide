@@ -55,7 +55,7 @@ from .noticias import noticias
 from .atualizacao import atualizacao
 from . import jogadores
 from .comandos_voz import ComandosVoz
-from . import holograma, voz
+from . import holograma, veiculo, voz
 from .ocr import leitor, leitor_nomes, scanner, testar_sobreposicao
 from .saida_quantum import SaidaQuantum
 from .vigia import Vigia
@@ -159,11 +159,12 @@ class Painel:
                 if isinstance(g, (int, float)) and abs(g) < 100:
                     st["g_max"] = max(st["g_max"], abs(float(g)))
                 self._st_t = agora
-                if agora - getattr(self, "_amostra_t", 0) > 15 and (q.get("vehicle") or {}).get("state", {}).get("class_name"):
+                if agora - getattr(self, "_amostra_t", 0) > 15 and ((q.get("vehicle") or {}).get("state", {}).get("class_name") or veiculo.sentado(q)):
                     self._amostra_t = agora  # amostra para diagnóstico (ex.: combustível quantum)
                     try:
                         from .caminhos import pasta_dados
-                        (pasta_dados() / "quadro-exemplo.json").write_text(json.dumps(q, ensure_ascii=False, indent=1), encoding="utf-8")
+                        arq = "quadro-exemplo.json" if (q.get("vehicle") or {}).get("state", {}).get("class_name") else "quadro-sem-veiculo.json"
+                        (pasta_dados() / arq).write_text(json.dumps(q, ensure_ascii=False, indent=1), encoding="utf-8")
                     except OSError:
                         pass
             else:
@@ -186,6 +187,7 @@ class Painel:
 
     def estado(self) -> dict:
         q, em, v = self.tele.ultimo()
+        log = self.gamelog.estado() if self.gamelog else None
         return {
             "sessao": self._estatisticas(q or {}, self.tele.conectado),
             "vida": self.vigia.estado(),
@@ -203,7 +205,8 @@ class Painel:
             "eventos": [e for _, e in self.tele.eventos[-10:]],
             "info": self.info,
             "quadro": q,
-            "log": self.gamelog.estado() if self.gamelog else None,
+            "log": log,
+            "veiculo": veiculo.identificar(q, (log or {}).get("canais")) if self.tele.conectado else None,
         }
 
     def config(self) -> dict:

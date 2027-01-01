@@ -282,6 +282,7 @@ details.bpc>summary::before{display:none}
 .u0>b{color:var(--mute);font-weight:500}
 .nvsim,.nvnao{margin:8px 0 0;font-size:15px}
 .nvsim b{color:var(--good)}.nvnao b{color:var(--warn)}
+.nvserve{margin:0 0 12px;padding-left:20px;font-size:17px;line-height:1.5}.nvserve li{margin:6px 0}.nvserve li::marker{color:var(--acc)}
 .nvhist p{margin:0 0 12px}
 .nvhist .nvfonte,.nvfonte{margin:0;font-size:13px;color:var(--mute)}
 .nvmapa{margin-top:14px;min-height:44px}

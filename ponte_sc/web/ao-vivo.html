@@ -545,6 +545,8 @@ const NOMES_ENERGIA = {powerplants:'Reator',engines:'Motores',weapons:'Armas',co
 const NOMES_ALERTA = {pwr:'Energia',wpn:'Armas',thr:'Propuls.',shld:'Escudos',cool:'Resfriam.',qdrv:'Quantum',radr:'Radar',prox:'Proximid.',hit:'Impacto',misl:'Míssil'};
 const FABRICANTES = {AEGS:'Aegis',ANVL:'Anvil',ARGO:'Argo',BANU:'Banu',CNOU:'C.O.',CRUS:'Crusader',DRAK:'Drake',ESPR:'Esperia',GAMA:'Gatac',GRIN:'Greycat',KRIG:'Kruger',MISC:'MISC',MRAI:'Mirai',ORIG:'Origin',RSI:'RSI',TMBL:'Tumbril',VNCL:'Vanduul',XIAN:'Aopoa',XNAA:'Aopoa'};
 const fabricante = vs => vs.manufacturer || FABRICANTES[String(vs.class_name||'').split('_')[0]] || '';
+// o nome interno de alguns veículos terrestres não é o do jogo (MISC_Raptor_Cargo é a PELICAN): aí vale o nome mostrado na tela
+const nomeVeic = (vs, v) => vs.name && (!vs.class_name || v && v.terrestre && vs.name !== vs.class_name) ? vs.name : nomeNave(vs.class_name);
 const nomeNave = c => String(c||'').split('_').slice(1).join(' ') || String(c||'');
 const nomeArma = n => String(n||'arma').replace(/^NONE_/,'').replace(/_\d{6,}$/,'').replace(/_/g,' ');
 const LOCOMOCAO = {SEATED:'sentado',ON_FOOT:'a pé',EVA:'EVA (no espaço)'};
@@ -577,11 +579,12 @@ function render(e){
   vzTela(e.tela_voz);
   const q = ultimoQ = e.quadro || {};
   pintarAcoes(q);
-  const nc = e.conectado ? ctxDoQuadro(q) : null; if (nc !== ctxJogo){ ctxJogo = nc; aplicarCtx(); }
+  const vq = e.conectado && e.veiculo || null;  // nave ou veículo em uso, mesmo quando a telemetria não manda os dados dele
+  const nc = e.conectado ? vq ? 'nave' : ctxDoQuadro(q) : null; if (nc !== ctxJogo){ ctxJogo = nc; aplicarCtx(); }
   const ator = q.actor || {}, st = ator.state || {}, vit = ator.vitals || {}, amb = ator.environment || {};
   const vs = get(q,'vehicle.state') || {};
-  const temNave = !!vs.class_name;
-  $('nave').textContent = !e.conectado ? (aviso ? 'sem dados do jogo' : 'aguardando o jogo…') : temNave ? `${nomeNave(vs.class_name).toUpperCase()}${fabricante(vs)? ' · '+fabricante(vs):''}` : 'a pé';
+  const temNave = !!(vs.class_name || vs.name), nomeV = temNave ? nomeVeic(vs, vq) : vq ? vq.nome : '', fabV = temNave ? fabricante(vs) : '';
+  $('nave').textContent = !e.conectado ? (aviso ? 'sem dados do jogo' : 'aguardando o jogo…') : nomeV ? nomeV.toUpperCase()+(fabV ? ' · '+fabV : '') : 'a pé';
   $('json').textContent = JSON.stringify(q, null, 1);
   // ----- voo
   const ins = get(vs,'flight.instruments') || {}, fst = get(vs,'flight.state') || {}, cfgv = get(vs,'flight.settings') || {};
@@ -602,7 +605,7 @@ function render(e){
     (qtViu ? barra('Quantum', frac(ins.quantum_fuel)) : '<div class="barra"><span>Quantum</span><i></i><b style="font-size:10px;color:var(--mu)">o jogo não informa</b></div>'),
     barra('Boost', boost.reserves===undefined?null:frac(boost.reserves), boost.engaged?'ATIVO':null),
     barra('Carga G', gm, null, true),
-  ].join('') : '<div class="vazio">sente-se em uma nave para ver o voo</div>';
+  ].join('') : `<div class="vazio">${vq ? 'sem dados de voo neste veículo' : 'sente-se em uma nave para ver o voo'}</div>`;
   const chips = [];
   if (temNave){
     for (const [k,on,off] of IFCS){ const a=cfgv[k]; if(!a||!a.enabled&&!a.active) continue; const ativo=!!a.active; chips.push(indic('chip '+(ativo?'on':(off?'minor':'')), ativo||!off?on:off, ACAO_IFCS[k])); }
@@ -633,8 +636,8 @@ function render(e){
     ['Luzes', vs.lights_enabled?'ligadas':'desligadas', 'v_lights'],
     ['Tipo', vs.type && !/UNSPECIFIED/.test(vs.type) ? (({SPACESHIP:'nave espacial',GROUND:'veículo terrestre',GRAVLEV:'gravlev',BOAT:'barco'})[String(vs.type).replace('VEHICLE_TYPE_','')] || limpa(vs.type,'VEHICLE_TYPE_')) : null],
     ['Visão noturna (torreta)', get(q,'turret.light_amplification') ? 'ligada' : null],
-  ].map(([k,v,...a]) => [k, v && a.length ? indic('vlr', v, ...a) : v]) : []);
-  if (window.VG) VG.palco(e.conectado ? vs.class_name||'' : '', temNave ? nomeNave(vs.class_name) : '', temNave ? fabricante(vs) : '');
+  ].map(([k,v,...a]) => [k, v && a.length ? indic('vlr', v, ...a) : v]) : vq ? [['Dados', 'o jogo não envia os números deste veículo']] : []);
+  if (window.VG) VG.palco(e.conectado ? vs.class_name || (vq ? vq.classe || vq.nome : '') : '', nomeV, fabV, !!(vq && vq.terrestre));
   // ----- armas
   const w = q.weapons || {};
   const lista = (w.weapons||[]).map(x => `<div class="arma"><span><i class="${x.ready_to_fire?'on':''}"></i>${esc(nomeArma(x.name))}</span><small style="color:var(--mu)">${x.is_powered===false?'desligada':x.ready_to_fire?'pronta':'carregando'}${x.contained_in_preset?' · no grupo':''}</small></div>`).join('');
@@ -683,7 +686,7 @@ function render(e){
   renderLog(e.log, st.location);
   renderRede(e.conectado ? get(q,'game.debug') : null, e.conectado);
   nivelVida = e.conectado ? frac(vit.health) : null;
-  renderCorpo(e.log, e.conectado && !temNave, e.vida);
+  renderCorpo(e.log, e.conectado && !temNave && !vq, e.vida);
   const ct = contrato5(st.tracked_contract); pintarHtml($('contrato'), ct ? `<div class="ctr">${ct}</div>` : '');
   renderParty(ultimaParty = e.log && e.log.party);
   atualizarTrilha(e.log);

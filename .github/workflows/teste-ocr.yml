@@ -1,0 +1,18 @@
+# Testa a leitura do minério com o OCR de verdade do Windows, quando ela muda.
+name: teste-ocr
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [ponte_sc/ocr.py, docs/teste-ocr/**, .github/workflows/teste-ocr.yml]
+permissions:
+  contents: read
+jobs:
+  ocr:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -r requirements.txt
+      - run: python docs/teste-ocr/testar.py
+        env: { PYTHONUTF8: "1" }

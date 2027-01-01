@@ -50,6 +50,17 @@ jobs:
             O Windows pode avisar "O Windows protegeu o computador" (o instalador não é assinado): clique em "Mais informações" e depois em "Executar assim mesmo".
             Conteúdo para o patch LIVE 5.0.x. Tudo é sugestão da comunidade.
 
+            ### Novidades da 2.12.0
+
+            - **Vozes novas nos avisos:** seis vozes geradas por máquina, de naturais a estilos de ficção (computador de nave, piloto no rádio, comandante mascarado e holograma). Escolha em Configurações > Sons > Quem fala. A voz do Windows continua na lista.
+            - **Minério falado:** com o Scanner ligado, o app diz o nome do minério toda vez que o identifica. Com a mira parada no mesmo, fala uma vez só.
+            - **Leitura do minério melhor:** o Scanner acha o número em mais cores de HUD, segue a tela onde o jogo está e deixa o nome mais tempo na tela (o tempo muda em Configurações).
+            - **Um botão só por função na aba Ações:** ligar e desligar no mesmo botão, com ON ou OFF no canto quando o jogo informa. Portas, trem de pouso, NAV/SCM e encaixes mostram o estado no nome e no desenho. Em todos os aparelhos, a aba fica só com ícone e nome.
+            - **Comandos de voz pelos nomes dos botões** da aba Ações. Os perigosos, como ejetar, só agem se você disser a frase duas vezes. Se o começo da fala se perder, ligue "Microfone sempre pronto" em Ao vivo > Voz.
+            - **Microfone mudo nos comandos de voz:** se o som do microfone para, o app tenta abrir de novo sozinho e avisa na tela e com bipe. Em Ao vivo > Voz, "Testar microfones" mostra de qual deles chega som.
+            - **Veículos terrestres e motos flutuantes:** aparecem no Ao vivo e têm categorias próprias na aba Naves.
+            - **MFD:** botão ligado fica inteiro verde.
+
             ### Novidades da 2.11.0
 
             - **Botões da aba Ações em ícones** no celular e no tablet (Ao vivo > Ações), com o nome embaixo: cabem muito mais comandos na tela. Toque manda o comando; segure o dedo para ver o que ele faz, sem mandar nada. No PC continuam os botões com texto, e em qualquer aparelho dá para trocar na barra do topo da aba.
@@ -95,7 +106,7 @@ jobs:
             - **Comandos de voz em português (em teste):** vêm desligados; ligue em Ao vivo > Voz.
             - O app abre os guias mesmo sem achar o jogo ou a telemetria.
 
-            **Ainda não testado com o jogo aberto:** os ícones, nomes e explicações da aba Ações e a aba Configurações (testados com um jogo simulado, em navegador simulando celular e tablet), as novidades da 2.9.0 e da 2.9.1 (testadas com logs reais e um jogo simulado), o modo MFD e os novos botões do Painel (testados com um jogo simulado), comandos de voz com microfone real, distâncias e aviso de saída do quantum, detecção da nave no 5.0 e marcação por organização com perfis reais da RSI. A tela cheia foi testada em navegador simulando tablet, não em um aparelho Android. Achou erro? Avise.
+            **Ainda não testado com o jogo aberto:** o ON/OFF e o estado dos botões únicos da aba Ações, os encaixes e os veículos terrestres (testados com um jogo simulado), a aba Configurações (testada em navegador simulando celular e tablet), as novidades da 2.9.0 e da 2.9.1 (testadas com logs reais e um jogo simulado), o modo MFD e os novos botões do Painel (testados com um jogo simulado), distâncias e aviso de saída do quantum, detecção da nave no 5.0 e marcação por organização com perfis reais da RSI. A tela cheia foi testada em navegador simulando tablet, não em um aparelho Android. Achou erro? Avise.
 
             ### Ligar a telemetria do jogo (aba Ao vivo)
 

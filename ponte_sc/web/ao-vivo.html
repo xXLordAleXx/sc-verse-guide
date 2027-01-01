@@ -440,7 +440,7 @@
     <div class="onpre" id="scalvo"></div>
     <div class="onpre" id="scpre"></div>
     <p class="mnota">Com o jogo aberto, toque em "Tirar print" e arraste sobre a imagem marcando onde o número (mineração) ou o nome (jogadores) aparece. Área menor = leitura mais certeira e mais leve.</p>
-    <div class="onpre"><button data-onprint="1">Tirar print da tela</button> <button data-onmon="1">Trocar monitor</button> <span id="onmsg" class="mnota"></span></div>
+    <div class="onpre"><button data-onprint="1">Tirar print da tela</button> <button data-onmon="1" title="Com o jogo na frente, o app acha a tela dele sozinho">Trocar monitor</button> <span id="onmsg" class="mnota"></span></div>
     <div class="ocrpick" id="onpick"></div>
     <p class="mnota">O que o leitor enxerga agora:</p><img id="onprev" class="onprev" alt="Prévia da área lida">
   </details>
@@ -463,7 +463,10 @@
   <div class="vzouve" aria-live="polite"><span id="vzluz"></span><b id="vzult">–</b><small id="vzdet"></small><i class="vznivel"><i id="vznivel"></i></i></div>
   <div class="scopcoes">
     <label>Microfone <select data-vzsel="microfone"></select></label>
+    <button class="onchip" id="vztestar">Testar microfones</button>
   </div>
+  <p class="mnota" id="vzsumiu"></p>
+  <div id="vzmics" class="vzlista" style="margin:6px 0" aria-live="polite"></div>
   <p class="mnota">O bipe e o texto da resposta se ligam em Configurações. <button class="onchip" data-ircfg="1">Abrir Configurações</button></p>
   <p class="mnota">A sua voz é entendida neste PC: o áudio não é gravado nem enviado. O app só conhece as frases da lista abaixo; o resto ele ignora.</p></section>
   <section class="holo largo"><h2>O que você pode falar</h2>
@@ -1062,6 +1065,17 @@ function vzFiltrar(){
   $('vznada').hidden = n > 0;
 }
 $('vzbusca').addEventListener('input', vzFiltrar);
+$('vztestar').addEventListener('click', async e => {
+  const b = e.target; b.disabled = true; b.textContent = 'Fale agora…'; $('vzmics').innerHTML = '';
+  try {
+    const d = await jogApi('/api/voz/testar', {}), l = d.microfones||[], ouviu = l.some(m=>m.nivel>=2);
+    $('vzmics').innerHTML = `<div class="sccard"><h3>${ouviu?'Som que chegou de cada microfone':'Nenhum microfone captou som'}</h3>`+
+      (ouviu?'':`<p class="mnota">${d.erro?esc(d.erro):'Veja se o microfone está ligado e sem mudo, e se o Windows deixa aplicativos usarem o microfone (Configurações, Privacidade).'}</p>`)+
+      l.map(m=>`<div class="vzcmd"><span>${esc(m.nome)}</span><small>${m.erro?'não abriu':m.nivel<2?'sem som':'volume '+m.nivel}${m.nivel<2?'':VZ&&VZ.microfone===m.nome?' · em uso':` <button class="onchip" data-vzusar="${esc(m.nome)}">Usar este</button>`}</small></div>`).join('')+'</div>';
+  } catch(x){ toast('sem resposta do app'); }
+  b.disabled = false; b.textContent = 'Testar microfones';
+});
+$('vzmics').addEventListener('click', async e => { const b = e.target.closest('[data-vzusar]'); if (!b) return; await vzPost({microfone: b.dataset.vzusar}); $('vzmics').innerHTML = ''; toast('Microfone trocado.'); });
 $('vzpronto').addEventListener('change', e => vzPost({pronto: e.target.checked}));
 function vzPintar(){
   const v = VZ; if (!v || !v.modelo) return; const m = v.modelo, pode = v.disponivel && m.pronto;
@@ -1084,6 +1098,8 @@ function vzPintar(){
   $('vzluz').className = v.ouvindo ? 'on' : '';
   $('vzult').textContent = v.erro ? 'Sem microfone' : v.ouvindo==='tecla' ? 'Ouvindo…' : v.ouvindo==='armado' ? 'Pode falar…' : rec ? u.titulo : v.ouvindo ? `Esperando “${v.palavra}”` : v.ativo ? `Segure ${v.tecla_nome} e fale` : 'Voz desligada';
   $('vzdet').textContent = v.erro || (rec && !['tecla','armado'].includes(v.ouvindo) ? (u.ok ? `“${u.texto}” · ${u.detalhe}` : u.detalhe) : '');
+  $('vzsumiu').textContent = v.sumiu ? `“${v.microfone}” não está ligado neste PC agora. Estou usando o padrão do Windows.` : v.mudo ? 'Não está chegando som deste microfone. Fale e veja se a barra mexe; se não mexer, toque em Testar microfones.' : '';
+  $('vztestar').hidden = !v.disponivel;
   $('vznivel').style.width = v.nivel + '%';
 }
 function vzTecla(code){ vzPegando = false; vzPost({tecla: code}); }

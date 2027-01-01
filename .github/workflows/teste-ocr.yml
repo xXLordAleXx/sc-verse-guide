@@ -1,0 +1,14 @@
+name: teste-ocr
+on: { push: { branches: [claude/project-thread-geyz1n] } }
+permissions: { contents: read }
+jobs:
+  ocr:
+    runs-on: windows-latest
+    env: { PYTHONUTF8: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -r requirements.txt
+      - run: git clone -q --depth 1 https://github.com/SC-Ravaxx/Bedrock D:/ref
+      - run: python docs/teste-ocr/comparar.py D:/ref/tests

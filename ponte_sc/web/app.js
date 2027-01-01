@@ -688,7 +688,7 @@ function configuracoes(){
    <div class="refbox" style="margin-top:4px"><button class="go" data-cfgouvir>Ouvir no PC</button></div>
    <div class="cfgas">Vida caindo</div>${cfgL("vida.som","Bipe")}${cfgL("vida.voz","Voz")}
    <div class="cfgas">Hora de sair do quantum</div>${cfgL("quantum.som","Bipes")}${cfgL("quantum.voz","Voz")}
-   <div class="cfgas">Minério identificado</div>${cfgL("scanner.falar","Voz","Com o Scanner ligado, fala só o nome. Repete só depois de 2 minutos sem ver aquele minério.")}
+   <div class="cfgas">Minério identificado</div>${cfgL("scanner.falar","Voz","Com o Scanner ligado, fala só o nome. Fala de novo quando o número muda; o mesmo número, só depois de 2 minutos sem aparecer.")}
    <div class="cfgas">Comandos de voz</div>${cfgL("voz.som","Bipe na resposta")}
    <div class="cfgas">Refino pronto</div>${cfgL("refino","Som e vibração","Vale só para este aparelho.")}
    <p id="cfgvoz" hidden>O Windows deste PC não tem voz em português, então só os bipes tocam. Escolha outra voz acima, em "Quem fala".</p></section>

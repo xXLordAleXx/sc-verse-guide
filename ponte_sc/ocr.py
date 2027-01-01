@@ -264,7 +264,7 @@ class LeitorAssinatura:
     def _falar(self, v: int) -> None:
         # só fala quando há uma possibilidade só; as gemas repetem os números do salvage, então ficam só na tela
         if scanner().falar and len(c := casar(v)) == 1:
-            self._fala.visto(c[0]["id"])
+            self._fala.visto(c[0]["id"], v)
 
     def _avisar(self, v: int) -> None:
         sc = scanner()

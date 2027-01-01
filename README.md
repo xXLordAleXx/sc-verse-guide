@@ -39,7 +39,7 @@ Ainda desconectado? Feche o jogo e o RSI Launcher (ícone perto do relógio > Qu
 - **Mais dados do jogo no Painel:** naves destruídas, crimes, prêmios, fila do hangar, prazo e dono do contrato, ping, FPS e desempenho do servidor.
 - **Modo MFD** (Ao vivo > MFD): telas de cabine em tela cheia, com páginas de voo, escudo, energia, armas, quantum e alertas, que mudam sozinhas conforme a situação. Os botões da borda mandam comandos ao jogo.
 - **Comandos de voz** em português (Ao vivo > Voz): segure uma tecla e fale, ou diga uma palavra antes ("copiloto, trem de pouso"). Cada modo liga e desliga, e a aba traz a lista do que dá para falar. Vale também o nome de cada botão da aba Ações; os perigosos, como ejetar, só agem se ditos duas vezes. O microfone vem desligado; a voz é entendida no seu PC, sem gravar nem enviar o áudio.
-- **Minério falado:** com o Scanner ligado, o app diz o nome do minério identificado ("Quantânio", "Gelo") junto com o texto na tela. Fala uma vez e só repete depois de 2 minutos sem ver aquele minério.
+- **Minério falado:** com o Scanner ligado, o app diz o nome do minério identificado ("Quantânio", "Gelo") junto com o texto na tela. Fala de novo quando o número lido muda; o mesmo número, só depois de 2 minutos sem aparecer.
 - **Configurações:** uma aba com tudo que se liga e desliga: cada som e voz (ou todos de uma vez), a voz que fala os avisos (seis opções em português, do computador de nave ao piloto no rádio, ou a do Windows), os textos na tela do jogo, o que o Scanner lê e o tema.
 - Funciona no celular e no tablet na mesma rede Wi-Fi. O botão **Tela cheia**, no topo, esconde a barra do navegador, as guias e as margens; o botão **Menu** traz as guias de volta.
 

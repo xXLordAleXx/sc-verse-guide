@@ -24,18 +24,33 @@ class Sobreposicao:
         self.erro = ""
         self.disponivel = sys.platform == "win32"
 
-    def mostrar(self, titulo: str, detalhe: str = "", segundos: float = 4.0, monitor: int = 1) -> None:
+    def mostrar(self, titulo: str, detalhe: str = "", segundos: float = 4.0, monitor: int = 1,
+                manter: bool = False) -> None:
+        """manter=True: o mesmo aviso continua valendo (renova o tempo, sem passar por cima de outro aviso)."""
         if not self.disponivel:
             return
         if not (self._thread and self._thread.is_alive()):
             self._thread = threading.Thread(target=self._rodar, name="sobreposicao", daemon=True)
             self._thread.start()
-        self._fila.put((titulo, detalhe, float(segundos), int(monitor)))
+        self._fila.put((titulo, detalhe, float(segundos), int(monitor), manter))
+
+    @staticmethod
+    def _decidir(st: dict, titulo: str, manter: bool, agora: float) -> str:
+        """"desenhar", "renovar" (já está na tela) ou "ignorar" (outro aviso ainda está na tela)."""
+        if not manter or st["alpha"] <= 0:
+            return "desenhar"
+        if st["titulo"] == titulo:
+            return "renovar"
+        return "ignorar" if agora <= st["ate"] else "desenhar"
 
     # ------------------------------------------------------------ janela (thread própria do Tk)
     @staticmethod
     def _monitor(n: int) -> dict:
         try:
+            from .ocr import janela_em_frente, jogo_em_frente
+            j = jogo_em_frente() and janela_em_frente()      # com o jogo na frente, o aviso vai para a tela dele
+            if j:
+                return j
             import mss
             with mss.mss() as s:
                 m = s.monitors
@@ -68,7 +83,7 @@ class Sobreposicao:
             ex = u.GetWindowLongW(hwnd, GWL_EXSTYLE)
             u.SetWindowLongW(hwnd, GWL_EXSTYLE, ex | 0x80000 | 0x20 | 0x08000000 | 0x80)  # LAYERED|TRANSPARENT|NOACTIVATE|TOOLWINDOW
             root.deiconify()
-            st = {"ate": 0.0, "alpha": 0.0}
+            st = {"ate": 0.0, "alpha": 0.0, "titulo": ""}
 
             def desenhar(titulo, detalhe, mon):
                 m = self._monitor(mon) or {"left": 0, "top": 0, "width": root.winfo_screenwidth(),
@@ -91,8 +106,13 @@ class Sobreposicao:
             def tique():
                 try:
                     while True:
-                        titulo, detalhe, seg, mon = self._fila.get_nowait()
-                        desenhar(titulo, detalhe, mon)
+                        titulo, detalhe, seg, mon, manter = self._fila.get_nowait()
+                        faz = self._decidir(st, titulo, manter, time.time())
+                        if faz == "ignorar":
+                            continue
+                        if faz == "desenhar":
+                            desenhar(titulo, detalhe, mon)
+                            st["titulo"] = titulo
                         st["ate"] = time.time() + seg
                         st["alpha"] = 0.95
                         root.attributes("-alpha", st["alpha"])

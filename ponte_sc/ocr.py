@@ -298,8 +298,8 @@ class LeitorAssinatura:
             # aviso na tela do jogo: valor novo, ou o mesmo depois de 5 s sem ver (olhou outra rocha e voltou)
             novo = v != self.valor or agora - self.quando > 5
             self.valor, self.quando = v, agora
+            self._avisar(v, manter=not novo)     # fica na tela enquanto o número é visto, e mais sobrepor_s depois
             if novo:
-                self._avisar(v)
                 self._guardar(v)
             self._falar(v)
 
@@ -317,7 +317,7 @@ class LeitorAssinatura:
         if scanner().falar and len(c := casar(v)) == 1:
             self._fala.visto(c[0]["id"])
 
-    def _avisar(self, v: int) -> None:
+    def _avisar(self, v: int, manter: bool = False) -> None:
         sc = scanner()
         if not sc.sobrepor:
             return
@@ -325,7 +325,7 @@ class LeitorAssinatura:
         if r:
             from .sobreposicao import sobreposicao
             # sem o número da assinatura no aviso: o próprio leitor não pode reler o aviso como rocha
-            sobreposicao().mostrar(r[0], " ou ".join(r[1:3]) and "ou " + " ou ".join(r[1:3]), sc.sobrepor_s, self.monitor)
+            sobreposicao().mostrar(r[0], " ou ".join(r[1:3]) and "ou " + " ou ".join(r[1:3]), sc.sobrepor_s, self.monitor, manter)
 
     def passo(self) -> None:
         """Uma leitura (chamada pelo laço do Scanner)."""
@@ -818,7 +818,8 @@ class Scanner:
         self.leve = bool(c.get("leve", False))
         self.so_jogo = bool(c.get("so_jogo", True))
         self.sobrepor = bool(c.get("sobrepor", True))          # nome do minério ao lado da mira
-        self.sobrepor_s = float(c.get("sobrepor_s", 4))
+        # segundos do aviso depois que o número some. Quem vem de versão antiga ("sobrepor_s") passa a pelo menos 8
+        self.sobrepor_s = float(c.get("aviso_s") or max(8.0, float(c.get("sobrepor_s") or 0)))
         self.falar = bool(c.get("falar", True))                # voz com o nome do minério
         self.lembrar = bool(c.get("ligado", False))
         self.ativo = False
@@ -849,7 +850,7 @@ class Scanner:
             cfg = ler_config()
             cfg[self.CHAVE] = {"ligado": self.lembrar, "minerio": self.minerio, "nomes": self.nomes,
                                "leve": self.leve, "so_jogo": self.so_jogo, "sobrepor": self.sobrepor,
-                               "sobrepor_s": self.sobrepor_s, "falar": self.falar}
+                               "aviso_s": self.sobrepor_s, "falar": self.falar}
             salvar_config(cfg)
             if self.ativo and not (self._thread and self._thread.is_alive()):
                 self._thread = threading.Thread(target=self._laco, name="scanner", daemon=True)

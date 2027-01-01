@@ -694,7 +694,7 @@ function configuracoes(){
    <p id="cfgvoz" hidden>O Windows deste PC não tem voz em português, então só os bipes tocam. Escolha outra voz acima, em "Quem fala".</p></section>
   <section class="panel"><h3>Texto na tela do jogo</h3><p>Aparece por cima do jogo no PC. Precisa do jogo em "Janela sem bordas".</p>
    ${cfgL("vida.tela","Vida caindo")}${cfgL("quantum.tela","Hora de sair do quantum")}${cfgL("voz.sobrepor","Resposta dos comandos de voz")}${cfgL("scanner.sobrepor","Nome do minério, ao lado da mira")}
-   <label class="cfgl"><span><b>Tempo do nome do minério na tela</b></span><select data-cfgseg>${[2,3,4,5,7,10].map(n=>`<option value="${n}">${n} s</option>`).join("")}</select></label>
+   <label class="cfgl"><span><b>Tempo do nome do minério na tela</b><small>Conta depois que o número some. Enquanto ele aparece, o nome fica.</small></span><select data-cfgseg>${[2,3,5,8,10,15].map(n=>`<option value="${n}">${n} s</option>`).join("")}</select></label>
    <div class="refbox" style="margin-top:12px"><button class="go" data-cfgteste="vida">Testar vida caindo</button><button class="go" data-cfgteste="scanner">Testar nome do minério</button></div></section>
   <section class="panel"><h3>Leitura do Scanner</h3><p>O que o Scanner lê quando está ligado. Para ligar o Scanner, a voz ou o aviso do quantum, use a tela de cada um no Ao vivo.</p>
    ${cfgL("scanner.minerio","Número da mineração")}${cfgL("scanner.nomes","Nomes de jogadores")}${cfgL("scanner.so_jogo","Só com o jogo na frente")}${cfgL("scanner.leve","Modo leve","Pesa menos no PC: faz uma leitura por vez.")}</section>

@@ -596,11 +596,12 @@ function bpLista(){const L=bpFiltrar(),tot=BP.bps.filter(bpConta).length,sem=BP.
   return `<p class="meta">${L.length} de ${tot} blueprints${sem&&!bpF.q.trim()?` · mais ${fmt(sem)} receitas sem como ganhar no patch aparecem quando você busca pelo nome`:""}</p>${L.slice(0,bpMax).map(bpCard).join("")}${L.length>bpMax?`<button class="go" data-bpmais="1">Mostrar mais ${Math.min(60,L.length-bpMax)}</button>`:""}`}
 function bpStatus(){const n=BP.bps.filter(bpTem).length,tot=BP.bps.filter(bpConta).length;
   let leitura;
+  const fora=bpServidor()&&BPME?(BPME.log||[]).filter(x=>!BP.idx[bpK(x.n)]).map(x=>x.n):[];
   if(bpServidor()&&BPME){const v=BPME.varredura||{};leitura=`<b class="ok">● Lendo do jogo.</b> ${fmt((BPME.log||[]).length)} blueprint${(BPME.log||[]).length===1?"":"s"} encontrada${(BPME.log||[]).length===1?"":"s"} no Game.log${BPME.logs_lidos?` e em ${fmt(BPME.logs_lidos)} logs antigos`:""}.${v.rodando?" Lendo os logs antigos agora…":""}${v.erro?` <span class="err">Erro: ${esc(v.erro)}</span>`:""}`}
   else if(LIVE.servidor===true)leitura=`Abra pelo link com a senha local (<code>?t=...</code>) para ver as que o jogo registrou.`;
   else leitura=`Para ler as suas blueprints do jogo, abra o SC Verse Guide no PC. Por enquanto as marcações ficam só neste aparelho.`;
   return `<div class="panel bpstat"><div class="status"><div><small>Disponíveis no ${esc(String(BP.versao).split("-")[0])}</small><b>${fmt(tot)}</b><small>dá para conseguir</small></div><div class="bpstem"><small>Você tem</small><b>${fmt(n)}</b><small>${tot?Math.round(n*100/tot):0}%</small></div><div><small>Faltam</small><b>${fmt(tot-n)}</b><small>para completar</small></div></div>
-   <div class="bpbar"><i style="width:${tot?n*100/tot:0}%"></i></div><p class="meta" style="margin:10px 0 0">${leitura}</p></div>`}
+   <div class="bpbar"><i style="width:${tot?n*100/tot:0}%"></i></div><p class="meta" style="margin:10px 0 0">${leitura}</p>${fora.length?`<p class="meta" style="margin:6px 0 0">O jogo também registrou ${fora.length>1?"estas, que não estão":"esta, que não está"} na lista do patch: <b>${esc(fora.join(", "))}</b>.</p>`:""}</div>`}
 function bpMateriais(){const c={};BP.bps.forEach(b=>{if(!bpConta(b))return;const t=bpTem(b);b.r.forEach(s=>s[1].forEach(o=>{const x=c[o[2]]=c[o[2]]||{n:o[2],t:o[3],bps:new Set(),falta:new Set(),qmax:0};x.bps.add(b.n);if(!t)x.falta.add(b.n);x.qmax=Math.max(x.qmax,o[1])}))});
   const L=Object.values(c).sort((a,b)=>b.bps.size-a.bps.size);
   return `<h2>Materiais</h2><p class="meta">Quantas blueprints usam cada material. Toque em "filtrar" para ver só as que usam ele.</p>

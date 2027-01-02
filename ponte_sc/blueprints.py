@@ -33,7 +33,14 @@ _mem: dict = {"quando": 0.0, "dados": None}
 # o texto do aviso muda com o idioma do jogo / tradução instalada
 RE_BP = re.compile(r"^\s*(?:Received Blueprint|Blueprint Received|Blueprint recebid[oa]|Planta recebida|"
                    r"Projeto recebido|Plano recibido|Bauplan erhalten|Plan reçu|Progetto ricevuto)\s*:\s*(.+?)\s*:?\s*$", re.I)
-RE_LINHA_BP = re.compile(r'<SHUDEvent_OnNotification>.*?Added notification "([^"]*)"')
+# o nome pode ter aspas (Yubarev "Mirage" Pistol): o aviso só acaba em '" [número]'
+RE_LINHA_BP = re.compile(r'<SHUDEvent_OnNotification>.*?Added notification "(.*?)" \[\d+\]')
+RE_LINHA_ABRE = re.compile(r'<SHUDEvent_OnNotification>.*?Added notification "(.*)$')   # continua na linha seguinte
+RE_LINHA_FECHA = re.compile(r'^(?:<[^>]+Z>\s*)?(.*?)" \[\d+\]')
+RE_MARCA = re.compile(r"<(\w+)>(.*?)</\1>")     # enfeite de tradução: Demeco LMG <EM4>BP</EM4>
+# componente de nave vem com classe/tamanho/grau antes do nome: "Civ/2/D SparkJet"
+RE_CLASSE = re.compile(r"^[A-Za-z]{2,12}/\d{1,2}/[A-Z]\s+(?=\S)")
+VERSAO_LEITURA = 2      # subir quando a leitura melhorar: os logs antigos são lidos de novo
 RE_TS = re.compile(r"^<(\d{4}-\d\d-\d\dT[\d:.]+Z)>")
 
 INICIAIS = ["P4-AR Rifle", "P4-AR Magazine (40 cap)", "S-38 Pistol", "S-38 Magazine (20 cap)",
@@ -48,8 +55,12 @@ def chave(nome: str) -> str:
 
 def nome_do_aviso(texto: str) -> str | None:
     """'Received Blueprint: Aves Helmet' -> 'Aves Helmet' (None se não for aviso de blueprint)."""
-    m = RE_BP.match(texto or "")
-    return m.group(1).strip() if m else None
+    texto = str(texto or "")
+    limpo = RE_MARCA.sub(" ", texto)
+    if not RE_BP.match(limpo):                       # a marca envolvia o próprio nome ou o título
+        limpo = RE_MARCA.sub(r"\2", texto)
+    m = RE_BP.match(re.sub(r"\s+", " ", limpo))
+    return RE_CLASSE.sub("", m.group(1).strip()) if m else None
 
 
 # ---------------------------------------------------------------- catálogo
@@ -215,6 +226,14 @@ def _carregar() -> dict:
             _meus = {}
         for k in ("log", "manual", "lidos"):
             _meus.setdefault(k, {})
+        if _meus.get("leitura") != VERSAO_LEITURA:
+            _meus["leitura"] = VERSAO_LEITURA
+            _meus["lidos"] = {}
+            for k, v in list(_meus["log"].items()):       # nomes lidos com a marca ou a classe junto
+                nome = nome_do_aviso(f"Received Blueprint: {v.get('n') or k}")
+                if nome and chave(nome) != k:
+                    del _meus["log"][k]
+                    _meus["log"].setdefault(chave(nome), {**v, "n": nome})
     return _meus
 
 
@@ -233,6 +252,11 @@ def registrar(nome: str, ts: str = "", arquivo: str = "") -> bool:
     with _tm:
         d = _carregar()["log"]
         k = chave(nome)
+        # a leitura antiga parava na primeira aspa e guardava só "Yubarev"
+        cortado = chave(nome.split('"')[0]) if '"' in nome else ""
+        if ts and cortado and d.get(cortado, {}).get("h") == ts:
+            del d[cortado]
+            _salvar()
         if k in d:
             if ts and (not d[k].get("h") or ts < d[k]["h"]):
                 d[k]["h"] = ts
@@ -259,15 +283,24 @@ def marcar(nome: str, tem) -> dict:
 
 
 def _ler_arquivo(p: Path) -> int:
-    achou = 0
+    achou, aberto = 0, None
     with open(p, encoding="utf-8", errors="replace") as f:
         for linha in f:
+            linha = linha.rstrip("\r\n")
+            if aberto:                       # segunda linha do aviso
+                (ts, texto), aberto = aberto, None
+                if (m := RE_LINHA_FECHA.match(linha)) and (nome := nome_do_aviso(f"{texto} {m.group(1)}")):
+                    achou += registrar(nome, ts, p.name)
+                    continue
             if "Added notification" not in linha:
                 continue
-            m = RE_LINHA_BP.search(linha)
-            if m and (nome := nome_do_aviso(m.group(1))):
-                t = RE_TS.match(linha)
-                achou += registrar(nome, t.group(1) if t else "", p.name)
+            t = RE_TS.match(linha)
+            ts = t.group(1) if t else ""
+            if (m := RE_LINHA_BP.search(linha)):
+                if (nome := nome_do_aviso(m.group(1))):
+                    achou += registrar(nome, ts, p.name)
+            elif (m := RE_LINHA_ABRE.search(linha)):
+                aberto = (ts, m.group(1))
     return achou
 
 

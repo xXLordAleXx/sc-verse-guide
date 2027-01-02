@@ -50,6 +50,10 @@ jobs:
             O Windows pode avisar "O Windows protegeu o computador" (o instalador não é assinado): clique em "Mais informações" e depois em "Executar assim mesmo".
             Conteúdo para o patch LIVE 5.0.x. Tudo é sugestão da comunidade.
 
+            ### Novidades da 2.12.1
+
+            - **Blueprints ganhas voltam a ser marcadas:** o app não reconhecia componentes de nave (o jogo escreve "Civ/2/D SparkJet") nem itens com aspas no nome (Ripper "Sunblock" SMG). Na primeira vez que abrir, ele relê os logs antigos do jogo e marca as que tinham ficado de fora.
+
             ### Novidades da 2.12.0
 
             - **Vozes novas nos avisos:** seis vozes geradas por máquina, de naturais a estilos de ficção (computador de nave, piloto no rádio, comandante mascarado e holograma). Escolha em Configurações > Sons > Quem fala. A voz do Windows continua na lista.

@@ -91,8 +91,8 @@ RE_LOC_NOME = re.compile(r"requested inventory for Location\[([^\]]+)\]")
 RE_NAVE = re.compile(r"\b([A-Z]{3,6}(?:_[A-Za-z0-9]+)+)_(\d{10,})\b")
 RE_QT_DESTINO = re.compile(r"selected point (\S+) as their destination")
 RE_MISSAO_FIM = re.compile(r"MissionId\[([^\]]+)\].*?CompletionType\[([^\]]*)\](?:.*?Reason\[([^\]]*)\])?")
-RE_NOTIF = re.compile(r'Added notification "([^"]*)"')
-RE_NOTIF_ABRE = re.compile(r'Added notification "([^"]*)$')      # aviso de duas linhas: título aqui...
+RE_NOTIF = re.compile(r'Added notification "(?:(.*?)" \[\d+\]|([^"]*)")')     # o texto pode ter aspas: Yubarev "Mirage" Pistol
+RE_NOTIF_ABRE = re.compile(r'Added notification "((?:[^"]|"(?! \[\d+\]| to queue))*)$')      # aviso de duas linhas: título aqui...
 RE_NOTIF_FECHA = re.compile(r'^(.*?):?\s*" \[\d+\]')               # ...e o texto na linha seguinte
 RE_SAIDA = re.compile(r"cause=(\d+),?\s*reason=([^,]+?)(?:,\s*exitCode=(-?\d+))?\s*(?:\[|$)")
 RE_CANAL_NAVE = re.compile(r"joined (?:the )?channel '(.+?)\s*:\s*([A-Za-z0-9_-]{2,40})'")
@@ -299,11 +299,24 @@ class GameLog:
         self._avisos = Avisos() if Avisos else None
         self._aviso_aberto = None
 
+    def _blueprint(self, ts: str, texto: str) -> bool:
+        """Blueprint ganha (aviso "Received Blueprint: <nome>"): guarda e põe na lista de avisos."""
+        nome = _bp.nome_do_aviso(texto) if _bp is not None else None
+        if not nome:
+            return False
+        _bp.registrar(nome, ts, self.caminho.name)
+        if self._avisos:
+            self._avisos.aviso(ts, f"Received Blueprint: {nome}")
+        return True
+
     # --- interpreta uma linha; devolve True se mudou algo
     def processar(self, linha: str) -> bool:
         linha = linha.rstrip("\r\n")
         m = RE_LINHA.match(linha)
         if not m:
+            if self._aviso_aberto and (f := RE_NOTIF_FECHA.match(linha)):   # segunda linha sem a hora
+                aberto, self._aviso_aberto = self._aviso_aberto, None
+                return self._blueprint(aberto[0], f"{aberto[1]} {f.group(1)}")
             return False
         ts, tag, resto = m["ts"], (m["tag"] or ""), m["resto"]
         e = self._e
@@ -312,6 +325,8 @@ class GameLog:
         if self._aviso_aberto:          # segunda linha do aviso
             aberto, self._aviso_aberto = self._aviso_aberto, None
             if not tag and (f := RE_NOTIF_FECHA.match(resto)):
+                if self._blueprint(aberto[0], f"{aberto[1]} {f.group(1)}"):
+                    return True
                 if self._party and self._party.aviso(aberto[1], f.group(1), aberto[0], e["conta"]["handle"]):
                     return True
                 return bool(self._avisos and self._avisos.aviso(aberto[0], aberto[1], f.group(1), resto))
@@ -453,11 +468,12 @@ class GameLog:
             return self._canal(ts, ab.group(1))   # no 5.0 o aviso de canal vem em duas linhas
 
         if tag == "SHUDEvent_OnNotification" and (nt := RE_NOTIF.search(resto)):
-            texto = nt.group(1).strip().rstrip(":").strip()
+            texto = (nt.group(1) or nt.group(2) or "").strip().rstrip(":").strip()
             self._jogadores(ts, texto)
             self._canal(ts, texto)
-            if _bp is not None and (bp := _bp.nome_do_aviso(texto)):
-                _bp.registrar(bp, ts, self.caminho.name)   # blueprint ganha (aviso "Received Blueprint")
+            if self._blueprint(ts, texto):
+                self._notifs.append({"hora": ts, "texto": texto})
+                return True
             if _ref is not None:
                 try:
                     _ref.aviso_do_log(texto, _ts_seg(ts))     # "Refinery Work Order has been Completed at ..."

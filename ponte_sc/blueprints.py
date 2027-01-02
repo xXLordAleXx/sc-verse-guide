@@ -38,6 +38,8 @@ RE_LINHA_BP = re.compile(r'<SHUDEvent_OnNotification>.*?Added notification "(.*?
 RE_LINHA_ABRE = re.compile(r'<SHUDEvent_OnNotification>.*?Added notification "(.*)$')   # continua na linha seguinte
 RE_LINHA_FECHA = re.compile(r'^(?:<[^>]+Z>\s*)?(.*?)" \[\d+\]')
 RE_MARCA = re.compile(r"<(\w+)>(.*?)</\1>")     # enfeite de tradução: Demeco LMG <EM4>BP</EM4>
+# componente de nave vem com classe/tamanho/grau antes do nome: "Civ/2/D SparkJet"
+RE_CLASSE = re.compile(r"^[A-Za-z]{2,12}/\d{1,2}/[A-Z]\s+(?=\S)")
 VERSAO_LEITURA = 2      # subir quando a leitura melhorar: os logs antigos são lidos de novo
 RE_TS = re.compile(r"^<(\d{4}-\d\d-\d\dT[\d:.]+Z)>")
 
@@ -58,7 +60,7 @@ def nome_do_aviso(texto: str) -> str | None:
     if not RE_BP.match(limpo):                       # a marca envolvia o próprio nome ou o título
         limpo = RE_MARCA.sub(r"\2", texto)
     m = RE_BP.match(re.sub(r"\s+", " ", limpo))
-    return m.group(1).strip() if m else None
+    return RE_CLASSE.sub("", m.group(1).strip()) if m else None
 
 
 # ---------------------------------------------------------------- catálogo
@@ -227,8 +229,11 @@ def _carregar() -> dict:
         if _meus.get("leitura") != VERSAO_LEITURA:
             _meus["leitura"] = VERSAO_LEITURA
             _meus["lidos"] = {}
-            for k in [k for k in _meus["log"] if "<" in k]:      # nomes lidos com a marca junto
-                del _meus["log"][k]
+            for k, v in list(_meus["log"].items()):       # nomes lidos com a marca ou a classe junto
+                nome = nome_do_aviso(f"Received Blueprint: {v.get('n') or k}")
+                if nome and chave(nome) != k:
+                    del _meus["log"][k]
+                    _meus["log"].setdefault(chave(nome), {**v, "n": nome})
     return _meus
 
 
